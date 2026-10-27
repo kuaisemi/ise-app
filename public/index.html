@@ -11295,6 +11295,9 @@ function parseMealTables(dom){
 }
 
 async function fetchMealFromSource(silent=false){
+  // 공유 식단(shared/meals)은 학생회만 쓸 수 있다(규칙). 일반 사용자는 서버가 받아 둔 식단을 읽기만 하므로
+  // 학교 페이지(2MB)를 받아 올 이유가 없다.
+  if(!isCouncil()) return;
   const statusEl = document.getElementById('fetch-meal-status');
   const btn = document.getElementById('fetch-meal-btn');
   if(btn) btn.disabled = true;
@@ -11303,12 +11306,8 @@ async function fetchMealFromSource(silent=false){
   const proxies = [
     // 우리 Cloudflare Worker가 학교 식단 페이지를 대신 받아 준다(공개 CORS 프록시는 거의 항상 죽어 있다).
     () => MEAL_WORKER_URL,
-    u => 'https://proxy.cors.sh/' + u,
-    u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
-    u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
-    u => 'https://api.allorigins.win/get?url=' + encodeURIComponent(u),
   ];
-  const PROXY_TIMEOUT_MS = 7000; // 프록시 하나가 응답이 없을 때 다음으로 빨리 넘어가도록 제한(특히 모바일 네트워크 대비)
+  const PROXY_TIMEOUT_MS = 15000; // 2MB 페이지라 학교 응답이 느린 날을 감안해 넉넉히(공개 프록시는 죽어 있어 뺐다)
   const fetchWithTimeout = (url)=>{
     const ctrl = new AbortController();
     const t = setTimeout(()=>ctrl.abort(), PROXY_TIMEOUT_MS);
@@ -11323,33 +11322,6 @@ async function fetchMealFromSource(silent=false){
     }
   };
 
-  // 수동 새로고침: 공개 CORS 프록시는 거의 항상 죽어 있어서(학사일정과 같은 문제) 눌러도 "프록시
-  // 응답 없음"만 떴다. 서버(GitHub Actions, notify/fetch-sources.mjs)가 평일 오전에 학교 사이트를
-  // 직접 받아 Firestore에 저장해두므로, 먼저 그 최신본을 다시 읽어보고 이번 주 식단이 들어 있으면
-  // 그걸로 끝낸다. 서버도 아직 못 받은 때(공휴일 직후 등)에만 아래 프록시를 마지막 수단으로 쓴다.
-  if(!silent){
-    try{
-      const server = (await loadShared('meals', { byDate:{} }, true)).byDate || {};
-      const mon = new Date(); mon.setHours(0,0,0,0);
-      mon.setDate(mon.getDate() - ((mon.getDay()+6)%7));
-      const weekDates = Array.from({length:7}, (_,i)=> fmtDateStr(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+i)));
-      const hasWeek = weekDates.some(d=>{
-        const v = server[d]; if(!v) return false;
-        const s = v.student, f = v.staff;
-        return !!((s && (s.breakfast||s.lunch||s.dinner||s.note)) || (f && (f.lunch||f.note)));
-      });
-      if(hasWeek){
-        state.meals = server;
-        renderMain();
-        toast('최신 식단을 불러왔습니다');
-        const st = document.getElementById('fetch-meal-status');
-        if(st) st.innerHTML = '<span style="color:var(--teal);">서버가 받아 둔 최신 식단을 불러왔어요.</span>';
-        if(btn) btn.disabled = false;
-        return;
-      }
-    }catch(e){ /* 서버 최신본을 못 읽으면 아래 프록시 방식으로 이어간다 */ }
-  }
-
   let html=null;
   for(const gen of proxies){
     try{
@@ -11360,7 +11332,7 @@ async function fetchMealFromSource(silent=false){
       if(t && t.length>500 && /<table/i.test(t) && /식단|offTxt|dietMa/.test(t)){ html=t; break; }
     }catch(e){}
   }
-  if(!html){ fail('식단을 불러오지 못했어요. 서버가 아직 이번 주 식단을 받아 두지 못했고, 학교 페이지 직접 접근도 막혀 있어요. 서버가 평일 낮에 자동으로 다시 시도해요.'); return; }
+  if(!html){ fail('학교 식단 페이지를 불러오지 못했어요. 잠시 뒤 다시 눌러 보세요. 서버가 평일 낮에 자동으로 다시 시도해요.'); return; }
 
   try{
     const dom = new DOMParser().parseFromString(html,'text/html');
@@ -11385,7 +11357,7 @@ async function fetchMealFromSource(silent=false){
     const ok = await saveMeals(next);
     if(!silent){
       renderMain();
-      saveResultToast(ok, '최신 식단을 동기화했습니다');
+      saveResultToast(ok, '학교 식단으로 갱신했습니다');
     } else if(state.view==='info' && state.infoTab==='meal'){
       renderMain();
     }
