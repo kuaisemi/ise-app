@@ -95,6 +95,9 @@ const handleScheduleProxy = (origin) => proxyFixedPage(REGISTRAR_SCHEDULE_URL, o
 // 수동 "불러오기" 버튼용이라 오래 캐시하지 않는다(1분) — 눌렀는데 한 시간 전 목록이 오면 곤란하다.
 // 융합전공 공지(?src=fusion). 고정된 두 주소만 부른다.
 const FUSION_NOTICE_URL = 'https://kusemicon.korea.ac.kr/kusemicon/6876/subview.do';
+// 학식(식단표). 수동 "식단 새로고침"이 죽은 공개 프록시 대신 이 주소를 쓴다. 고정 주소 하나만 부른다.
+const MEAL_SOURCE_URL = 'https://gpa.korea.ac.kr/koreaSejong/8028/subview.do';
+const handleMealProxy = (origin) => proxyFixedPage(MEAL_SOURCE_URL, origin, 60);
 const handleDeptNoticeProxy = (origin, src) => proxyFixedPage(src === 'fusion' ? FUSION_NOTICE_URL : DEPT_NOTICE_URL, origin, 60);
 
 // 에브리타임 시간표 공유 링크 가져오기.
@@ -192,6 +195,12 @@ export default {
         return json({ error: { message: 'GET만 허용됩니다.' } }, 405, origin);
       }
       return handleScheduleProxy(origin);
+    }
+    if (pathname === '/meals') {
+      if (request.method !== 'GET') {
+        return json({ error: { message: 'GET만 허용됩니다.' } }, 405, origin);
+      }
+      return handleMealProxy(origin);
     }
     if (pathname === '/dept-notices') {
       if (request.method !== 'GET') {

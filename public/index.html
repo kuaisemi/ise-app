@@ -5388,6 +5388,7 @@ function getHomePrefs(){
     hideUpcomingMine: localGet('home_hideUpcomingMine', false),
     hideRecruits: localGet('home_hideRecruits', false),
     hideShuttle: localGet('home_hideShuttle', true), // 셔틀버스는 새 항목이라 기본은 숨김
+    hideDeptNotice: localGet('home_hideDeptNotice', true), // 학과 공지도 새 항목이라 기본은 숨김(설정에서 켜기)
     order,
   };
 }
@@ -7475,7 +7476,7 @@ const ICON = {
 
 // 홈 화면 항목 순서 조정에 쓰는 기본 순서. "진행 중인 투표"는 항상 맨 위에 고정이라 여기 포함하지 않고,
 // "학생회 공지"는 표시 여부를 직접 고를 수 없는(등록된 공지가 있을 때만 자동으로 뜨는) 항목이라 순서 조정 대상에서 뺐다.
-const DEFAULT_HOME_ORDER = ['timetable','recruits','meal','shuttle','calendar','mine'];
+const DEFAULT_HOME_ORDER = ['timetable','recruits','meal','shuttle','calendar','mine','deptNotice'];
 
 /* ===== 렌더 ===== */
 // 시작 화면 마무리: 앱이 처음 그려지기 직전에 시작 화면을 #app 밖(맨 위 덮개)으로 옮겨 두고, 칩을 제자리에 세워
@@ -8326,6 +8327,19 @@ function renderHome(){
     shuttle: !hp.hideShuttle ? `
     <div class="section-title">셔틀버스</div>
     ${shuttleHomeMiniCard()}` : '',
+
+    deptNotice: (!hp.hideDeptNotice && (state.deptNotices||[]).length) ? `
+    <div class="row-between" style="margin:18px 0 10px;">
+      <div class="section-title" style="margin:0;">학과 공지</div>
+      <span data-action="go-dept-notice" style="cursor:pointer; font-size:11px; color:var(--teal); font-weight:700; display:flex; align-items:center; gap:2px;">더보기 ${ICON.chevR}</span>
+    </div>
+    <div class="card" style="padding:4px 14px;">
+      ${state.deptNotices.slice(0,2).map(n=>`
+        <a href="${escapeHtml(n.href)}" target="_blank" rel="noopener" class="dept-notice-row">
+          <span class="dept-notice-title">${escapeHtml(n.title)}</span>
+          <span class="dept-notice-date">${escapeHtml(n.date||'')}</span>
+        </a>`).join('')}
+    </div>` : '',
 
     // "다가오는 학사일정"(calendar)과 "다가오는 내 일정"(mine)은 숨김도 순서도 각각 따로다.
     calendar: (!hp.hideUpcomingCalendar ? `
@@ -9923,6 +9937,7 @@ function renderInfo(){
 }
 
 const DEPT_NOTICE_URL = 'https://aisemi.korea.ac.kr/AISEMI/3600/subview.do';
+const MEAL_WORKER_URL = 'https://ku-ise-ocr.kuaisemi.workers.dev/meals';
 const DEPT_NOTICE_WORKER_URL = 'https://ku-ise-ocr.kuaisemi.workers.dev/dept-notices';
 // 학사일정 탭 맨 아래에 붙는 학과 공지 박스 (별도 서브탭이 아니라 학사일정 탭 안에서 바로 확인)
 const FUSION_NOTICE_URL = 'https://kusemicon.korea.ac.kr/kusemicon/6876/subview.do';
@@ -11286,6 +11301,8 @@ async function fetchMealFromSource(silent=false){
   if(statusEl && !silent) statusEl.innerHTML = '<span style="color:var(--teal);">학교 서버에서 식단표를 불러오는 중…</span>';
 
   const proxies = [
+    // 우리 Cloudflare Worker가 학교 식단 페이지를 대신 받아 준다(공개 CORS 프록시는 거의 항상 죽어 있다).
+    () => MEAL_WORKER_URL,
     u => 'https://proxy.cors.sh/' + u,
     u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
     u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
@@ -13724,8 +13741,9 @@ function settingsSectionHtml(tab){
           shuttle:   { icon:ICON.bus,      label:'셔틀버스',      hidden:hp.hideShuttle },
           calendar:  { icon:ICON.calendar, label:'다가오는 학사일정', hidden:hp.hideUpcomingCalendar },
           mine:      { icon:ICON.calendarMy, label:'다가오는 내 일정', sub:'내가 만든 개인 일정만', hidden:hp.hideUpcomingMine },
+          deptNotice: { icon:ICON.doc,     label:'학과 공지',     sub:'최근 2개, 더보기로 전체 보기', hidden:hp.hideDeptNotice },
         }[key];
-        const hideKey = { timetable:'hideTodayTimetable', recruits:'hideRecruits', meal:'hideTodayMeal', shuttle:'hideShuttle', calendar:'hideUpcomingCalendar', mine:'hideUpcomingMine' }[key];
+        const hideKey = { timetable:'hideTodayTimetable', recruits:'hideRecruits', meal:'hideTodayMeal', shuttle:'hideShuttle', calendar:'hideUpcomingCalendar', mine:'hideUpcomingMine', deptNotice:'hideDeptNotice' }[key];
         return `
       <div class="notify-row hp-row ${state.homeReorderMode ? 'home-order-row' : ((meta.hidden) ? 'is-off' : '')}" ${state.homeReorderMode ? `data-order-key="${key}"` : ''}>
         <span class="notify-label">${meta.icon}<span class="notify-label-text"><b>${meta.label}</b>${meta.sub ? `<small>${meta.sub}</small>` : ''}</span></span>
@@ -18096,6 +18114,7 @@ document.addEventListener('click', async (e)=>{
       state.view = 'info'; state.infoTab = 'examCal'; renderShell();
     }
     else if(a === 'go-shuttle-tab'){ state.view = 'info'; state.infoTab = 'shuttle'; renderShell(); }
+    else if(a === 'go-dept-notice'){ state.view = 'info'; state.infoTab = 'calendar'; renderShell(); setTimeout(()=>{ const b=document.getElementById('dept-notice-box'); if(b) b.scrollIntoView({block:'center'}); }, 50); }
     else if(a === 'go-meal-tab'){ state.view = 'info'; state.infoTab = 'meal'; renderShell(); }
     else if(a === 'open-assign-role'){ openModal(assignRoleModal(el.dataset.sid, el.dataset.name, el.dataset.role)); }
     else if(a === 'pick-role'){
