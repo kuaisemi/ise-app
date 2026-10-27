@@ -5655,9 +5655,22 @@ if(!window.__subtabBound){
     const bar = tab.closest('.subtabs');
     if(!bar || !bar.classList.contains('has-thumb') || tab.classList.contains('active')) return;
     e.stopPropagation(); e.preventDefault();
+    // 누르는 즉시 이동하고, 선택 칸은 화면이 다시 그려진 뒤에도 이전 탭에서 새 탭으로 미끄러지게 한다(glideAfterRender)
+    const th0 = bar.querySelector(':scope > .subtab-thumb');
+    const fromW = th0 ? th0.style.width : '', fromX = th0 ? th0.style.transform : '';
+    const gp = glidePrep(bar, '.subtabs', b=>Array.from(b.querySelectorAll('.subtab')).map(t=>t.textContent.trim()).join('|'));
     bar.querySelectorAll('.subtab').forEach(t=>t.classList.toggle('active', t === tab));
     place(bar, tab, true);
-    setTimeout(()=>{ tab.dataset.slid = '1'; tab.click(); }, 240);
+    tab.dataset.slid = '1'; tab.click();
+    glideAfterRender(gp, (nb)=>{
+      const nt = nb.querySelector('.subtab.active');
+      if(!nt || !fromW) return;
+      let th = nb.querySelector(':scope > .subtab-thumb');
+      if(!th){ th = document.createElement('span'); th.className = 'subtab-thumb'; nb.insertBefore(th, nb.firstChild); }
+      nb.classList.add('has-thumb');
+      th.style.transition = 'none'; th.style.width = fromW; th.style.transform = fromX; void th.offsetWidth;
+      th.style.transition = ''; th.style.width = nt.offsetWidth + 'px'; th.style.transform = 'translateX(' + nt.offsetLeft + 'px)';
+    });
   }, true);
 }
 
