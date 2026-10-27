@@ -5419,7 +5419,32 @@ function homeOrderMoveHtml(key){
 // 순서 변경 모드: 손잡이를 잡고 위아래로 끌면 그 줄이 손가락을 따라오고, 다른 줄들은 자리를 비켜준다.
 // 손을 떼면 그 자리로 순서가 저장된다. 줄 높이가 거의 같아서 "한 칸 높이"(slot) 단위로 계산한다.
 // 알약 선택기(.seg-group)는 화면을 다시 그리면 미끄러지는 모습이 끊긴다. 그래서 다른 칸을 누르면
-// 먼저 선택 칸(.seg-thumb)만 옮겨서 애니메이션을 보여 주고, 끝난 뒤에 같은 클릭을 한 번 더 보내 원래 동작을 실행한다.
+// 누르는 즉시 원래 동작을 실행하고, 화면이 다시 그려지면 새로 그려진 선택 칸(.seg-thumb)·스위치를 이전 자리에서
+// 새 자리로 미끄러지게 해서(glideAfterRender) 애니메이션은 동작과 동시에 보여 준다. 예전엔 애니메이션이 끝나길
+// 0.25초 기다린 뒤에 화면이 바뀌어서 누른 뒤 한 박자 늦게 이동하는 느낌이었다.
+// 클릭이 화면을 곧바로 다시 그릴 수 있어서, "몇 번째 요소였는지"는 클릭 전에 glidePrep으로 기록해 둔다.
+function glidePrep(oldEl, selector, sigOf){
+  const sig = sigOf(oldEl);
+  const all = ()=>Array.from(document.querySelectorAll(selector)).filter(e=>sigOf(e)===sig);
+  return { oldEl, all, nth: all().indexOf(oldEl) };
+}
+function glideAfterRender(prep, apply){
+  const { oldEl, all, nth } = prep;
+  if(nth < 0) return;
+  let mo = null, timer = null;
+  const stop = ()=>{ if(mo) mo.disconnect(); clearTimeout(timer); };
+  const tryApply = ()=>{
+    if(oldEl.isConnected) return false;          // 아직 다시 그려지지 않았다 — 같은 요소가 그대로 transition 중
+    stop();
+    const cand = all()[nth];
+    if(cand) apply(cand);
+    return true;
+  };
+  if(tryApply()) return;
+  mo = new MutationObserver(()=>{ tryApply(); });
+  mo.observe(document.body, { childList:true, subtree:true });
+  timer = setTimeout(stop, 800);                  // 화면이 안 다시 그려지는 동작이면 그냥 끝낸다
+}
 if(!window.__segSlideBound){
   window.__segSlideBound = true;
   // 새로 손을 대는 순간 이전 밀기의 클릭 차단은 끝낸다(연달아 빠르게 누르거나 밀어도 다음 동작이 먹히도록)
@@ -5434,8 +5459,14 @@ if(!window.__segSlideBound){
     if(tg){
       if(tg.dataset.slid){ delete tg.dataset.slid; return; }
       e.stopPropagation(); e.preventDefault();
+      const wasOn = tg.classList.contains('on');
       tg.classList.toggle('on');
-      setTimeout(()=>{ tg.dataset.slid = '1'; tg.click(); }, 240);
+      const gp = glidePrep(tg, '.tgl[data-action^="toggle-widget-"]', e=>e.dataset.action+'|'+(e.dataset.key||'')+'|'+(e.dataset.target||''));
+      tg.dataset.slid = '1'; tg.click();
+      glideAfterRender(gp, (n)=>{
+        // 새로 그려진 스위치를 이전 상태에서 출발시켜 미끄러지게 한다
+        n.style.transition = 'none'; n.classList.toggle('on', wasOn); void n.offsetWidth; n.style.transition = ''; n.classList.toggle('on', !wasOn);
+      });
       return;
     }
     const btn = e.target.closest && e.target.closest('.seg-group button');
@@ -5446,9 +5477,17 @@ if(!window.__segSlideBound){
     if(!thumb || btn.classList.contains('on')) return;
     e.stopPropagation(); e.preventDefault();
     const btns = Array.from(group.querySelectorAll('button'));
-    thumb.style.setProperty('--i', String(btns.indexOf(btn)));
+    const fromIdx = btns.findIndex(x=>x.classList.contains('on')), toIdx = btns.indexOf(btn);
+    thumb.style.setProperty('--i', String(toIdx));
     btns.forEach(x=>x.classList.toggle('on', x === btn));
-    setTimeout(()=>{ btn.dataset.slid = '1'; btn.click(); }, 260);
+    const gp = glidePrep(group, '.seg-group', g=>Array.from(g.querySelectorAll('button')).map(b=>b.textContent.trim()).join('|'));
+    btn.dataset.slid = '1'; btn.click();
+    glideAfterRender(gp, (n)=>{
+      const th = n.querySelector('.seg-thumb');
+      if(!th || fromIdx < 0) return;
+      // 새로 그려진 선택 칸을 이전 칸에서 출발시켜 새 칸으로 미끄러지게 한다
+      th.style.transition = 'none'; th.style.setProperty('--i', String(fromIdx)); void th.offsetWidth; th.style.transition = ''; th.style.setProperty('--i', String(toIdx));
+    });
   }, true);
 }
 // 스위치·알약 선택기를 손으로 잡고 좌우로 밀어서 바꾼다. 살짝 누르기(탭)는 위의 클릭 처리가 그대로 맡는다.
