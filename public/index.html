@@ -2059,10 +2059,84 @@ details.likers-accordion > div, details.voters-accordion > div{
    곳에서도 쓰이므로 거기를 고치는 대신, 이 그리드 안에서만 강제로 같은 칸에 맞춘다. */
 .widget-type-icon{display:flex; align-items:center; justify-content:center; width:20px; height:20px;}
 .widget-type-icon svg{width:100%; height:100%;}
+
+/* ===== 12월 UI 다듬기 ===== */
+/* 시작 화면: 칩이 돌고 둘레의 핀이 차례로 켜진다. 다 불러오면 칩이 제자리에 멈추며 크림슨으로 차고 안에 체크가 그려진 뒤 사라진다. */
+.boot .chip{width:58px; height:58px; color:#8C1D2B; overflow:visible;}
+.boot .chip-rot{transform-box:view-box; transform-origin:24px 24px; animation:chipSpin 2.4s cubic-bezier(.55,.1,.35,.9) infinite;}
+@keyframes chipSpin{to{transform:rotate(360deg)}}
+.boot .chip-pin{opacity:.28; animation:chipPin 1.2s linear infinite; animation-delay:calc(var(--k) * .1s);}
+@keyframes chipPin{0%{opacity:1} 35%,100%{opacity:.28}}
+.boot .chip-die{opacity:.18; animation:chipDie 1.2s ease-in-out infinite alternate;}
+@keyframes chipDie{to{opacity:.42}}
+.boot .chip-fill{opacity:0; transform-box:view-box; transform-origin:24px 24px; transform:scale(.6); transition:opacity .22s, transform .32s cubic-bezier(.3,1.6,.5,1);}
+.boot .chip-check{stroke-dasharray:19; stroke-dashoffset:19; transition:stroke-dashoffset .3s .14s cubic-bezier(.4,0,.2,1);}
+.boot.done .chip-pin{animation:none; opacity:1; transition:opacity .2s;}
+.boot.done .chip-die{animation:none; opacity:0;}
+.boot.done .chip-fill{opacity:1; transform:scale(1);}
+.boot.done .chip-check{stroke-dashoffset:0;}
+.boot.done p{opacity:0; transition:opacity .2s;}
+.boot-float{position:fixed; inset:0; z-index:9999; min-height:0;}
+.boot-float.out{opacity:0; transition:opacity .3s ease; pointer-events:none;}
+.boot-float.out .chip{transform:scale(1.12); transition:transform .3s ease;}
+@media (prefers-reduced-motion:reduce){ .boot .chip-rot, .boot .chip-pin, .boot .chip-die{animation:none;} }
+
+/* 위쪽 탭: 밑줄 모양(html.st-line). 태블릿 가로의 왼쪽 세로 목록은 그대로 둔다. */
+html.st-line .subtabs:not(.wide-rail), html.st-line #settings-page .subtabs:not(.wide-rail){background:transparent; border:none; border-bottom:1px solid var(--border); border-radius:0; padding:0; gap:0;}
+html.st-line .subtabs:not(.wide-rail) .subtab, html.st-line #settings-page .subtabs:not(.wide-rail) .subtab{border-radius:0; padding:11px 4px 10px; color:var(--text-faint); transition:color .2s;}
+html.st-line .subtabs:not(.wide-rail) .subtab.active{background:transparent; color:var(--text);}
+html.st-line .subtabs.has-thumb:not(.wide-rail) .subtab.active{color:var(--text);}
+html.st-line .subtabs:not(.wide-rail) > .subtab-thumb, html.st-line #settings-page .subtabs:not(.wide-rail) > .subtab-thumb{top:auto; bottom:-1px; height:3px; border-radius:3px 3px 0 0; padding:0 14px; box-sizing:border-box; background:var(--crimson); background-clip:content-box;}
+
+/* 로그인·가입: 떠오르는 라벨. 비어 있으면 라벨이 입력칸 안에 있다가, 누르거나 채우면 위로 작게 올라간다. */
+.field.fl{position:relative;}
+.field.fl > label{position:absolute; left:14px; top:50%; transform:translateY(-50%); margin:0; font-size:13px; font-weight:500; color:var(--text-faint); pointer-events:none; transition:top .18s ease, font-size .18s ease, color .18s ease, transform .18s ease; z-index:1; white-space:nowrap;}
+.field.fl input{padding:20px 13px 6px !important; font-family:var(--font-display);}
+.field.fl input[type=password], .field.fl input[name=studentId], .field.fl input[name=birthYear]{font-family:var(--font-mono);}
+.field.fl input::placeholder{color:transparent; transition:color .15s;}
+.field.fl input:focus::placeholder{color:var(--text-faint);}
+/* 비밀번호 칸은 눈 버튼 때문에 감싸져 있어 형제 선택자가 안 닿는다 — JS가 붙이는 is-up/is-focus를 같이 쓴다(:has 없는 구형 웹뷰 대비) */
+.field.fl input:focus ~ label, .field.fl input:not(:placeholder-shown) ~ label, .field.fl.is-up > label, .field.fl.is-focus > label{top:12px; font-size:10px; font-weight:700;}
+.field.fl input:focus ~ label, .field.fl.is-focus > label{color:var(--teal);}
+.field.fl.field-invalid > label{color:var(--danger-text);}
+
+/* 비밀번호 보기(눈) 버튼 */
+.pw-wrap{position:relative; display:block;}
+.pw-wrap > input{padding-right:44px !important;}
+.pw-eye{position:absolute; right:4px; top:50%; transform:translateY(-50%); width:38px; height:38px; display:flex; align-items:center; justify-content:center; border:none; background:none; color:var(--text-faint); padding:0; cursor:pointer; border-radius:10px; -webkit-tap-highlight-color:transparent;}
+.pw-eye:active{background:var(--surface-3);}
+.pw-eye.on{color:var(--teal);}
+
+/* 비밀번호가 틀리면 칸이 좌우로 흔들린다 */
+@keyframes fieldShake{10%,90%{transform:translateX(-1px)} 20%,80%{transform:translateX(3px)} 30%,50%,70%{transform:translateX(-7px)} 40%,60%{transform:translateX(7px)}}
+.shake{animation:fieldShake .46s cubic-bezier(.36,.07,.19,.97) both;}
+
+/* 알림 목록: 옆으로 밀어서 지우기 */
+.nf-row{position:relative; overflow:hidden; border-bottom:1px solid var(--border); touch-action:pan-y;}
+.nf-row .nf-bg{position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 18px; background:var(--danger, #d64545); color:#fff; font-size:11.5px; font-weight:700; opacity:0;}
+.nf-row .nf-bg span{display:inline-flex; align-items:center; gap:5px;}
+.nf-row .nf-bg svg{width:15px; height:15px;}
+.nf-row .nf-inner{position:relative; background:var(--surface); padding:12px 0; will-change:transform;}
+.nf-row.gone{transition:height .22s ease, opacity .22s ease; opacity:0;}
+.nf-hint{margin:0; font-size:10.5px; color:var(--text-faint);}
+
+/* 좋아요(하트) */
+.btn-like .like-heart{width:15px; height:15px; display:block;}
+.btn-like.active{background:rgba(var(--crimson-rgb),.12); border-color:rgba(var(--crimson-rgb),.55); color:var(--crimson-text, var(--crimson));}
+.btn-like.active .like-heart path{fill:currentColor;}
+.btn-like.pop .like-heart{animation:likePop .42s cubic-bezier(.3,1.8,.5,1);}
+@keyframes likePop{0%{transform:scale(1)} 35%{transform:scale(1.35)} 100%{transform:scale(1)}}
+
+/* 프로필 이모지: 분류 바로가기 */
+.av-emo-cats{display:flex; gap:4px; overflow-x:auto; margin:0 0 8px; padding-bottom:2px; scrollbar-width:none;}
+.av-emo-cats button{flex:1 0 auto; min-width:34px; height:32px; border:1px solid var(--border); background:var(--surface-2); border-radius:9px; font-size:17px; line-height:1; padding:0 4px; cursor:pointer;}
+.av-emo-cats button.on{border-color:var(--teal); background:var(--teal-glow);}
+.av-scroll.emoji{max-height:calc(4 * (100cqw - 28px) / 8 + 40px);}
+.av-scroll.emoji .av-cat{position:sticky; top:0; z-index:1; background:var(--surface); padding:4px 0 3px; margin-top:4px;}
 </style>
 </head>
 <body>
-<div id="app"><div class="boot"><svg class="chip-spin" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><p>불러오는 중…</p><p id="boot-hint" style="opacity:0; transition:opacity .4s;">네트워크 상태에 따라 조금 걸릴 수 있어요</p></div></div>
+<div id="app"><div class="boot"><svg class="chip" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><g class="chip-rot"><path class="chip-pin" style="--k:0" d="M19 8v6"/><path class="chip-pin" style="--k:1" d="M24 8v6"/><path class="chip-pin" style="--k:2" d="M29 8v6"/><path class="chip-pin" style="--k:3" d="M34 19h6"/><path class="chip-pin" style="--k:4" d="M34 24h6"/><path class="chip-pin" style="--k:5" d="M34 29h6"/><path class="chip-pin" style="--k:6" d="M29 34v6"/><path class="chip-pin" style="--k:7" d="M24 34v6"/><path class="chip-pin" style="--k:8" d="M19 34v6"/><path class="chip-pin" style="--k:9" d="M8 29h6"/><path class="chip-pin" style="--k:10" d="M8 24h6"/><path class="chip-pin" style="--k:11" d="M8 19h6"/><rect x="14" y="14" width="20" height="20" rx="4"/><rect class="chip-die" x="19" y="19" width="10" height="10" rx="2" fill="currentColor" stroke="none"/><rect class="chip-fill" x="14" y="14" width="20" height="20" rx="4" fill="currentColor"/></g><path class="chip-check" d="M18.6 24.4l3.9 3.9 7-7.6" stroke="#fff" stroke-width="2.8" stroke-linejoin="round"/></svg><p>불러오는 중…</p><p id="boot-hint" style="opacity:0; transition:opacity .4s;">네트워크 상태에 따라 조금 걸릴 수 있어요</p></div></div>
 <script>setTimeout(function(){ var el=document.getElementById('boot-hint'); if(el) el.style.opacity='1'; }, 2500);</script>
 
 <div class="statusbar-bg"></div>
@@ -5385,6 +5459,221 @@ if(!window.__subtabBound){
     setTimeout(()=>{ tab.dataset.slid = '1'; tab.click(); }, 240);
   }, true);
 }
+
+/* ===== 위쪽 탭 모양: 밑줄(기본) / 네모 — MY에서 바꿀 수 있다 ===== */
+function subtabStyle(){ return localGet('subtab_style', 'line') === 'pill' ? 'pill' : 'line'; }
+function applySubtabStyle(){ document.documentElement.classList.toggle('st-line', subtabStyle() === 'line'); }
+applySubtabStyle();
+
+/* ===== 비밀번호 보기(눈) 버튼 + 떠오르는 라벨 상태 =====
+   비밀번호 칸이 화면에 생기면 알아서 눈 버튼을 붙인다(로그인·가입·비밀번호 변경·탈퇴 확인 등 어디든). */
+const EYE_ON = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.8M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+if(!window.__pwEyeBound){
+  window.__pwEyeBound = true;
+  const flSync = (f)=>{
+    const inp = f.querySelector('input'); if(!inp) return;
+    f.classList.toggle('is-up', !!inp.value);
+    f.classList.toggle('is-focus', document.activeElement === inp);
+  };
+  const decorate = ()=>{
+    document.querySelectorAll('input[type=password]:not([data-eye])').forEach(inp=>{
+      inp.dataset.eye = '1';
+      const wrap = document.createElement('span'); wrap.className = 'pw-wrap';
+      inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pw-eye'; b.tabIndex = -1;
+      b.setAttribute('aria-label', '비밀번호 보기'); b.innerHTML = EYE_OFF;
+      wrap.appendChild(b);
+    });
+    document.querySelectorAll('.field.fl').forEach(flSync);
+  };
+  let raf = 0;
+  const schedule = ()=>{ if(raf) return; raf = requestAnimationFrame(()=>{ raf = 0; decorate(); }); };
+  const start = ()=>{ decorate(); new MutationObserver(schedule).observe(document.body, { childList:true, subtree:true }); };
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  // 눈 버튼을 눌러도 입력칸의 포커스(키보드)는 그대로 둔다
+  document.addEventListener('pointerdown', (e)=>{ if(e.target.closest && e.target.closest('.pw-eye')) e.preventDefault(); }, true);
+  document.addEventListener('click', (e)=>{
+    const b = e.target.closest && e.target.closest('.pw-eye'); if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const inp = b.parentNode.querySelector('input'); if(!inp) return;
+    const show = inp.type === 'password';
+    const s = inp.selectionStart, en = inp.selectionEnd;
+    inp.type = show ? 'text' : 'password';
+    b.innerHTML = show ? EYE_ON : EYE_OFF;
+    b.classList.toggle('on', show);
+    b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+    try{ if(document.activeElement === inp && s != null) inp.setSelectionRange(s, en); }catch(_){}
+  }, true);
+  ['focusin', 'focusout', 'input', 'change'].forEach(ev=>document.addEventListener(ev, (e)=>{
+    const f = e.target && e.target.closest && e.target.closest('.field.fl');
+    if(f) setTimeout(()=>flSync(f), 0);
+  }, true));
+}
+
+/* ===== 맨 위·맨 아래 고무줄 바운스 =====
+   끝까지 스크롤한 상태에서 더 끌면 내용이 살짝 따라 늘어났다가 놓으면 되돌아간다. 보이는 효과일 뿐 아무것도 다시 불러오지 않는다
+   (당겨서 새로고침은 일부러 없다). 시간표 화면, 창이 열려 있을 때는 하지 않는다. */
+if(!window.__bounceBound){
+  window.__bounceBound = true;
+  let b = null;
+  const MAXP = 110;
+  const scrollable = (el)=>{
+    if(el.scrollHeight <= el.clientHeight + 1) return false;
+    const oy = getComputedStyle(el).overflowY;
+    return oy === 'auto' || oy === 'scroll';
+  };
+  const blocked = ()=> !!document.querySelector('#modal-overlay.open, .capture-overlay, .friends-page, .av-ov-sheet');
+  document.addEventListener('touchstart', (e)=>{
+    b = null;
+    if(e.touches.length !== 1 || blocked()) return;
+    const main = document.getElementById('main-content');
+    const t = e.target;
+    if(!main || !main.contains(t) || main.dataset.view === 'timetable') return;
+    if(t.closest('input, textarea, select, [contenteditable], .tt-wrap, input[type=range]')) return;
+    let sc = null;
+    for(let el = t; el && el !== main.parentNode; el = el.parentElement){ if(scrollable(el)){ sc = el; break; } if(el === main) break; }
+    const isDoc = !sc;
+    const scroller = sc || document.scrollingElement || document.documentElement;
+    const targets = isDoc ? [main] : Array.from(scroller.children);
+    b = { y:e.touches[0].clientY, x:e.touches[0].clientX, last:e.touches[0].clientY, scroller, targets, lock:null, anchor:null, dir:0, off:0 };
+  }, { passive:true, capture:true });
+  const atTop = (s)=> s.scrollTop <= 0;
+  const atBottom = (s)=> s.scrollTop + s.clientHeight >= s.scrollHeight - 1;
+  const setOff = (off, anim)=>{
+    b.targets.forEach(el=>{
+      el.style.transition = anim ? 'transform .5s cubic-bezier(.2,.9,.25,1)' : 'none';
+      el.style.transform = off ? 'translateY(' + off.toFixed(1) + 'px)' : '';
+    });
+  };
+  document.addEventListener('touchmove', (e)=>{
+    if(!b || e.touches.length !== 1) return;
+    const y = e.touches[0].clientY, x = e.touches[0].clientX;
+    if(!b.lock){
+      const dx = Math.abs(x - b.x), dy = Math.abs(y - b.y);
+      if(dx < 8 && dy < 8) return;
+      b.lock = dy > dx ? 'v' : 'h';
+    }
+    if(b.lock !== 'v') return;
+    const s = b.scroller;
+    const pullDown = y > b.last, pullUp = y < b.last;
+    if(b.anchor === null){
+      if(pullDown && atTop(s)){ b.anchor = b.last; b.dir = 1; }
+      else if(pullUp && atBottom(s)){ b.anchor = b.last; b.dir = -1; }
+    }
+    b.last = y;
+    if(b.anchor === null) return;
+    const d = (y - b.anchor) * b.dir;
+    if(d <= 0){ b.anchor = null; b.off = 0; setOff(0, false); return; }
+    b.off = b.dir * MAXP * (1 - Math.exp(-d / (MAXP * 1.8)));
+    setOff(b.off, false);
+  }, { passive:true, capture:true });
+  const end = ()=>{
+    if(!b) return;
+    if(b.off){
+      const tg = b.targets; setOff(0, true);
+      setTimeout(()=>tg.forEach(el=>{ if(!el.style.transform) el.style.transition = ''; }), 520);
+    }
+    b = null;
+  };
+  document.addEventListener('touchend', end, { passive:true, capture:true });
+  document.addEventListener('touchcancel', end, { passive:true, capture:true });
+}
+
+/* ===== 학사정보·학생사회: 화면을 옆으로 쓸어 위쪽 탭 이동 =====
+   손가락을 왼쪽으로(←) 밀면 오른쪽 탭, 오른쪽으로(→) 밀면 왼쪽 탭. 양 끝에서는 멈춘다(다른 하단 탭으로 넘어가지 않음).
+   태블릿 가로(왼쪽 세로 목록)·창이 열려 있을 때·입력칸/가로 스크롤 영역/화면 가장자리에서 시작한 경우는 무시한다. */
+if(!window.__tabSwipeBound){
+  window.__tabSwipeBound = true;
+  let sw = null;
+  const EDGE = 24;
+  document.addEventListener('touchstart', (e)=>{
+    sw = null;
+    if(e.touches.length !== 1) return;
+    const main = document.getElementById('main-content');
+    const t = e.target;
+    if(!main || !main.contains(t)) return;
+    if(main.dataset.view !== 'info' && main.dataset.view !== 'council') return;
+    if(document.documentElement.classList.contains('tab-wide')) return;
+    if(document.querySelector('#modal-overlay.open, .capture-overlay, .friends-page')) return;
+    const p = e.touches[0];
+    if(p.clientX < EDGE || p.clientX > window.innerWidth - EDGE) return;
+    if(t.closest('input, textarea, select, [contenteditable], .subtabs, .seg-group, .switch, .tgl, .seg-vis, [data-noswipe]')) return;
+    for(let el = t; el && el !== main; el = el.parentElement){
+      if(el.scrollWidth > el.clientWidth + 2){ const ox = getComputedStyle(el).overflowX; if(ox === 'auto' || ox === 'scroll') return; }
+    }
+    sw = { x:p.clientX, y:p.clientY, t:Date.now(), main };
+  }, { passive:true, capture:true });
+  document.addEventListener('touchend', (e)=>{
+    const s = sw; sw = null;
+    if(!s || !e.changedTouches.length) return;
+    const p = e.changedTouches[0];
+    const dx = p.clientX - s.x, dy = p.clientY - s.y;
+    if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - s.t > 800) return;
+    try{ if(String(window.getSelection() || '').trim()) return; }catch(_){}   // 글자를 고르는 중이면 넘기지 않는다
+    const bar = s.main.querySelector('.subtabs'); if(!bar) return;
+    const tabs = Array.from(bar.querySelectorAll('.subtab'));
+    const cur = tabs.findIndex(x=>x.classList.contains('active'));
+    const next = tabs[cur + (dx < 0 ? 1 : -1)];
+    if(cur < 0 || !next) return;
+    next.dataset.slid = '1';   // 선택 칸이 미끄러지기를 기다리지 않고 바로 넘긴다
+    next.click();
+  }, { passive:true, capture:true });
+  document.addEventListener('touchcancel', ()=>{ sw = null; }, { passive:true, capture:true });
+}
+
+/* ===== 알림 목록: 옆으로 밀어서 지우기 =====
+   줄을 좌우 어느 쪽으로든 폭의 35% 넘게 밀거나 빠르게 튕기면 지워진다. 덜 밀면 제자리로 돌아온다. */
+if(!window.__nfSwipeBound){
+  window.__nfSwipeBound = true;
+  let ns = null;
+  document.addEventListener('pointerdown', (e)=>{
+    const row = e.target.closest && e.target.closest('.nf-row');
+    if(!row || e.target.closest('.pw-eye')) { ns = null; return; }
+    ns = { row, inner:row.querySelector('.nf-inner'), bg:row.querySelector('.nf-bg'), x:e.clientX, y:e.clientY, id:e.pointerId, moved:false, dx:0, t:Date.now() };
+  }, true);
+  document.addEventListener('pointermove', (e)=>{
+    if(!ns || e.pointerId !== ns.id) return;
+    const dx = e.clientX - ns.x, dy = e.clientY - ns.y;
+    if(!ns.moved){
+      if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ ns = null; return; }
+      if(Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) ns.moved = true; else return;
+    }
+    ns.dx = dx;
+    ns.inner.style.transition = 'none';
+    ns.inner.style.transform = 'translateX(' + dx + 'px)';
+    ns.bg.style.opacity = String(Math.min(1, Math.abs(dx) / (ns.row.offsetWidth * 0.35)));
+    ns.bg.style.justifyContent = dx > 0 ? 'flex-start' : 'flex-end';
+  }, true);
+  const nfEnd = (e)=>{
+    if(!ns || e.pointerId !== ns.id) return;
+    const { row, inner, bg, moved, dx, t } = ns; ns = null;
+    if(!moved) return;
+    window.__suppressClick = { el: row, until: Date.now() + 400 };
+    const w = row.offsetWidth, fast = Math.abs(dx) / Math.max(1, Date.now() - t) > 0.6 && Math.abs(dx) > 40;
+    if(e.type !== 'pointercancel' && (Math.abs(dx) > w * 0.35 || fast)){
+      inner.style.transition = 'transform .2s ease-out';
+      inner.style.transform = 'translateX(' + (dx > 0 ? w : -w) + 'px)';
+      setTimeout(()=>{
+        row.style.height = row.offsetHeight + 'px'; void row.offsetHeight;
+        row.classList.add('gone'); row.style.height = '0px';
+        setTimeout(()=>{
+          dismissNotification(row.dataset.id);
+          const sheet = document.querySelector('.modal-sheet');
+          const list = row.parentNode; row.remove();
+          if(sheet && list && !list.querySelector('.nf-row')) sheet.innerHTML = notifFeedModal();   // 다 지웠으면 "알림 없음"으로
+        }, 230);
+      }, 190);
+    } else {
+      inner.style.transition = 'transform .28s cubic-bezier(.2,.9,.3,1.2)';
+      inner.style.transform = '';
+      bg.style.transition = 'opacity .28s'; bg.style.opacity = '0';
+    }
+  };
+  document.addEventListener('pointerup', nfEnd, true);
+  document.addEventListener('pointercancel', nfEnd, true);
+}
 // 친구 목록 순서 변경: 편집 모드에서 오른쪽 손잡이를 잡고 위아래로 끌면 그 줄이 손가락을 따라오고,
 // 다른 줄은 자리를 비켜준다. 놓으면 그 자리로 저장한다. 줄마다 높이가 달라도(별명이 있는 줄 등) 실제 위치로 계산한다.
 if(!window.__friendDragBound){
@@ -6631,19 +6920,22 @@ function notifFeedModal(){
     <div class="modal-handle"></div>
     <div class="modal-title"><span class="modal-title-text">${ICON.bell} 최근 알림</span><button data-action="close-modal">${ICON.close}</button></div>
     <div class="row-between" style="margin:-4px 0 10px;">
-      <p style="margin:0; font-size:10.5px; color:var(--text-faint);">지난 48시간 동안의 알림이에요.</p>
+      <p class="nf-hint">지난 48시간 동안의 알림이에요.${feed.length ? ' 옆으로 밀면 지워져요.' : ''}</p>
       ${feed.length ? `<button type="button" class="btn btn-ghost btn-sm" data-action="clear-all-notifs" style="width:auto; padding:4px 10px; font-size:10.5px;">모두 지우기</button>` : ''}
     </div>
-    <div style="max-height:60vh; overflow-y:auto;">
+    <div style="max-height:60vh; overflow-y:auto; overflow-x:hidden;">
       ${feed.length ? feed.map(it=>`
-        <div class="list-item" style="padding-right:0;">
-          <div class="row-between" style="gap:8px; align-items:flex-start;">
-            <div style="min-width:0; flex:1; cursor:pointer;" data-action="${it.action}"${it.pairId?` data-pair-id="${escapeHtml(it.pairId)}"`:''}>
-              <div class="title-line">${it.icon}<b>${escapeHtml(it.title)}</b></div>
-              <div class="meta" style="margin-top:2px; color:var(--text-dim); font-family:var(--font-display);">${escapeHtml(it.body)}</div>
-              <div class="meta" style="margin-top:2px;">${fmtDateTime(it.ts)}</div>
+        <div class="nf-row" data-id="${escapeHtml(it.id)}">
+          <div class="nf-bg"><span>${ICON.close} 지우기</span></div>
+          <div class="nf-inner">
+            <div class="row-between" style="gap:8px; align-items:flex-start;">
+              <div style="min-width:0; flex:1; cursor:pointer;" data-action="${it.action}"${it.pairId?` data-pair-id="${escapeHtml(it.pairId)}"`:''}>
+                <div class="title-line">${it.icon}<b>${escapeHtml(it.title)}</b></div>
+                <div class="meta" style="margin-top:2px; color:var(--text-dim); font-family:var(--font-display);">${escapeHtml(it.body)}</div>
+                <div class="meta" style="margin-top:2px;">${fmtDateTime(it.ts)}</div>
+              </div>
+              <button type="button" class="btn-settings-mini" data-action="dismiss-notif" data-id="${escapeHtml(it.id)}" title="지우기" style="flex-shrink:0;">${ICON.close}</button>
             </div>
-            <button type="button" class="btn-settings-mini" data-action="dismiss-notif" data-id="${escapeHtml(it.id)}" title="지우기" style="flex-shrink:0;">${ICON.close}</button>
           </div>
         </div>`).join('') : `<div class="empty"><p>최근 48시간 동안 온 알림이 없어요.</p></div>`}
     </div>`;
@@ -6886,7 +7178,32 @@ const ICON = {
 const DEFAULT_HOME_ORDER = ['timetable','recruits','meal','shuttle','calendar','mine'];
 
 /* ===== 렌더 ===== */
-function renderApp(){ if(!state.user) closeLegalGate(); if(!state.user) renderAuth(); else renderShell(); if(!window.__uiSkipSync) uiSyncLayers(); }
+// 시작 화면 마무리: 앱이 처음 그려지기 직전에 시작 화면을 #app 밖(맨 위 덮개)으로 옮겨 두고, 칩을 제자리에 세워
+// 체크를 그린 뒤 사라지게 한다. 앱은 그 아래에서 바로 그려지므로 로딩이 늦어지지는 않는다.
+function bootFinish(){
+  if(window.__bootDone) return;
+  const b = APP && APP.querySelector(':scope > .boot');
+  if(!b) return;
+  window.__bootDone = true;
+  const rot = b.querySelector('.chip-rot');
+  let ang = 0;
+  try{
+    const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(rot).transform || '');
+    if(m){ const v = m[1].split(',').map(parseFloat); ang = Math.atan2(v[1], v[0]) * 180 / Math.PI; if(ang < 0) ang += 360; }
+  }catch(e){}
+  if(rot){ rot.style.animation = 'none'; rot.style.transform = 'rotate(' + ang + 'deg)'; }
+  b.classList.add('boot-float');
+  document.body.appendChild(b);
+  if(rot){
+    void rot.getBoundingClientRect();
+    rot.style.transition = 'transform .36s cubic-bezier(.2,.8,.3,1)';
+    rot.style.transform = 'rotate(' + (Math.ceil((ang + 25) / 90) * 90) + 'deg)';   // 네모 칩이라 90° 단위로 멈추면 똑바로 선다
+  }
+  setTimeout(()=>b.classList.add('done'), 170);
+  setTimeout(()=>b.classList.add('out'), 640);
+  setTimeout(()=>b.remove(), 960);
+}
+function renderApp(){ bootFinish(); if(!state.user) closeLegalGate(); if(!state.user) renderAuth(); else renderShell(); if(!window.__uiSkipSync) uiSyncLayers(); }
 function versionFooter(){
   return `<div class="app-version">ISE · ${APP_VERSION}</div>`;
 }
@@ -7297,8 +7614,8 @@ function renderLoginForm(){
     <p class="auth-desc">학번과 비밀번호를 입력해주세요.</p>
     <div id="auth-error"></div>
     <form id="login-form">
-      <div class="field"><label>학번</label><input type="text" name="studentId" inputmode="numeric" maxlength="10" placeholder="학번 10자리" required autocomplete="off"></div>
-      <div class="field"><label>비밀번호</label><input type="password" name="password" placeholder="비밀번호" required></div>
+      <div class="field fl"><input type="text" id="lg-sid" name="studentId" inputmode="numeric" maxlength="10" placeholder="10자리 숫자" required autocomplete="off"><label for="lg-sid">학번</label></div>
+      <div class="field fl"><input type="password" id="lg-pw" name="password" placeholder="비밀번호 입력" required><label for="lg-pw">비밀번호</label></div>
       <button class="btn btn-primary" type="submit">로그인</button>
     </form>`;
 }
@@ -7312,14 +7629,14 @@ function renderSignupForm(){
         <div class="role-opt ${state.signupRole==='student'?'active':''}" data-action="set-signup-role" data-role="student">재학생</div>
         <div class="role-opt ${state.signupRole==='council'?'active':''}" data-action="set-signup-role" data-role="council">학생회</div>
       </div>
-      <div class="field"><label>학번</label><input type="text" name="studentId" inputmode="numeric" maxlength="10" placeholder="학번 10자리" required autocomplete="off"></div>
-      <div class="field"><label>이름</label><input type="text" name="name" style="font-family:var(--font-display)" placeholder="이름 (실명)" required></div>
-      <div class="field"><label>출생연도</label><input type="text" name="birthYear" inputmode="numeric" maxlength="4" placeholder="예: 2004 (본인 확인용)" style="font-family:var(--font-mono)"></div>
+      <div class="field fl"><input type="text" id="su-sid" name="studentId" inputmode="numeric" maxlength="10" placeholder="10자리 숫자" required autocomplete="off"><label for="su-sid">학번</label></div>
+      <div class="field fl"><input type="text" id="su-name" name="name" placeholder="실명으로 입력" required><label for="su-name">이름</label></div>
+      <div class="field fl"><input type="text" id="su-by" name="birthYear" inputmode="numeric" maxlength="4" placeholder="예: 2004 (본인 확인용)"><label for="su-by">출생연도</label></div>
       <div class="field-row">
-        <div class="field"><label>비밀번호</label><input type="password" name="password" placeholder="6자 이상" required minlength="6"></div>
-        <div class="field"><label>비밀번호 확인</label><input type="password" name="password2" placeholder="다시 입력" required minlength="6"></div>
+        <div class="field fl"><input type="password" id="su-pw" name="password" placeholder="6자 이상" required minlength="6"><label for="su-pw">비밀번호</label></div>
+        <div class="field fl"><input type="password" id="su-pw2" name="password2" placeholder="다시 입력" required minlength="6"><label for="su-pw2">비밀번호 확인</label></div>
       </div>
-      ${state.signupRole==='council' ? `<div class="field"><label>학생회 인증코드</label><input type="text" name="councilCode" style="font-family:var(--font-display)" placeholder="학생회 인증코드"></div>` : ''}
+      ${state.signupRole==='council' ? `<div class="field fl"><input type="text" id="su-code" name="councilCode" placeholder="학생회에서 받은 코드"><label for="su-code">학생회 인증코드</label></div>` : ''}
       <div class="signup-consent">
         <label class="consent-check consent-sm"><input type="checkbox" name="consentRequired" required> <span>[필수] <a href="#" data-legal="collect">개인정보 수집·이용</a>에 동의합니다</span></label>
         <label class="consent-check"><input type="checkbox" name="consentAge" required> <span>[필수] 만 14세 이상이며, 본인의 정보를 직접 입력했습니다</span></label>
@@ -10687,7 +11004,8 @@ async function fetchFusionNoticesFromSource(silent=false){
   finally{ if(btn()) btn().disabled = false; }
 }
 
-/* ===== 따봉(Like) UI 헬퍼 ===== */
+/* ===== 좋아요(하트) UI 헬퍼 ===== */
+const LIKE_HEART = '<svg class="like-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.6C1.6 7.4 3.7 4 7.1 4c2 0 3.6 1.1 4.9 2.8C13.3 5.1 14.9 4 16.9 4c3.4 0 5.5 3.4 4.4 6.7-1.7 5-9.3 9.6-9.3 9.6z"/></svg>';
 function renderLikeUI(item, itemType, shareKind){
   const likes = item.likes || {};
   const count = Object.keys(likes).length;
@@ -10702,14 +11020,14 @@ function renderLikeUI(item, itemType, shareKind){
 
   return `
     <div class="like-bar">
-      <button type="button" class="btn-like ${hasLiked?'active':''}" data-action="toggle-like" data-type="${itemType}" data-id="${item.id}">
-        ${ICON.thumbUp} <span>${count}</span>
+      <button type="button" class="btn-like ${hasLiked?'active':''}" data-action="toggle-like" data-type="${itemType}" data-id="${item.id}" aria-pressed="${hasLiked?'true':'false'}" aria-label="좋아요" title="좋아요">
+        ${LIKE_HEART} <span>${count}</span>
       </button>
       ${shareKind ? `<button type="button" class="btn-like btn-share" style="margin-left:auto;" data-action="share-link" data-kind="${shareKind}" data-id="${escapeHtml(item.id)}" title="공유" aria-label="공유">${SHARE_NODES_ICON}</button>` : ''}
     </div>
     ${(isDirectorOrHigher && count > 0) ? `
       <details class="likers-accordion">
-        <summary>따봉 누른 사람 (${count}명)</summary>
+        <summary>좋아요 누른 사람 (${count}명)</summary>
         <div style="margin-top:6px;">${likersList.map(name=>`<span class="voter-badge">${escapeHtml(name)}</span>`).join('')}</div>
       </details>
     ` : ''}`;
@@ -11917,6 +12235,9 @@ const AV_ICON_CATS = [
 
 // 맨 앞은 "기본"(빈 값). 빨주노초파보 파스텔 다음에 몇 가지를 더 둔다(맨 뒤 + 칸은 직접 고르기).
 AV_EMOJIS.push(...(["😂","🥹","😊","🙂","😉","😌","😋","😛","🤭","🤫","🤐","🥱","😒","🙄","😬","😪","😵","🤯","🤠","😈","👿","🤡","👹","👺","🎃","😺","😸","😹","😻","😼","😽","🙀","🥺","😢","😭","😤","😱","😳","🥴","🤤","🥰","😘","😚","😙","🐭","🐹","🐰","🐻","🐨","🐯","🦁","🐮","🐷","🐵","🙈","🙉","🙊","🐔","🐤","🦆","🦅","🦉","🦇","🐺","🐗","🐴","🦋","🐛","🐝","🐞","🦂","🐍","🦖","🦕","🦑","🦐","🦀","🐡","🐠","🐟","🐬","🐳","🐋","🦈","🐊","🐅","🐆","🦓","🦍","🐘","🦒","🦘","🐫","🐑","🐐","🦌","🐕","🐩","🐈","🦚","🦜","🦢","🦩","🐇","🦔","🌵","🎄","🌲","🌳","🌴","🌱","🌿","🍁","🍂","🍃","🌺","🌻","🌹","🌷","🌼","💐","🍄","🌾","🌍","🌎","🌏","🌕","🌖","🌗","🌘","🌑","🌒","🌓","🌔","🌛","🌜","🌟","💫","💥","❄️","⛄","🌊","💧","☔","🍏","🍊","🍋","🍌","🍉","🍇","🍓","🍈","🍒","🍑","🥭","🍍","🥥","🥝","🍅","🥑","🍆","🥔","🥕","🌽","🥒","🥬","🥦","🍞","🥐","🥖","🧀","🥚","🍳","🥞","🥓","🥩","🍗","🍖","🌭","🍟","🥪","🌮","🌯","🥗","🍝","🍜","🍲","🍛","🍱","🍙","🍚","🍘","🍥","🥟","🍢","🍡","🍧","🍨","🍦","🥧","🧁","🍰","🎂","🍮","🍭","🍬","🍫","🍿","🍪","🥛","🍵","🥤","🍺","🍷","🥂","🍸","⚽","🏀","🏈","⚾","🎾","🏐","🏉","🎱","🏓","🏸","🥊","🥋","🎽","🛹","⛸️","🎿","🏂","🎯","🎳","🎲","🧩","🎨","🎭","🎬","🎤","🎼","🎹","🥁","🎷","🎺","🎸","🎻","🚗","🚕","🚙","🚌","🚓","🚑","🚒","🚜","🚲","🛵","🏍️","🚂","🚄","🚅","🛸","🚁","✈️","⛵","🚢","⚓","🗼","🗽","🏰","🏯","🎡","🎢","🎠","⛲","🏖️","🏝️","🏕️","⛺","🌋","🗻","⌚","📱","💻","⌨️","🖥️","🖨️","🖱️","💽","💾","📷","📹","🎥","📺","📻","🔋","🔌","🔦","📡","🧬","💊","🧲","🔧","🔨","⚙️","🧱","🔑","🔒","🔓","📦","📖","📝","✏️","📌","📎","✂️","📐","📏","🎁","🎈","🎀","💎","👑","🎩","🧢","👕","👟","⌛","⏰","🔔","📣","💬","💭","🧡","🤎","💔","💕","💞","💓","💗","💘","💯","✅","❗","❓","☮️","☯️","⚛️"]).filter(e=>!AV_EMOJIS.includes(e)));
+// 프로필 이모지 전체(유니코드 공식 목록 v18에서 피부색 변형만 뺀 것). '~'는 E12 이상 표시(참고용).
+// 기기 글꼴에 없는 이모지는 네모·쪼개진 글자로 보이므로, 처음 열 때 한 번 그려 보고 못 그리는 것은 숨긴다(avEmojiCats).
+const AV_EMOJI_CATS = [["표정","😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 ~🫠 ~🫫 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 ~🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 ~🫢 ~🫣 🤫 🤔 ~🫡 🤐 🤨 😐 😑 😶 ~🫥 ~😶‍🌫️ 😏 😒 🙄 😬 ~😮‍💨 🤥 ~🫨 ~🙂‍↔️ ~🙂‍↕️ 😌 😔 😪 🤤 😴 ~🫩 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 ~😵‍💫 🤯 🤠 🥳 ~🥸 😎 🤓 🧐 😕 ~🫤 😟 🙁 ☹️ 😮 😯 😲 😳 ~🫪 🥺 ~🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 ~🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ~❤️‍🔥 ~❤️‍🩹 ❤️ ~🩷 🧡 💛 💚 💙 ~🩵 💜 ~🤎 🖤 ~🩶 ~🤍 💋 💯 💢 ~🫯 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤"],["사람","👋 🤚 🖐️ ✋ 🖖 ~🫱 ~🫲 ~🫳 ~🫴 ~🫷 ~🫸 👌 ~🤌 ~🤏 ✌️ 🤞 ~🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ ~🫵 👍 👎 ~🫹 ~🫺 ✊ 👊 🤛 🤜 👏 🙌 ~🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 ~🦾 ~🦿 🦵 🦶 👂 ~🦻 👃 🧠 ~🫀 ~🫁 🦷 🦴 👀 👁️ 👅 👄 ~🫦 👶 🧒 👦 👧 🧑 👱 👨 🧔 ~🧔‍♂️ ~🧔‍♀️ 👨‍🦰 👨‍🦱 👨‍🦳 👨‍🦲 👩 👩‍🦰 ~🧑‍🦰 👩‍🦱 ~🧑‍🦱 👩‍🦳 ~🧑‍🦳 👩‍🦲 ~🧑‍🦲 👱‍♀️ 👱‍♂️ 🧓 👴 👵 🙍 🙍‍♂️ 🙍‍♀️ 🙎 🙎‍♂️ 🙎‍♀️ 🙅 🙅‍♂️ 🙅‍♀️ 🙆 🙆‍♂️ 🙆‍♀️ 💁 💁‍♂️ 💁‍♀️ 🙋 🙋‍♂️ 🙋‍♀️ ~🧏 ~🧏‍♂️ ~🧏‍♀️ 🙇 🙇‍♂️ 🙇‍♀️ 🤦 🤦‍♂️ 🤦‍♀️ 🤷 🤷‍♂️ 🤷‍♀️ ~🧑‍⚕️ 👨‍⚕️ 👩‍⚕️ ~🧑‍🎓 👨‍🎓 👩‍🎓 ~🧑‍🏫 👨‍🏫 👩‍🏫 ~🧑‍⚖️ 👨‍⚖️ 👩‍⚖️ ~🧑‍🌾 👨‍🌾 👩‍🌾 ~🧑‍🍳 👨‍🍳 👩‍🍳 ~🧑‍🔧 👨‍🔧 👩‍🔧 ~🧑‍🏭 👨‍🏭 👩‍🏭 ~🧑‍💼 👨‍💼 👩‍💼 ~🧑‍🔬 👨‍🔬 👩‍🔬 ~🧑‍💻 👨‍💻 👩‍💻 ~🧑‍🎤 👨‍🎤 👩‍🎤 ~🧑‍🎨 👨‍🎨 👩‍🎨 ~🧑‍✈️ 👨‍✈️ 👩‍✈️ ~🧑‍🚀 👨‍🚀 👩‍🚀 ~🧑‍🚒 👨‍🚒 👩‍🚒 👮 👮‍♂️ 👮‍♀️ 🕵️ 🕵️‍♂️ 🕵️‍♀️ 💂 💂‍♂️ 💂‍♀️ ~🥷 👷 👷‍♂️ 👷‍♀️ ~🫅 🤴 👸 👳 👳‍♂️ 👳‍♀️ 👲 🧕 🤵 ~🤵‍♂️ ~🤵‍♀️ 👰 ~👰‍♂️ ~👰‍♀️ 🤰 ~🫃 ~🫄 🤱 ~👩‍🍼 ~👨‍🍼 ~🧑‍🍼 👼 🎅 🤶 ~🧑‍🎄 🦸 🦸‍♂️ 🦸‍♀️ 🦹 🦹‍♂️ 🦹‍♀️ 🧙 🧙‍♂️ 🧙‍♀️ 🧚 🧚‍♂️ 🧚‍♀️ 🧛 🧛‍♂️ 🧛‍♀️ 🧜 🧜‍♂️ 🧜‍♀️ 🧝 🧝‍♂️ 🧝‍♀️ 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ ~🧌 ~🫈 💆 💆‍♂️ 💆‍♀️ 💇 💇‍♂️ 💇‍♀️ 🚶 🚶‍♂️ 🚶‍♀️ ~🚶‍➡️ ~🚶‍♀️‍➡️ ~🚶‍♂️‍➡️ ~🧍 ~🧍‍♂️ ~🧍‍♀️ ~🧎 ~🧎‍♂️ ~🧎‍♀️ ~🧎‍➡️ ~🧎‍♀️‍➡️ ~🧎‍♂️‍➡️ ~🧑‍🦯 ~🧑‍🦯‍➡️ ~👨‍🦯 ~👨‍🦯‍➡️ ~👩‍🦯 ~👩‍🦯‍➡️ ~🧑‍🦼 ~🧑‍🦼‍➡️ ~👨‍🦼 ~👨‍🦼‍➡️ ~👩‍🦼 ~👩‍🦼‍➡️ ~🧑‍🦽 ~🧑‍🦽‍➡️ ~👨‍🦽 ~👨‍🦽‍➡️ ~👩‍🦽 ~👩‍🦽‍➡️ 🏃 🏃‍♂️ 🏃‍♀️ ~🏃‍➡️ ~🏃‍♀️‍➡️ ~🏃‍♂️‍➡️ ~🧑‍🩰 💃 🕺 🕴️ 👯 👯‍♂️ 👯‍♀️ 🧖 🧖‍♂️ 🧖‍♀️ 🧗 🧗‍♂️ 🧗‍♀️ 🤺 🏇 ⛷️ 🏂 🏌️ 🏌️‍♂️ 🏌️‍♀️ 🏄 🏄‍♂️ 🏄‍♀️ 🚣 🚣‍♂️ 🚣‍♀️ 🏊 🏊‍♂️ 🏊‍♀️ ⛹️ ⛹️‍♂️ ⛹️‍♀️ 🏋️ 🏋️‍♂️ 🏋️‍♀️ 🚴 🚴‍♂️ 🚴‍♀️ 🚵 🚵‍♂️ 🚵‍♀️ 🤸 🤸‍♂️ 🤸‍♀️ 🤼 🤼‍♂️ 🤼‍♀️ 🤽 🤽‍♂️ 🤽‍♀️ 🤾 🤾‍♂️ 🤾‍♀️ 🤹 🤹‍♂️ 🤹‍♀️ 🧘 🧘‍♂️ 🧘‍♀️ 🛀 🛌 ~🧑‍🤝‍🧑 👭 👫 👬 💏 👩‍❤️‍💋‍👨 👨‍❤️‍💋‍👨 👩‍❤️‍💋‍👩 💑 👩‍❤️‍👨 👨‍❤️‍👨 👩‍❤️‍👩 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👨‍👦 👨‍👨‍👧 👨‍👨‍👧‍👦 👨‍👨‍👦‍👦 👨‍👨‍👧‍👧 👩‍👩‍👦 👩‍👩‍👧 👩‍👩‍👧‍👦 👩‍👩‍👦‍👦 👩‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 ~🫂 👪 ~🧑‍🧑‍🧒 ~🧑‍🧑‍🧒‍🧒 ~🧑‍🧒 ~🧑‍🧒‍🧒 👣 ~🫆"],["동물·자연","🐵 🐒 🦍 ~🦧 🐶 🐕 ~🦮 ~🐕‍🦺 🐩 🐺 🦊 🦝 🐱 🐈 ~🐈‍⬛ 🦁 🐯 🐅 🐆 🐴 ~🫎 ~🫏 🐎 🦄 🦓 🦌 ~🦬 🐮 🐂 🐃 🐄 🐷 🐖 🐗 🐽 🐏 🐑 🐐 🐪 🐫 🦙 🦒 🐘 ~🦣 🦏 🦛 🐭 🐁 🐀 🐹 🐰 🐇 🐿️ ~🦫 🦔 🦇 🐻 ~🐻‍❄️ 🐨 🐼 ~🦥 ~🦦 ~🦨 🦘 🦡 🐾 🦃 🐔 🐓 🐣 🐤 🐥 🐦 🐧 🕊️ 🦅 🦆 🦢 🦉 ~🦤 ~🪶 ~🦩 🦚 🦜 ~🪽 ~🐦‍⬛ ~🪿 ~🐦‍🔥 🐸 🐊 🐢 🦎 🐍 🐲 🐉 🦕 🦖 🐳 🐋 🐬 ~🫍 ~🦭 🐟 🐠 🐡 🦈 🐙 🐚 ~🪸 ~🪼 🦀 🦞 🦐 🦑 ~🦪 🐌 🦋 ~🫌 🐛 🐜 🐝 ~🪲 🐞 🦗 ~🪳 🕷️ 🕸️ 🦂 🦟 ~🪰 ~🪱 🦠 💐 🌸 💮 ~🪷 🏵️ 🌹 🥀 🌺 🌻 🌼 🌷 ~🪻 🌱 ~🪴 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 ~🪹 ~🪺 🍄 ~🪾"],["음식","🍇 🍈 🍉 🍊 🍋 ~🍋‍🟩 🍌 🍍 🥭 🍎 🍏 🍐 🍑 🍒 🍓 ~🫐 🥝 🍅 ~🫒 🥥 🥑 🍆 🥔 🥕 🌽 🌶️ ~🫑 🥒 ~🫝 🥬 🥦 ~🧄 ~🧅 🥜 ~🫘 🌰 ~🫚 ~🫛 ~🍄‍🟫 ~🫜 🍞 🥐 🥖 ~🫓 🥨 🥯 🥞 ~🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 ~🫔 🥙 ~🧆 🥚 🍳 🥘 🍲 ~🫕 🥣 🥗 🍿 ~🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ ~🫖 🍵 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 ~🫗 🥤 ~🧋 ~🧃 ~🧉 ~🧊 🥢 🍽️ 🍴 🥄 🔪 ~🫙 🏺"],["여행·장소","🌍 🌎 🌏 🌐 🗺️ 🗾 🧭 🏔️ ⛰️ ~🛘 🌋 🗻 🏕️ 🏖️ 🏜️ 🏝️ 🏞️ 🏟️ 🏛️ 🏗️ 🧱 ~🪨 ~🪵 ~🛖 🏘️ 🏚️ 🏠 🏡 🏢 🏣 🏤 🏥 🏦 🏨 🏩 🏪 🏫 🏬 🏭 🏯 🏰 💒 🗼 🗽 ⛪ 🕌 ~🛕 🕍 ⛩️ 🕋 ⛲ ⛺ 🌁 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 ♨️ 🎠 ~🛝 🎡 🎢 💈 🎪 🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚝 🚞 🚋 🚌 🚍 🚎 🚐 🚑 🚒 🚓 🚔 🚕 🚖 🚗 🚘 🚙 ~🛻 🚚 🚛 🚜 🏎️ 🏍️ 🛵 ~🦽 ~🦼 ~🛺 🚲 🛴 🛹 ~🛼 🚏 🛣️ 🛤️ 🛢️ ⛽ ~🛞 🚨 🚥 🚦 🛑 🚧 ~🛙 ⚓ ~🛟 ⛵ 🛶 🚤 🛳️ ⛴️ 🛥️ 🚢 ✈️ 🛩️ 🛫 🛬 ~🪂 💺 🚁 🚟 🚠 🚡 🛰️ 🚀 🛸 🛎️ 🧳 ⌛ ⏳ ⌚ ⏰ ⏱️ ⏲️ 🕰️ 🕛 🕧 🕐 🕜 🕑 🕝 🕒 🕞 🕓 🕟 🕔 🕠 🕕 🕡 🕖 🕢 🕗 🕣 🕘 🕤 🕙 🕥 🕚 🕦 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌡️ ☀️ 🌝 🌞 ~🪐 ⭐ 🌟 🌠 🌌 ☁️ ⛅ ⛈️ 🌤️ 🌥️ 🌦️ 🌧️ 🌨️ 🌩️ 🌪️ 🌫️ 🌬️ 🌀 🌈 🌂 ☂️ ☔ ⛱️ ⚡ ❄️ ☃️ ⛄ ☄️ ~🪋 🔥 💧 🌊"],["활동","🎃 🎄 🎆 🎇 🧨 ✨ 🎈 🎉 🎊 🎋 🎍 🎎 🎏 🎐 🎑 🧧 🎀 🎁 🎗️ 🎟️ 🎫 🎖️ 🏆 🏅 🥇 🥈 🥉 ⚽ ⚾ 🥎 🏀 🏐 🏈 🏉 🎾 🥏 🎳 🏏 🏑 🏒 🥍 🏓 🏸 🥊 🥋 🥅 ⛳ ⛸️ 🎣 ~🤿 🎽 🎿 🛷 🥌 🎯 ~🪀 ~🪁 🔫 🎱 🔮 ~🪄 🎮 🕹️ 🎰 🎲 🧩 🧸 ~🪅 ~🪩 ~🪆 ♠️ ♥️ ♦️ ♣️ ♟️ 🃏 🀄 🎴 🎭 🖼️ 🎨 🧵 ~🪡 🧶 ~🪢"],["사물","👓 🕶️ 🥽 🥼 ~🦺 👔 👕 👖 🧣 🧤 🧥 🧦 👗 👘 ~🥻 ~🩱 ~🩲 ~🩳 👙 👚 ~🪭 👛 👜 👝 🛍️ 🎒 ~🩴 👞 👟 🥾 🥿 👠 👡 ~🩰 👢 ~🪮 👑 👒 🎩 🎓 🧢 ~🪖 ⛑️ 📿 💄 💍 💎 🔇 🔈 🔉 🔊 📢 📣 📯 🔔 🔕 🎼 🎵 🎶 🎙️ 🎚️ 🎛️ 🎤 🎧 📻 🎷 🎺 ~🪊 ~🪗 🎸 🎹 🎻 ~🪕 🥁 ~🪘 ~🪇 ~🪈 ~🪉 📱 📲 ☎️ 📞 📟 📠 🔋 ~🪫 🔌 💻 🖥️ 🖨️ ⌨️ 🖱️ 🖲️ 💽 💾 💿 📀 🧮 🎥 🎞️ 📽️ 🎬 📺 📷 📸 📹 📼 🔍 🔎 🕯️ 💡 🔦 🏮 ~🪔 📔 📕 📖 📗 📘 📙 📚 📓 📒 📃 📜 📄 📰 🗞️ 📑 🔖 🏷️ ~🪙 💰 ~🪎 💴 💵 💶 💷 💸 💳 🧾 💹 ✉️ 📧 📨 📩 📤 📥 📦 📫 📪 📬 📭 📮 🗳️ ✏️ ✒️ 🖋️ 🖊️ 🖌️ 🖍️ 📝 ~🪌 💼 📁 📂 🗂️ 📅 📆 🗒️ 🗓️ 📇 📈 📉 📊 📋 📌 📍 📎 🖇️ 📏 📐 ✂️ 🗃️ 🗄️ 🗑️ 🔒 🔓 🔏 🔐 🔑 🗝️ ~🪍 🔨 ~🪓 ⛏️ ⚒️ 🛠️ 🗡️ ⚔️ 💣 ~🪃 🏹 🛡️ ~🪚 🔧 ~🪛 🔩 ⚙️ 🗜️ ⚖️ ~🦯 🔗 ~⛓️‍💥 ⛓️ ~🪝 🧰 🧲 ~🪜 ~🪏 ⚗️ 🧪 🧫 🧬 🔬 🔭 📡 💉 ~🩸 💊 ~🩹 ~🩼 ~🩺 ~🩻 🚪 ~🛗 ~🪞 ~🪟 🛏️ 🛋️ ~🪑 🚽 ~🪠 🚿 🛁 ~🪤 ~🪒 🧴 🧷 🧹 🧺 🧻 ~🪣 🧼 ~🫧 ~🪥 🧽 🧯 🛒 🚬 ⚰️ ~🪦 ⚱️ 🧿 ~🪬 🗿 ~🪧 ~🪪"],["기호","🏧 🚮 🚰 ♿ 🚹 🚺 🚻 🚼 🚾 🛂 🛃 🛄 🛅 ⚠️ 🚸 ⛔ 🚫 🚳 🚭 🚯 🚱 🚷 📵 🔞 ☢️ ☣️ ⬆️ ↗️ ➡️ ↘️ ⬇️ ↙️ ⬅️ ↖️ ↕️ ↔️ ↩️ ↪️ ⤴️ ⤵️ 🔃 🔄 🔙 🔚 🔛 🔜 🔝 🛐 ⚛️ 🕉️ ✡️ ☸️ ☯️ ✝️ ☦️ ☪️ ☮️ 🕎 🔯 ~🪯 ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ ⛎ 🔀 🔁 🔂 ▶️ ⏩ ⏭️ ⏯️ ◀️ ⏪ ⏮️ 🔼 ⏫ 🔽 ⏬ ⏸️ ⏹️ ⏺️ ⏏️ 🎦 🔅 🔆 📶 ~🛜 📳 📴 ♀️ ♂️ ~⚧️ ✖️ ➕ ➖ ➗ ~🟰 ♾️ ‼️ ⁉️ ❓ ❔ ❕ ❗ 〰️ 💱 💲 ⚕️ ♻️ ⚜️ 🔱 📛 🔰 ⭕ ✅ ☑️ ✔️ ❌ ❎ ➰ ➿ 〽️ ✳️ ✴️ ❇️ ©️ ®️ ™️ ~🫟 #️⃣ *️⃣ 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔠 🔡 🔢 🔣 🔤 🅰️ 🆎 🅱️ 🆑 🆒 🆓 ℹ️ 🆔 Ⓜ️ 🆕 🆖 🅾️ 🆗 🅿️ 🆘 🆙 🆚 🈁 🈂️ 🈷️ 🈶 🈯 🉐 🈹 🈚 🈲 🉑 🈸 🈴 🈳 ㊗️ ㊙️ 🈺 🈵 🔴 ~🟠 ~🟡 ~🟢 🔵 ~🟣 ~🟤 ⚫ ⚪ ~🟥 ~🟧 ~🟨 ~🟩 ~🟦 ~🟪 ~🟫 ⬛ ⬜ ◼️ ◻️ ◾ ◽ ▪️ ▫️ 🔶 🔷 🔸 🔹 🔺 🔻 💠 🔘 🔳 🔲"],["깃발","🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 ~🏳️‍⚧️ 🏴‍☠️ 🇦🇨 🇦🇩 🇦🇪 🇦🇫 🇦🇬 🇦🇮 🇦🇱 🇦🇲 🇦🇴 🇦🇶 🇦🇷 🇦🇸 🇦🇹 🇦🇺 🇦🇼 🇦🇽 🇦🇿 🇧🇦 🇧🇧 🇧🇩 🇧🇪 🇧🇫 🇧🇬 🇧🇭 🇧🇮 🇧🇯 🇧🇱 🇧🇲 🇧🇳 🇧🇴 🇧🇶 🇧🇷 🇧🇸 🇧🇹 🇧🇻 🇧🇼 🇧🇾 🇧🇿 🇨🇦 🇨🇨 🇨🇩 🇨🇫 🇨🇬 🇨🇭 🇨🇮 🇨🇰 🇨🇱 🇨🇲 🇨🇳 🇨🇴 🇨🇵 ~🇨🇶 🇨🇷 🇨🇺 🇨🇻 🇨🇼 🇨🇽 🇨🇾 🇨🇿 🇩🇪 🇩🇬 🇩🇯 🇩🇰 🇩🇲 🇩🇴 🇩🇿 🇪🇦 🇪🇨 🇪🇪 🇪🇬 🇪🇭 🇪🇷 🇪🇸 🇪🇹 🇪🇺 🇫🇮 🇫🇯 🇫🇰 🇫🇲 🇫🇴 🇫🇷 🇬🇦 🇬🇧 🇬🇩 🇬🇪 🇬🇫 🇬🇬 🇬🇭 🇬🇮 🇬🇱 🇬🇲 🇬🇳 🇬🇵 🇬🇶 🇬🇷 🇬🇸 🇬🇹 🇬🇺 🇬🇼 🇬🇾 🇭🇰 🇭🇲 🇭🇳 🇭🇷 🇭🇹 🇭🇺 🇮🇨 🇮🇩 🇮🇪 🇮🇱 🇮🇲 🇮🇳 🇮🇴 🇮🇶 🇮🇷 🇮🇸 🇮🇹 🇯🇪 🇯🇲 🇯🇴 🇯🇵 🇰🇪 🇰🇬 🇰🇭 🇰🇮 🇰🇲 🇰🇳 🇰🇵 🇰🇷 🇰🇼 🇰🇾 🇰🇿 🇱🇦 🇱🇧 🇱🇨 🇱🇮 🇱🇰 🇱🇷 🇱🇸 🇱🇹 🇱🇺 🇱🇻 🇱🇾 🇲🇦 🇲🇨 🇲🇩 🇲🇪 🇲🇫 🇲🇬 🇲🇭 🇲🇰 🇲🇱 🇲🇲 🇲🇳 🇲🇴 🇲🇵 🇲🇶 🇲🇷 🇲🇸 🇲🇹 🇲🇺 🇲🇻 🇲🇼 🇲🇽 🇲🇾 🇲🇿 🇳🇦 🇳🇨 🇳🇪 🇳🇫 🇳🇬 🇳🇮 🇳🇱 🇳🇴 🇳🇵 🇳🇷 🇳🇺 🇳🇿 🇴🇲 🇵🇦 🇵🇪 🇵🇫 🇵🇬 🇵🇭 🇵🇰 🇵🇱 🇵🇲 🇵🇳 🇵🇷 🇵🇸 🇵🇹 🇵🇼 🇵🇾 🇶🇦 🇷🇪 🇷🇴 🇷🇸 🇷🇺 🇷🇼 🇸🇦 🇸🇧 🇸🇨 🇸🇩 🇸🇪 🇸🇬 🇸🇭 🇸🇮 🇸🇯 🇸🇰 🇸🇱 🇸🇲 🇸🇳 🇸🇴 🇸🇷 🇸🇸 🇸🇹 🇸🇻 🇸🇽 🇸🇾 🇸🇿 🇹🇦 🇹🇨 🇹🇩 🇹🇫 🇹🇬 🇹🇭 🇹🇯 🇹🇰 🇹🇱 🇹🇲 🇹🇳 🇹🇴 🇹🇷 🇹🇹 🇹🇻 🇹🇼 🇹🇿 🇺🇦 🇺🇬 🇺🇲 🇺🇳 🇺🇸 🇺🇾 🇺🇿 🇻🇦 🇻🇨 🇻🇪 🇻🇬 🇻🇮 🇻🇳 🇻🇺 🇼🇫 🇼🇸 🇽🇰 🇾🇪 🇾🇹 🇿🇦 🇿🇲 🇿🇼 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁳󠁣󠁴󠁿 🏴󠁧󠁢󠁷󠁬󠁳󠁿"]];
 const AV_COLORS = ['', '#FF9AA2', '#FFB88C', '#FFE29A', '#A8E6B0', '#9CC9FF', '#CDB4F6', '#FFFFFF', '#1A1A1F'];
 const AV_BGS = ['', '#FF9AA2', '#FFB88C', '#FFE29A', '#A8E6B0', '#9CC9FF', '#CDB4F6', '#FFC8DD', '#1F2937', '#EEDFC7'];
 const PX_PALETTE = ['#000000','#FFFFFF','#A72A3A','#FF6B6B','#FFB454','#E0AC55','#6FA3F5','#3ED6B5'];
@@ -12038,7 +12359,8 @@ function avSanitize(a){
   if(!a || typeof a !== 'object') return null;
   const bg = (typeof a.bg === 'string' && AV_HEX.test(a.bg)) ? a.bg : '';
   if(a.kind === 'emoji'){
-    const e = typeof a.emoji === 'string' ? a.emoji.slice(0, 8) : '';
+    // 가족·직업처럼 여러 글자를 이어 붙인 이모지는 최대 14자(UTF-16)라 20자까지 둔다(예전 8자 제한은 이런 이모지를 잘라 깨뜨렸다)
+    const e = typeof a.emoji === 'string' ? a.emoji.slice(0, 20) : '';
     return e ? { kind:'emoji', emoji:e.replace(/[<>&"']/g, ''), bg } : null;
   }
   if(a.kind === 'pixel'){
@@ -12164,7 +12486,40 @@ const AV_DOTS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentCo
 const AV_UP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
 function avCellsHtml(kind, from, to){
   if(kind === 'icon') return AV_ICONS.slice(from, to).map(it=>'<button type="button" class="av-cell '+((avDraft.id || 'chip') === it[0] ? 'selected' : '')+'" data-action="av-pick-icon" data-id="'+it[0]+'" title="'+it[1]+'">'+avIconSvg(it[0], 24)+'</button>').join('');
-  return AV_EMOJIS.slice(from, to).map(e=>'<button type="button" class="av-cell '+((avDraft.emoji || '') === e ? 'selected' : '')+'" data-action="av-pick-emoji" data-e="'+e+'">'+e+'</button>').join('');
+  return AV_EMOJIS.slice(from, to).map(avEmojiCell).join('');
+}
+function avEmojiCell(e){ return '<button type="button" class="av-cell '+((avDraft.emoji || '') === e ? 'selected' : '')+'" data-action="av-pick-emoji" data-e="'+e+'">'+e+'</button>'; }
+// 이 기기 글꼴이 그릴 수 있는 이모지인지: 없는 글자는 두부(□) 모양과 똑같이 그려지거나, 합친 이모지(ZWJ)가 여러 글자로 쪼개져 폭이 넓어진다.
+// 결과는 기기(브라우저 정보)별로 저장해 두고 다음부터는 다시 재지 않는다.
+let __avEmoCache = null;
+function avEmojiCats(){
+  if(__avEmoCache) return __avEmoCache;
+  const key = 'emoji_unsup_' + (navigator.userAgent || '').replace(/[^0-9A-Za-z]/g, '').slice(-60);
+  let unsup = localGet(key, null);
+  if(!Array.isArray(unsup)){
+    unsup = [];
+    try{
+      const cv = document.createElement('canvas'); cv.width = 40; cv.height = 24;
+      const g = cv.getContext('2d', { willReadFrequently:true });
+      g.font = '18px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'top';
+      // 컬러 이모지 글꼴은 칠하는 색(fillStyle)을 무시하고 자기 색으로 그린다. 글꼴에 없는 글자(두부 □·글자 대체)는
+      // 칠하는 색을 따라가므로, 빨강·파랑으로 두 번 그려 픽셀이 달라지면 이 기기가 못 그리는 이모지다.
+      const draw = (t, c)=>{ g.clearRect(0, 0, 40, 24); g.fillStyle = c; g.fillText(t, 0, 2); return g.getImageData(0, 0, 40, 24).data; };
+      const refW = g.measureText('😀').width || 18;
+      AV_EMOJI_CATS.forEach(([, list])=>list.split(' ').forEach(raw=>{
+        const e = raw[0] === '~' ? raw.slice(1) : raw;
+        const a = draw(e, '#f00'), b = draw(e, '#00f');
+        let ink = false, diff = 0;
+        for(let i = 0; i < a.length; i += 4){ if(a[i + 3] > 20) ink = true; if(Math.abs(a[i] - b[i]) + Math.abs(a[i + 2] - b[i + 2]) > 60) diff++; }
+        // 합친 이모지(ZWJ)를 못 그리면 여러 글자로 쪼개져 폭이 넓어진다
+        if(!ink || diff >= 4 || g.measureText(e).width > refW * 1.45) unsup.push(e);
+      }));
+    }catch(_){ unsup = []; }
+    localSet(key, unsup);
+  }
+  const bad = new Set(unsup);
+  __avEmoCache = AV_EMOJI_CATS.map(([label, list])=>[label, list.split(' ').map(r=>r[0] === '~' ? r.slice(1) : r).filter(e=>!bad.has(e))]).filter(c=>c[1].length);
+  return __avEmoCache;
 }
 // 처음엔 한 줄만 보이고(아이콘 6칸·이모지 8칸), 마지막 칸이 ···(더보기)다. 펼치면 그 칸이 원래 있던 항목으로 바뀌고
 // 나머지가 아래로 이어지며, 목록의 맨 마지막에 '줄이기' 버튼이 온다.
@@ -12184,7 +12539,13 @@ function avGridBlock(kind){
     });
     const rest = AV_ICONS.filter(it=>!used.has(it[0]) && !AV_ICON_HIDDEN.has(it[0]));
     if(rest.length) inner += '<p class="av-cat">기타</p>' + rest.map(avIconCell).join('');
-  } else inner = avCellsHtml(kind, 0, AV_EMOJIS.length);
+  } else {
+    // 유니코드 전체 이모지를 분류별로. 위의 분류 단추를 누르면 그 분류로 바로 넘어간다.
+    const cats = avEmojiCats();
+    inner = cats.map(([label, list], ci)=>'<p class="av-cat" id="av-ecat-'+ci+'">'+label+'</p>' + list.map(avEmojiCell).join('')).join('');
+    const chips = '<div class="av-emo-cats" id="av-emo-cats">' + cats.map(([label, list], ci)=>'<button type="button" class="'+(ci === 0 ? 'on' : '')+'" data-action="av-emo-cat" data-i="'+ci+'" title="'+label+'" aria-label="'+label+'">'+list[0]+'</button>').join('') + '</div>';
+    return '<div class="av-scroll-box">'+chips+'<div class="av-scroll '+kind+'"><div class="'+cls+'">'+inner+'</div></div></div>';
+  }
   // 한 번에 3줄만 보이고 그 안에서 스크롤한다(펼치기 없음)
   return '<div class="av-scroll-box"><div class="av-scroll '+kind+'"><div class="'+cls+'">'+inner+'</div></div></div>';
 }
@@ -12644,6 +13005,8 @@ function renderMypage(){
       ${isNativeApp ? `<div class="divider" style="margin:2px 0;"></div><div class="link-row" data-action="open-update-check"><span class="link-row-label">${ICON.download} 업데이트 확인</span> <span class="sub">${ICON.chevR}</span></div>` : ''}
       ${isTabletDevice() ? `      <div class="divider" style="margin:2px 0;"></div>
       <div class="link-row" data-action="cycle-tablet-mode"><span class="link-row-label">${PHONE_WIDE_ICON} 태블릿 모드</span> <span class="sub" style="font-size:11.5px; color:var(--text-dim);">${({auto:'자동', on:'항상 켜기', off:'끄기'})[tabletMode()]}</span></div>` : ''}
+      <div class="divider" style="margin:2px 0;"></div>
+      <div class="link-row" data-action="cycle-subtab-style"><span class="link-row-label">${ICON.grid} 위쪽 탭 모양</span> <span class="sub" style="font-size:11.5px; color:var(--text-dim);">${subtabStyle() === 'line' ? '밑줄' : '네모'}</span></div>
       <div class="divider" style="margin:2px 0;"></div>
       <div class="link-row" data-action="toggle-trouble"><span class="link-row-label">${ICON.phoneAlert} 앱이 이상할 때</span> <span class="sub"><span class="trouble-chev" style="display:inline-flex; transition:transform .2s; transform:rotate(90deg);">${ICON.chevR}</span></span></div>
       <div id="trouble-body" style="display:none; padding-left:14px;">
@@ -15109,6 +15472,18 @@ function showAuthError(msg){
   if(box) box.innerHTML=`<div class="error-msg">${escapeHtml(msg)}</div>`;
   else toast(msg);
 }
+// 틀린 칸을 빨갛게 하고 좌우로 흔든다(짧은 진동 포함). 다시 입력하기 시작하면 빨간 테두리는 사라진다.
+function shakeAuthField(name){
+  const inp = document.querySelector('.auth-card input[name="' + name + '"]');
+  const field = inp && inp.closest('.field');
+  if(!field) return;
+  field.classList.add('field-invalid');
+  field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake');
+  field.addEventListener('animationend', ()=>field.classList.remove('shake'), { once:true });
+  inp.addEventListener('input', ()=>field.classList.remove('field-invalid'), { once:true });
+  try{ if(navigator.vibrate) navigator.vibrate([30, 40, 30]); }catch(e){}
+  try{ inp.focus({ preventScroll:true }); inp.select(); }catch(e){}
+}
 function mapAuthError(err){
   const c = err && err.code;
   if(c==='auth/email-already-in-use') return '이미 가입된 학번입니다.';
@@ -15204,6 +15579,7 @@ async function handleLogin(fd){
     }
   }catch(err){
     showAuthError(isLoginCredentialFail(err) ? loginFailMessage(mapAuthError(err)) : mapAuthError(err));
+    if(isLoginCredentialFail(err)) shakeAuthField('password');
   }finally{
     if(btn) btn.disabled=false;
     if(loginLockLeftMs() > 0) startLoginLockTicker();   // 방금 5번째로 틀려 잠겼다면 바로 카운트다운을 시작한다
@@ -15222,10 +15598,10 @@ function renderResetForm(){
     <p class="auth-desc">학번·이름을 남기면 학생회가 본인 확인 후 임시 비밀번호를 알려드려요.</p>
     <div id="auth-error"></div>
     <form id="reset-form">
-      <div class="field"><label>학번</label><input type="text" name="studentId" inputmode="numeric" maxlength="10" placeholder="학번 10자리" required autocomplete="off"></div>
-      <div class="field"><label>이름</label><input type="text" name="name" maxlength="20" placeholder="이름 (실명)" required autocomplete="off"></div>
-      <div class="field"><label>출생연도</label><input type="text" name="birthYear" inputmode="numeric" maxlength="4" placeholder="예: 2004 (본인 확인용)" autocomplete="off" style="font-family:var(--font-mono)"></div>
-      <div class="field"><label>연락 방법 (선택)</label><input type="text" name="contact" maxlength="60" placeholder="카카오톡 ID · 전화번호 등" autocomplete="off"></div>
+      <div class="field fl"><input type="text" id="rs-sid" name="studentId" inputmode="numeric" maxlength="10" placeholder="10자리 숫자" required autocomplete="off"><label for="rs-sid">학번</label></div>
+      <div class="field fl"><input type="text" id="rs-name" name="name" maxlength="20" placeholder="실명으로 입력" required autocomplete="off"><label for="rs-name">이름</label></div>
+      <div class="field fl"><input type="text" id="rs-by" name="birthYear" inputmode="numeric" maxlength="4" placeholder="예: 2004 (본인 확인용)" autocomplete="off"><label for="rs-by">출생연도</label></div>
+      <div class="field fl"><input type="text" id="rs-contact" name="contact" maxlength="60" placeholder="카카오톡 ID · 전화번호 등" autocomplete="off"><label for="rs-contact">연락 방법 (선택)</label></div>
       <p style="font-size:10.5px; color:var(--text-faint); line-height:1.6; margin:2px 0 12px;">입력한 정보는 본인 확인에만 쓰이고, 처리가 끝나면 삭제돼요. 요청은 10분에 한 번만 보낼 수 있어요.</p>
       <button class="btn btn-primary" type="submit">초기화 요청 보내기</button>
     </form>`;
@@ -15399,8 +15775,8 @@ async function handleSignup(fd){
   if(!fd.get('consentRequired') || !fd.get('consentAge') || !fd.get('consentTerms')){ showAuthError('필수 동의 항목에 모두 체크해주세요.'); return; }
   const check=validateStudentId(studentId);
   if(!check.valid){ showAuthError(check.message); return; }
-  if(password.length<6){ showAuthError('비밀번호는 6자 이상이어야 합니다.'); return; }
-  if(password!==password2){ showAuthError('비밀번호가 일치하지 않습니다.'); return; }
+  if(password.length<6){ showAuthError('비밀번호는 6자 이상이어야 합니다.'); shakeAuthField('password'); return; }
+  if(password!==password2){ showAuthError('비밀번호가 일치하지 않습니다.'); shakeAuthField('password2'); return; }
 
   // 코드가 맞는지는 클라이언트가 판단하지 않는다. 입력된 코드를 users/{uid} 문서에
   // roleCode로 함께 써서 Firestore 규칙이 서버에서 대조하게 하고, 틀리면 쓰기 자체가
@@ -16785,7 +17161,20 @@ document.addEventListener('click', async (e)=>{
     else if(a === 'load-unvoted'){ el.textContent = '불러오는 중…'; await ensureAllUsers(true); renderMain(); }
     else if(a === 'av-tab'){ avTab = el.dataset.tab; renderAvBody(); }
     else if(a === 'av-pick-icon'){ avDraft.id = el.dataset.id; renderAvBody(); }
-    else if(a === 'av-pick-emoji'){ avDraft.emoji = el.dataset.e; renderAvBody(); }
+    else if(a === 'av-pick-emoji'){
+      // 이모지가 2천 개 가까이라 통째로 다시 그리지 않고 선택 표시와 미리보기만 바꾼다(스크롤 위치도 그대로)
+      avDraft.emoji = el.dataset.e;
+      document.querySelectorAll('.av-scroll.emoji .av-cell.selected').forEach(c=>c.classList.remove('selected'));
+      el.classList.add('selected');
+      updateAvPreview();
+    }
+    else if(a === 'av-emo-cat'){
+      const sc = document.querySelector('.av-scroll.emoji'), h = document.getElementById('av-ecat-' + el.dataset.i);
+      // 제목은 sticky라 offsetTop이 현재 붙어 있는 위치를 줄 수 있으므로, 제목 바로 다음 칸 위치를 기준으로 삼는다
+      const first = h && h.nextElementSibling;
+      if(sc && first) sc.scrollTo({ top: Math.max(0, first.offsetTop - h.offsetHeight - 6), behavior:'smooth' });
+      document.querySelectorAll('#av-emo-cats button').forEach(b=>b.classList.toggle('on', b === el));
+    }
     else if(a === 'av-color'){ if(el.dataset.target === 'color') avDraft.color = el.dataset.hex; else avDraft.bg = el.dataset.hex; renderAvBody(); }
     else if(a === 'av-px-tool'){ avPxTool = el.dataset.tool; avRefresh(); }
     else if(a === 'av-px-color'){ avPxColor = el.dataset.hex; if(avPxTool === 'erase') avPxTool = 'pen'; avRefresh(); }
@@ -17236,6 +17625,13 @@ document.addEventListener('click', async (e)=>{
       if(inp) inp.value = el.dataset.hex;
       applyClassTextAuto(el.dataset.hex);
     }
+    else if(a === 'cycle-subtab-style'){
+      const next = subtabStyle() === 'line' ? 'pill' : 'line';
+      localSet('subtab_style', next);
+      applySubtabStyle();
+      renderMain();
+      toast('위쪽 탭 모양: ' + (next === 'line' ? '밑줄' : '네모'));
+    }
     else if(a === 'cycle-tablet-mode'){
       const order = ['auto', 'on', 'off'];
       const next = order[(order.indexOf(tabletMode()) + 1) % order.length];
@@ -17572,7 +17968,17 @@ document.addEventListener('click', async (e)=>{
       await notifyRecruitmentOrgMessage(el.dataset.id, el.dataset.msgId);
     }
     else if(a === 'clear-all-board'){ await clearAllBoard(el.dataset.type); }
-    else if(a === 'toggle-like'){ await handleToggleLike(el.dataset.type, el.dataset.id); }
+    else if(a === 'toggle-like'){
+      // 누르자마자 하트가 차오르고 숫자가 바뀐다(저장은 그 뒤에 서버에서). 실패하면 다시 그릴 때 원래대로 돌아간다.
+      if(state.user){
+        const on = !el.classList.contains('active');
+        el.classList.toggle('active', on);
+        const c = el.querySelector('span'); if(c) c.textContent = String(Math.max(0, (parseInt(c.textContent, 10) || 0) + (on ? 1 : -1)));
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        el.classList.remove('pop'); void el.offsetWidth; if(on) el.classList.add('pop');
+      }
+      await handleToggleLike(el.dataset.type, el.dataset.id);
+    }
   }catch(err){
     console.error(err);
   }
