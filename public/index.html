@@ -11335,10 +11335,9 @@ const HERO_ART_PRESETS = {
     const kIn = (pat)=>haGateKf('in', pat), kOut = haGateKf('out', yP), kGlow = haGateKf('glow', yP);
     const wire = (d, kf)=>'<path class="ha-wire" d="' + d + '"/><path class="ha-shot" pathLength="100" d="' + d + '" style="animation-name:' + kf + '"/>';
     let out = '';
-    if(one) out += wire('M76 40 H' + inX, kIn('0011')) + '<text class="ha-lbl" x="76" y="35">A</text>';
-    else out += wire('M76 32 H' + ix, kIn('0011')) + wire('M76 48 H' + ix, kIn('0101'))
-      + '<text class="ha-lbl" x="76" y="27">A</text><text class="ha-lbl" x="76" y="59">B</text>';
-    out += wire('M' + outX + ' 40 H172', kOut) + '<text class="ha-lbl" x="158" y="34">Y</text>';
+    if(one) out += wire('M76 40 H' + inX, kIn('0011'));
+    else out += wire('M76 32 H' + ix, kIn('0011')) + wire('M76 48 H' + ix, kIn('0101'));
+    out += wire('M' + outX + ' 40 H172', kOut);
     out += '<path class="ha-gate ha-gbody" d="' + body + '" style="animation-name:' + kGlow + '"/>';
     if(isX) out += '<path class="ha-gate ha-gate-line" d="M104 24 Q111 40 104 56"/>';
     if(bub) out += '<circle class="ha-gate" cx="' + (outX - 3.2) + '" cy="40" r="3.2"/>';
