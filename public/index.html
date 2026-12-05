@@ -339,16 +339,6 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 .hero-art .ha-wd{fill:var(--teal); opacity:.2; animation:haWd 3.6s ease-in-out infinite;}
 .hero-art .ha-wd.hot{fill:var(--crimson);}
 @keyframes haWd{0%,32%,100%{opacity:.18} 14%{opacity:.8}}
-/* 신호 파형 */
-.hero-art .ha-grid{stroke:var(--border); stroke-width:1; fill:none;}
-.hero-art .ha-clk{stroke:var(--crimson); stroke-width:1.5; fill:none; stroke-linejoin:round;}
-.hero-art .ha-sig{stroke:var(--teal); stroke-width:1.5; fill:none; opacity:.85; stroke-linejoin:round;}
-.hero-art .ha-lane{animation:haLane 3.2s linear infinite;}
-@keyframes haLane{to{transform:translateX(-64px)}}
-.hero-art .ha-cursor{stroke:var(--text-faint); stroke-width:1; stroke-dasharray:2 3; fill:none;}
-/* 회로 점 */
-.hero-art .ha-node{fill:var(--teal); opacity:.3; animation:haNode 3.2s ease-in-out infinite;}
-@keyframes haNode{0%,30%,100%{opacity:.3} 12%{opacity:1; fill:var(--crimson)}}
 /* 실리콘 결정 */
 .hero-art .ha-atom{fill:var(--surface); stroke:var(--teal); stroke-width:1.3; animation:haAtom 4s ease-in-out infinite;}
 @keyframes haAtom{0%,30%,100%{fill:var(--surface)} 12%{fill:var(--teal)}}
@@ -391,7 +381,8 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 .ha-tile-art{position:relative; height:44px; border-radius:8px; background:var(--surface); overflow:hidden;}
 .ha-tile-art .hero-art{width:100%; -webkit-mask-image:none; mask-image:none;}
 .ha-tile-art.ha-none{display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:10px;}
-.ha-opts.is-off{opacity:.4; pointer-events:none;}
+.ha-opts.is-off, .ha-tiles.is-off{opacity:.4;}
+.ha-opts.is-off{pointer-events:none;}
 /* 직접 그리기 그림판 */
 .ha-pad{position:relative; width:100%; aspect-ratio:172 / 80; border:1px dashed var(--border-light, var(--border)); border-radius:12px; background:var(--surface); touch-action:none; overflow:hidden; cursor:crosshair;}
 .ha-pad svg{display:block; width:100%; height:100%;}
@@ -2407,7 +2398,7 @@ const PATCH_NOTES = [
     { title:'프로필 이모지 전부', text:'MY 탭에서 이름 옆 아이콘 → 이모지에 이모지가 전부 들어갔어요. 위쪽 단추로 종류별로 바로 찾을 수 있어요' },
     { title:'알림 밀어서 지우기', text:'종 아이콘 → 알림을 옆으로 밀면 지워져요' },
     { title:'로그인 화면', text:'눈 버튼을 누르면 비밀번호가 보여요. 비밀번호가 틀리면 칸이 흔들려요' },
-    { title:'인사 카드 그림 고르기', text:'홈 인사말 오른쪽 그림을 꾹 누르면 그림을 고르거나 직접 그릴 수 있어요. 칩에는 학번(예: 24)을 새길 수 있고, 논리 게이트는 입력에 따라 빛이 들어가고 나가며 진짜로 동작해요' },
+    { title:'인사 카드 그림 고르기', text:'홈 인사말 오른쪽 그림을 꾹 누르면 그림 5가지 중에 고르거나 직접 그릴 수 있어요. 칩에는 학번(예: 24)을 새길 수 있고, 논리 게이트는 입력에 따라 빛이 들어가고 나가며 진짜로 동작해요' },
     { title:'새 시작 화면', text:'앱을 켜면 반도체 칩이 돌다가 체크로 바뀌어요' },
     { title:'밑줄 탭', text:'위쪽 탭이 밑줄 모양으로 바뀌었어요. 예전 네모가 좋다면 환경설정 → 화면 → 탭 모양에서 바꿀 수 있어요' },
     { title:'맨 아래 바운스', text:'맨 아래에서 더 올리면 화면이 살짝 따라 올라오고 회색 동그라미가 차올라요' },
@@ -11321,29 +11312,6 @@ const HERO_ART_PRESETS = {
     return '<circle class="ha-wafer" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/>' + dies
       + '<path class="ha-notch" d="M124 74.6 L128 70.6 L132 74.6"/>';
   } },
-  wave: { label:'신호 파형', svg:()=>{
-    // 클럭과 데이터 신호가 왼쪽으로 흘러간다(64px마다 같은 모양이 반복돼 끊김 없이 이어진다)
-    const lane = (bits, y, cls)=>{
-      const hi = y - 6, lo = y + 6, W = 8; let d = '', prev = null;
-      for(let k = -2 * bits.length; k < 4 * bits.length; k++){
-        const b = bits[((k % bits.length) + bits.length) % bits.length] === '1', yy = b ? hi : lo, x = k * W;
-        d += (prev === null ? 'M' + x + ' ' + yy : (prev !== b ? ' V' + yy : '')) + ' H' + (x + W);
-        prev = b;
-      }
-      return '<g class="ha-lane"><path class="' + cls + '" d="' + d + '"/></g>';
-    };
-    return '<path class="ha-grid" d="M-140 18.5 H172 M-140 40.5 H172 M-140 62.5 H172"/>'
-      + lane('10101010', 18, 'ha-clk') + lane('11010010', 40, 'ha-sig') + lane('01101100', 62, 'ha-sig')
-      + '<path class="ha-cursor" d="M118 4 V76"/>';
-  } },
-  dots: { label:'회로 점', svg:()=>{
-    let s = '';
-    for(let i = 0; i < 9; i++) for(let j = 0; j < 5; j++){
-      const x = 84 + i * 11, y = 8 + j * 16;
-      s += '<circle class="ha-node" cx="' + x + '" cy="' + y + '" r="1.6" style="animation-delay:' + (((i * 7 + j * 3) % 9) * 0.35).toFixed(2) + 's"/>';
-    }
-    return '<path class="ha-trace" d="M84 24 H117 L128 40 H161 M106 8 V24 M139 40 V72 M95 56 H128 L139 72 M150 8 L161 24"/>' + s;
-  } },
   lattice: { label:'실리콘 결정', svg:()=>{
     const at = [];
     for(let i = 0; i < 6; i++) for(let j = 0; j < 5; j++) at.push([96 + i * 14, 10 + j * 16 + (i % 2) * 8]);
@@ -11449,7 +11417,7 @@ function heroArtCardHtml(cfg){
 }
 function heroArtModalHtml(){
   const c = heroArtDraft;
-  const tiles = Object.keys(HERO_ART_PRESETS).concat('none').map(k=>{
+  const tiles = Object.keys(HERO_ART_PRESETS).map(k=>{
     const lbl = k === 'none' ? '없음' : HERO_ART_PRESETS[k].label;
     const mini = k === 'none' ? '<div class="ha-tile-art ha-none">없음</div>' : '<div class="ha-tile-art">' + heroArtHtml({ p:k, s:100, o:100, a:c.a, t:c.t, tx:'', d:c.d, g:c.g }) + '</div>';
     return '<button type="button" class="ha-tile ' + (c.p === k ? 'selected' : '') + '" data-action="ha-pick" data-p="' + k + '">' + mini + '<span>' + lbl + '</span></button>';
@@ -11458,7 +11426,8 @@ function heroArtModalHtml(){
   return '<div class="modal-handle"></div>'
     + '<div class="modal-title">인사 카드 그림<button data-action="close-modal">' + ICON.close + '</button></div>'
     + '<div id="ha-preview">' + heroArtCardHtml(c) + '</div>'
-    + '<p class="set-label sm" style="margin-top:14px;">그림</p><div class="ha-tiles">' + tiles + '</div>'
+    + '<div class="row-between" style="margin-top:14px;"><p class="set-label sm" style="margin:0;">그림</p><button type="button" class="btn btn-sm ' + (off ? 'btn-primary' : 'btn-ghost') + '" data-action="ha-pick" data-p="' + (off ? 'chip' : 'none') + '" style="width:auto; padding:3px 10px; font-size:10.5px;">' + (off ? '그림 보이기' : '그림 숨기기') + '</button></div>'
+    + '<div class="ha-tiles' + (off ? ' is-off' : '') + '" style="margin-top:8px;">' + tiles + '</div>'
     + (c.p === 'draw' ? '<div class="ha-pad-wrap"><div class="row-between" style="margin:12px 0 6px;"><p class="opt-hint" style="margin:0;">손가락으로 끌어 배선을 그려요 (가로 · 세로 · 45°로 꺾여요)</p><span style="display:flex; gap:6px;"><button type="button" class="btn btn-ghost btn-sm" data-action="ha-draw-undo" style="width:auto; padding:3px 9px; font-size:10.5px;">되돌리기</button><button type="button" class="btn btn-ghost btn-sm" data-action="ha-draw-clear" style="width:auto; padding:3px 9px; font-size:10.5px;">비우기</button></span></div><div class="ha-pad" id="ha-pad">' + haPadSvg(c) + '</div></div>' : '')
     + '<div class="ha-opts' + (off ? ' is-off' : '') + '">'
     + (c.p === 'chip' ? '<div class="notify-row" style="padding:12px 0 0;"><span class="notify-label"><span class="notify-label-text"><b>칩에 학번 새기기</b><small>칩 가운데에 ' + escapeHtml(state.user ? String(state.user.studentId || '').slice(2, 4) : '') + ' 이 새겨져요</small></span></span><button type="button" class="tgl ' + (c.t === 'sid' ? 'on' : '') + '" data-action="ha-text" role="switch" aria-checked="' + (c.t === 'sid') + '"></button></div>' : '')
