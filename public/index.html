@@ -324,6 +324,53 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 .hero-art .ha-die{animation:haDie 4.2s ease-in-out infinite;}
 @keyframes haDie{0%,45%{fill:rgba(var(--crimson-rgb),.22)} 60%{fill:rgba(var(--crimson-rgb),.5)} 80%,100%{fill:rgba(var(--crimson-rgb),.22)}}
 @media (prefers-reduced-motion:reduce){ .hero-art .ha-pulse{display:none;} .hero-art .ha-die{animation:none;} }
+/* 크기 · 진하기 · 움직임 끄기(인사 카드 그림 편집) */
+.hero-art{opacity:var(--ha-o, 1);}
+.hero-art svg{transform:scale(var(--ha-s, 1)); transform-origin:85% 50%;}
+.hero-art.ha-still *{animation:none !important;}
+.hero-art.ha-still .ha-pulse{display:none;}
+.hero-art .ha-mark{fill:var(--text); font-family:var(--font-mono); font-weight:800; letter-spacing:.03em;}
+.hero-art .ha-mark.on-wafer{paint-order:stroke; stroke:var(--surface); stroke-width:2.4px;}
+/* 웨이퍼 */
+.hero-art .ha-wafer{fill:rgba(128,128,128,.06); stroke:var(--teal); stroke-width:1.3; opacity:.7;}
+.hero-art .ha-notch{fill:none; stroke:var(--teal); stroke-width:1.3; opacity:.7;}
+.hero-art .ha-wd{fill:var(--teal); opacity:.2; animation:haWd 3.6s ease-in-out infinite;}
+.hero-art .ha-wd.hot{fill:var(--crimson);}
+@keyframes haWd{0%,32%,100%{opacity:.18} 14%{opacity:.8}}
+/* 신호 파형 */
+.hero-art .ha-grid{stroke:var(--border); stroke-width:1; fill:none;}
+.hero-art .ha-clk{stroke:var(--crimson); stroke-width:1.5; fill:none; stroke-linejoin:round;}
+.hero-art .ha-sig{stroke:var(--teal); stroke-width:1.5; fill:none; opacity:.85; stroke-linejoin:round;}
+.hero-art .ha-lane{animation:haLane 3.2s linear infinite;}
+@keyframes haLane{to{transform:translateX(-64px)}}
+.hero-art .ha-cursor{stroke:var(--text-faint); stroke-width:1; stroke-dasharray:2 3; fill:none;}
+/* 회로 점 */
+.hero-art .ha-node{fill:var(--teal); opacity:.3; animation:haNode 3.2s ease-in-out infinite;}
+@keyframes haNode{0%,30%,100%{opacity:.3} 12%{opacity:1; fill:var(--crimson)}}
+/* 실리콘 결정 */
+.hero-art .ha-atom{fill:var(--surface); stroke:var(--teal); stroke-width:1.3; animation:haAtom 4s ease-in-out infinite;}
+@keyframes haAtom{0%,30%,100%{fill:var(--surface)} 12%{fill:var(--teal)}}
+/* 논리 게이트 · 트랜지스터 */
+.hero-art .ha-gate{fill:rgba(var(--crimson-rgb),.1); stroke:var(--crimson); stroke-width:1.5;}
+.hero-art .ha-lbl{fill:var(--text-faint); font-family:var(--font-mono); font-size:7px; font-weight:700;}
+.hero-art .ha-sub{fill:rgba(128,128,128,.13);}
+.hero-art .ha-nplus{fill:rgba(var(--crimson-rgb),.28);}
+.hero-art .ha-ox{fill:var(--text-faint); opacity:.55;}
+.hero-art .ha-poly{fill:rgba(var(--crimson-rgb),.6);}
+.hero-art .ha-e{fill:var(--teal); opacity:0; animation:haE 2.2s linear infinite;}
+@keyframes haE{0%{transform:translateX(0); opacity:0} 12%,85%{opacity:1} 100%{transform:translateX(34px); opacity:0}}
+/* 메모리 비트 */
+.hero-art .ha-bit{fill:var(--teal); animation:haBit 3s steps(1) infinite;}
+.hero-art .ha-bit:nth-of-type(7n){fill:var(--crimson);}
+@keyframes haBit{0%{opacity:.14} 50%{opacity:.85}}
+/* 편집 창 */
+.ha-tiles{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;}
+.ha-tile{display:flex; flex-direction:column; gap:5px; padding:6px 6px 7px; border:1px solid var(--border); background:var(--surface-2); border-radius:12px; color:var(--text-dim); font-size:10.5px; font-weight:700; cursor:pointer;}
+.ha-tile.selected{border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); color:var(--text);}
+.ha-tile-art{position:relative; height:44px; border-radius:8px; background:var(--surface); overflow:hidden;}
+.ha-tile-art .hero-art{width:100%; -webkit-mask-image:none; mask-image:none;}
+.ha-tile-art.ha-none{display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:10px;}
+.ha-opts.is-off{opacity:.4; pointer-events:none;}
 
 .empty{text-align:center; padding:28px 16px; color:var(--text-faint);}
 .empty p{font-size:11.5px; margin:0 0 12px; line-height:1.6; color:var(--text-dim);}
@@ -2326,13 +2373,14 @@ const ANDROID_VERSION_CODE = 179;
 // 게시판 글을 "공지로 올리면" 공지사항·홈에 머무는 시간. (함수에서 쓰이므로 top-level const는 파일 위쪽에 둔다 — TDZ 방지)
 const ANNOUNCE_MS = 24*60*60*1000;
 const PATCH_NOTES = [
-  { version:'Beta 0.6.4', date:'2026-12-06', summary:'하트 좋아요, 옆으로 넘기는 탭, 이모지 전부!', items:[
+  { version:'Beta 0.6.4', date:'2026-12-06', summary:'하트 좋아요, 옆으로 넘기는 탭, 내 맘대로 인사 카드!', items:[
     { title:'하트 좋아요', text:'따봉이 하트로 바뀌었어요. 누르면 작은 하트들이 뿅뿅 튀어나와요' },
     { title:'탭을 옆으로 넘기기', text:'학사정보 · 학생사회에서 화면을 잡고 옆으로 끌면 옆 탭으로 넘어가요. 사진 넘기듯 옆 화면이 따라 들어와요' },
     { title:'프로필 이모지 전부', text:'MY 탭에서 이름 옆 아이콘 → 이모지에 이모지가 전부 들어갔어요. 위쪽 단추로 종류별로 바로 찾을 수 있어요' },
     { title:'알림 밀어서 지우기', text:'종 아이콘 → 알림을 옆으로 밀면 지워져요' },
     { title:'로그인 화면', text:'눈 버튼을 누르면 비밀번호가 보여요. 비밀번호가 틀리면 칸이 흔들려요' },
-    { title:'새 디자인', text:'시작 화면은 반도체 칩이 돌다가 체크로 바뀌고, 홈 인사말 옆에는 칩과 회로 그림이 생겼어요' },
+    { title:'인사 카드 그림 고르기', text:'홈 인사말 오른쪽 그림을 꾹 누르면 그림 8가지 중에 고를 수 있어요. 칩에 학번이나 원하는 글자를 새길 수 있고, 크기 · 진하기 · 움직임도 바꿀 수 있어요' },
+    { title:'새 시작 화면', text:'앱을 켜면 반도체 칩이 돌다가 체크로 바뀌어요' },
     { title:'밑줄 탭', text:'위쪽 탭이 밑줄 모양으로 바뀌었어요. 예전 네모가 좋다면 환경설정 → 화면 → 탭 모양에서 바꿀 수 있어요' },
     { title:'맨 아래 바운스', text:'맨 아래에서 더 올리면 화면이 살짝 따라 올라오고 회색 동그라미가 차올라요' },
   ] },
@@ -8221,7 +8269,7 @@ function renderHome(){
 
   return `
     <div class="hero-greet">
-      ${HERO_CHIP_ART}
+      ${heroArtHtml()}
       <p class="greet-name"><span data-action="go-my-tab" style="cursor:pointer;">${escapeHtml(getNickname() || state.user.name)}</span>님, 안녕하세요</p>
       <p class="greet-sub">${holName !== null ? (holName ? `오늘은 ${escapeHtml(holName)}이에요, 즐겁고 편안한 하루 보내세요` : '오늘은 공휴일이에요, 즐겁고 편안한 하루 보내세요') : di>=0 ? `오늘은 ${DAYS[di]}요일, 수업 ${classStats(todays).classes}개가 있어요` : '오늘은 주말이에요, 편안한 하루 보내세요'}</p>
     </div>
@@ -11187,29 +11235,208 @@ async function fetchFusionNoticesFromSource(silent=false){
   finally{ if(btn()) btn().disabled = false; }
 }
 
-/* ===== 홈 인사 카드 오른쪽 반도체 그림 =====
-   배선 경로는 바깥 끝 → 칩 핀 방향으로 그려서, 같은 경로 위의 신호(.ha-pulse)가 칩 쪽으로 흘러 들어가게 한다(pathLength=100 기준). */
-const HERO_CHIP_ART = (()=>{
-  const traces = [
-    'M38 24 H84 L92 32 H106', 'M58 40 H106', 'M44 64 L52 56 H86 L94 48 H106',
-    'M110 -4 V4 L118 12 V20', 'M126 -4 V20', 'M172 6 H142 L134 14 V20',
-    'M110 84 V76 L118 68 V60', 'M126 84 V60', 'M172 74 H142 L134 66 V60',
-    'M172 32 H146', 'M172 40 H146', 'M172 48 H146',
-  ];
-  const pulses = [[0, 0], [2, 1.4], [5, 2.6], [7, 0.7], [1, 3.3], [10, 2]];   // [배선 번호, 시작 지연(s)]
-  const pins = [];
-  [32, 40, 48].forEach(y=>{ pins.push('M106 ' + y + ' H112', 'M140 ' + y + ' H146'); });
-  [118, 126, 134].forEach(x=>{ pins.push('M' + x + ' 20 V26', 'M' + x + ' 54 V60'); });
-  return '<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 172 80" preserveAspectRatio="xMaxYMid meet">'
-    + traces.map(d=>'<path class="ha-trace" d="' + d + '"/>').join('')
-    + pulses.map(([i, dl])=>'<path class="ha-pulse" pathLength="100" style="animation-delay:' + dl + 's" d="' + traces[i] + '"/>').join('')
-    + [[38, 24], [58, 40], [44, 64]].map(([x, y])=>'<circle class="ha-via" cx="' + x + '" cy="' + y + '" r="2.6"/>').join('')
-    + pins.map(d=>'<path class="ha-pin" d="' + d + '"/>').join('')
-    + '<rect class="ha-chip" x="112" y="26" width="28" height="28" rx="4.5"/>'
-    + '<rect class="ha-die" x="119" y="33" width="14" height="14" rx="2.5"/>'
-    + '<circle class="ha-dot" cx="116.5" cy="30.5" r="1.3"/>'
-    + '</svg></div>';
-})();
+/* ===== 홈 인사 카드 오른쪽 그림 =====
+   인사 카드 오른쪽을 꾹 누르면 편집 창이 열린다(프로필 아이콘처럼). 그림 고르기 · 칩에 새길 글자(학번/직접) · 크기 · 진하기 · 움직임.
+   설정은 이 기기에만 저장한다(localStorage 'hero_art'). 그림은 모두 viewBox 0 0 172 80, 카드 오른쪽 끝에 맞춰 그린다. */
+const HERO_ART_DEFAULT = { p:'chip', s:100, o:100, a:true, t:'', tx:'' };
+const HA_TEXT_MAX = 10;
+function haCleanText(v){ return String(v || '').replace(/[^0-9A-Za-z가-힣ㄱ-ㅎ .\-_#]/g, '').slice(0, HA_TEXT_MAX); }
+function heroArtCfg(){
+  const c = localGet('hero_art', null) || {};
+  const p = (HERO_ART_PRESETS[c.p] || c.p === 'none') ? c.p : HERO_ART_DEFAULT.p;
+  const clamp = (v, lo, hi, d)=>{ v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d; };
+  return { p, s:clamp(c.s, 60, 160, 100), o:clamp(c.o, 30, 100, 100), a:c.a !== false, t:(c.t === 'sid' || c.t === 'custom') ? c.t : '', tx:haCleanText(c.tx) };
+}
+// 칩에 새길 글자: 학번 또는 직접 입력한 글자
+function heroArtLabel(cfg){
+  if(cfg.t === 'sid') return state.user ? String(state.user.studentId || '') : '';
+  if(cfg.t === 'custom') return cfg.tx || '';
+  return '';
+}
+const HA_LABEL_OK = new Set(['chip', 'wafer']);
+const HERO_ART_PRESETS = {
+  chip: { label:'칩 · 배선', svg:(lab)=>{
+    // 글자를 새기면 칩을 옆으로 넓혀 각인이 들어가게 한다(진짜 IC 윗면에 찍힌 품번처럼)
+    const wide = !!lab;
+    const cx = 126, hw = wide ? Math.max(16, Math.min(34, lab.length * 2.6 + 6)) : 14;
+    const L = cx - hw, R = cx + hw, T = 26, B = 54;
+    const traces = [
+      'M38 24 H84 L92 32 H' + (L - 6), 'M58 40 H' + (L - 6), 'M44 64 L52 56 H86 L94 48 H' + (L - 6),
+      'M110 -4 V4 L118 12 V' + (T - 6), 'M126 -4 V' + (T - 6), 'M172 6 H142 L134 14 V' + (T - 6),
+      'M110 84 V76 L118 68 V' + (B + 6), 'M126 84 V' + (B + 6), 'M172 74 H142 L134 66 V' + (B + 6),
+      'M172 32 H' + (R + 6), 'M172 40 H' + (R + 6), 'M172 48 H' + (R + 6),
+    ];
+    const pins = [];
+    [32, 40, 48].forEach(y=>{ pins.push('M' + (L - 6) + ' ' + y + ' H' + L, 'M' + R + ' ' + y + ' H' + (R + 6)); });
+    [118, 126, 134].forEach(x=>{ pins.push('M' + x + ' ' + (T - 6) + ' V' + T, 'M' + x + ' ' + B + ' V' + (B + 6)); });
+    const fs = wide ? Math.min(7.5, (hw * 2 - 8) / (lab.length * 0.62)) : 0;
+    return traces.map(d=>'<path class="ha-trace" d="' + d + '"/>').join('')
+      + [[0, 0], [2, 1.4], [5, 2.6], [7, 0.7], [1, 3.3], [10, 2]].map(([i, dl])=>'<path class="ha-pulse" pathLength="100" style="animation-delay:' + dl + 's" d="' + traces[i] + '"/>').join('')
+      + [[38, 24], [58, 40], [44, 64]].map(([x, y])=>'<circle class="ha-via" cx="' + x + '" cy="' + y + '" r="2.6"/>').join('')
+      + pins.map(d=>'<path class="ha-pin" d="' + d + '"/>').join('')
+      + '<rect class="ha-chip" x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '" rx="4.5"/>'
+      + (wide
+        ? '<text class="ha-mark" x="' + cx + '" y="' + (40 + fs * 0.36).toFixed(1) + '" font-size="' + fs.toFixed(2) + '" text-anchor="middle">' + escapeHtml(lab) + '</text>'
+        : '<rect class="ha-die" x="119" y="33" width="14" height="14" rx="2.5"/>')
+      + '<circle class="ha-dot" cx="' + (L + 4.5) + '" cy="30.5" r="1.3"/>';
+  } },
+  wafer: { label:'웨이퍼', svg:(lab)=>{
+    // 원 안에 들어가는 다이만 격자로 놓고, 대각선 방향으로 빛이 훑고 지나가게 한다. 글자는 웨이퍼 가운데 띠에 새긴다.
+    const cx = 128, cy = 40, R = 35; let dies = '';
+    for(let i = 0; i < 8; i++) for(let j = 0; j < 8; j++){
+      const x = cx - 39 + i * 10, y = cy - 39 + j * 10;
+      const far = Math.max(Math.hypot(x - cx, y - cy), Math.hypot(x + 8 - cx, y - cy), Math.hypot(x - cx, y + 8 - cy), Math.hypot(x + 8 - cx, y + 8 - cy));
+      if(far > R - 1) continue;
+      if(lab && y > cy - 10 && y < cy + 4) continue;   // 글자 띠 자리 비우기
+      dies += '<rect class="ha-wd' + ((i * 3 + j * 5) % 11 === 0 ? ' hot' : '') + '" x="' + x + '" y="' + y + '" width="8" height="8" rx="1.2" style="animation-delay:' + ((i + j) * 0.14).toFixed(2) + 's"/>';
+    }
+    const fs = lab ? Math.min(8, 56 / (lab.length * 0.62)) : 0;
+    return '<circle class="ha-wafer" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/>' + dies
+      + '<path class="ha-notch" d="M124 74.6 L128 70.6 L132 74.6"/>'
+      + (lab ? '<text class="ha-mark on-wafer" x="' + cx + '" y="' + (cy + fs * 0.36).toFixed(1) + '" font-size="' + fs.toFixed(2) + '" text-anchor="middle">' + escapeHtml(lab) + '</text>' : '');
+  } },
+  wave: { label:'신호 파형', svg:()=>{
+    // 클럭과 데이터 신호가 왼쪽으로 흘러간다(64px마다 같은 모양이 반복돼 끊김 없이 이어진다)
+    const lane = (bits, y, cls)=>{
+      const hi = y - 6, lo = y + 6, W = 8; let d = '', prev = null;
+      for(let k = 0; k < 4 * bits.length; k++){
+        const b = bits[k % bits.length] === '1', yy = b ? hi : lo, x = k * W;
+        d += (prev === null ? 'M' + x + ' ' + yy : (prev !== b ? ' V' + yy : '')) + ' H' + (x + W);
+        prev = b;
+      }
+      return '<g class="ha-lane"><path class="' + cls + '" d="' + d + '"/></g>';
+    };
+    return '<path class="ha-grid" d="M0 18.5 H172 M0 40.5 H172 M0 62.5 H172"/>'
+      + lane('10101010', 18, 'ha-clk') + lane('11010010', 40, 'ha-sig') + lane('01101100', 62, 'ha-sig')
+      + '<path class="ha-cursor" d="M118 4 V76"/>';
+  } },
+  dots: { label:'회로 점', svg:()=>{
+    let s = '';
+    for(let i = 0; i < 9; i++) for(let j = 0; j < 5; j++){
+      const x = 84 + i * 11, y = 8 + j * 16;
+      s += '<circle class="ha-node" cx="' + x + '" cy="' + y + '" r="1.6" style="animation-delay:' + (((i * 7 + j * 3) % 9) * 0.35).toFixed(2) + 's"/>';
+    }
+    return '<path class="ha-trace" d="M84 24 H117 L128 40 H161 M106 8 V24 M139 40 V72 M95 56 H128 L139 72 M150 8 L161 24"/>' + s;
+  } },
+  lattice: { label:'실리콘 결정', svg:()=>{
+    const at = [];
+    for(let i = 0; i < 6; i++) for(let j = 0; j < 5; j++) at.push([96 + i * 14, 10 + j * 16 + (i % 2) * 8]);
+    let bonds = '';
+    at.forEach(([x, y], k)=>at.forEach(([x2, y2], k2)=>{ if(k2 > k && Math.hypot(x2 - x, y2 - y) < 17) bonds += 'M' + x + ' ' + y + ' L' + x2 + ' ' + y2 + ' '; }));
+    return '<path class="ha-trace" d="' + bonds + '"/>' + at.map(([x, y], k)=>'<circle class="ha-atom" cx="' + x + '" cy="' + y + '" r="2.8" style="animation-delay:' + (((k * 7) % 13) * 0.3).toFixed(1) + 's"/>').join('');
+  } },
+  gate: { label:'논리 게이트', svg:()=>{
+    const wires = ['M40 30 H104', 'M40 50 H104', 'M142 40 H172'];
+    return wires.map(d=>'<path class="ha-trace" d="' + d + '"/>').join('')
+      + wires.map((d, i)=>'<path class="ha-pulse" pathLength="100" style="animation-delay:' + [0, 1.6, 0.9][i] + 's" d="' + d + '"/>').join('')
+      + '<path class="ha-gate" d="M104 22 H118 A18 18 0 0 1 118 58 H104 Z"/><circle class="ha-gate" cx="139" cy="40" r="3.4"/>'
+      + '<text class="ha-lbl" x="90" y="26">A</text><text class="ha-lbl" x="90" y="61">B</text><text class="ha-lbl" x="156" y="35">Y</text>';
+  } },
+  mosfet: { label:'트랜지스터', svg:()=>{
+    let e = '';
+    for(let k = 0; k < 4; k++) e += '<circle class="ha-e" cx="114" cy="53" r="1.7" style="animation-delay:' + (k * 0.55) + 's"/>';
+    return '<rect class="ha-sub" x="90" y="50" width="82" height="30"/>'
+      + '<rect class="ha-nplus" x="96" y="50" width="20" height="10" rx="2"/><rect class="ha-nplus" x="144" y="50" width="20" height="10" rx="2"/>'
+      + '<rect class="ha-ox" x="116" y="46" width="28" height="3"/><rect class="ha-poly" x="116" y="34" width="28" height="12" rx="1.5"/>'
+      + '<path class="ha-trace" d="M106 50 V18 M130 34 V10 M154 50 V18"/>'
+      + '<text class="ha-lbl" x="103" y="14">S</text><text class="ha-lbl" x="127" y="7">G</text><text class="ha-lbl" x="151" y="14">D</text>' + e;
+  } },
+  ram: { label:'메모리 비트', svg:()=>{
+    let s = '';
+    for(let i = 0; i < 8; i++) for(let j = 0; j < 5; j++){
+      const seed = (i * 13 + j * 7) % 17;
+      s += '<rect class="ha-bit" x="' + (86 + i * 11) + '" y="' + (8 + j * 14) + '" width="8" height="10" rx="1.5" style="animation-duration:' + (2.4 + (seed % 5) * 0.7).toFixed(1) + 's; animation-delay:-' + (seed * 0.4).toFixed(1) + 's"/>';
+    }
+    return s;
+  } },
+};
+function heroArtHtml(cfg){
+  cfg = cfg || heroArtCfg();
+  const P = HERO_ART_PRESETS[cfg.p];
+  if(!P) return '';
+  const lab = HA_LABEL_OK.has(cfg.p) ? heroArtLabel(cfg) : '';
+  return '<div class="hero-art ha-' + cfg.p + (cfg.a ? '' : ' ha-still') + '" aria-hidden="true" style="--ha-s:' + (cfg.s / 100) + '; --ha-o:' + (cfg.o / 100) + ';">'
+    + '<svg viewBox="0 0 172 80" preserveAspectRatio="xMaxYMid meet">' + P.svg(lab) + '</svg></div>';
+}
+let heroArtDraft = null;
+function heroArtCardHtml(cfg){
+  return '<div class="hero-greet ha-preview-card">' + heroArtHtml(cfg) + '<p class="greet-name">' + escapeHtml(getNickname() || (state.user && state.user.name) || '') + '님, 안녕하세요</p><p class="greet-sub">미리보기</p></div>';
+}
+function heroArtModalHtml(){
+  const c = heroArtDraft;
+  const tiles = Object.keys(HERO_ART_PRESETS).concat('none').map(k=>{
+    const lbl = k === 'none' ? '없음' : HERO_ART_PRESETS[k].label;
+    const mini = k === 'none' ? '<div class="ha-tile-art ha-none">없음</div>' : '<div class="ha-tile-art">' + heroArtHtml({ p:k, s:100, o:100, a:c.a, t:c.t, tx:c.tx }) + '</div>';
+    return '<button type="button" class="ha-tile ' + (c.p === k ? 'selected' : '') + '" data-action="ha-pick" data-p="' + k + '">' + mini + '<span>' + lbl + '</span></button>';
+  }).join('');
+  const off = c.p === 'none';
+  const ti = c.t === 'sid' ? 1 : (c.t === 'custom' ? 2 : 0);
+  return '<div class="modal-handle"></div>'
+    + '<div class="modal-title">인사 카드 그림<button data-action="close-modal">' + ICON.close + '</button></div>'
+    + '<div id="ha-preview">' + heroArtCardHtml(c) + '</div>'
+    + '<p class="set-label sm" style="margin-top:14px;">그림</p><div class="ha-tiles">' + tiles + '</div>'
+    + '<div class="ha-opts' + (off ? ' is-off' : '') + '">'
+    + '<p class="set-label sm" style="margin-top:14px;">칩에 새길 글자<span class="opt-hint" style="display:inline; margin-left:6px;">칩 · 웨이퍼 그림에 보여요</span></p>'
+    + '<div class="seg-group sm"><span class="seg-thumb" style="--n:3; --i:' + ti + ';"></span>'
+    + '<button type="button" class="' + (ti === 0 ? 'on' : '') + '" data-action="ha-text" data-t="">없음</button>'
+    + '<button type="button" class="' + (ti === 1 ? 'on' : '') + '" data-action="ha-text" data-t="sid">학번</button>'
+    + '<button type="button" class="' + (ti === 2 ? 'on' : '') + '" data-action="ha-text" data-t="custom">직접 입력</button></div>'
+    + (c.t === 'custom' ? '<input type="text" id="ha-tx" class="av-nick" style="margin-top:8px;" maxlength="' + HA_TEXT_MAX + '" value="' + escapeHtml(c.tx) + '" placeholder="최대 ' + HA_TEXT_MAX + '자 (숫자 · 영문 · 한글)" autocomplete="off">' : '')
+    + '<p class="set-label sm" style="margin-top:14px;">모양</p>'
+    + '<div class="opt-slider"><span class="opt-name">크기</span><input type="range" id="ha-size" min="60" max="160" step="5" value="' + c.s + '"><span class="range-val"><b id="ha-size-v">' + c.s + '</b><b>%</b></span></div>'
+    + '<div class="opt-slider"><span class="opt-name">진하기</span><input type="range" id="ha-op" min="30" max="100" step="5" value="' + c.o + '"><span class="range-val"><b id="ha-op-v">' + c.o + '</b><b>%</b></span></div>'
+    + '<div class="notify-row" style="padding:8px 0 0;"><span class="notify-label"><span class="notify-label-text"><b>움직임</b><small>신호가 흐르고 반짝이는 효과</small></span></span><button type="button" class="tgl ' + (c.a ? 'on' : '') + '" data-action="ha-anim" role="switch" aria-checked="' + c.a + '"></button></div>'
+    + '</div>'
+    + '<p class="opt-hint" style="margin-top:10px;">홈 인사말 오른쪽을 꾹 누르면 언제든 다시 바꿀 수 있어요.</p>'
+    + '<div class="modal-actions" style="gap:8px;"><button type="button" class="btn btn-ghost" data-action="ha-reset" style="flex:0 0 auto; width:auto; padding-left:16px; padding-right:16px;">기본으로</button><button type="button" class="btn btn-primary" data-action="ha-save" style="flex:1;">저장</button></div>';
+}
+function openHeroArtEditor(){
+  heroArtDraft = heroArtCfg();
+  openModal(heroArtModalHtml());
+}
+// full: 창 전체를 다시 그림(그림·글자 종류 바꿀 때). 아니면 미리보기만.
+function heroArtRefresh(full){
+  if(full){
+    const sheet = document.querySelector('.modal-sheet'); if(!sheet) return;
+    const st = sheet.scrollTop; sheet.innerHTML = heroArtModalHtml(); sheet.scrollTop = st;
+    return;
+  }
+  const pv = document.getElementById('ha-preview'); if(pv) pv.innerHTML = heroArtCardHtml(heroArtDraft);
+}
+if(!window.__heroArtBound){
+  window.__heroArtBound = true;
+  // 인사 카드 오른쪽(그림 쪽)을 꾹(0.45초) 누르면 편집 창. 움직이면 취소(스크롤 중 오작동 방지).
+  let lp = null;
+  document.addEventListener('pointerdown', (e)=>{
+    const card = e.target.closest && e.target.closest('main[data-view="home"] .hero-greet');
+    if(!card || e.target.closest('[data-action]')) return;
+    const r = card.getBoundingClientRect();
+    if(e.clientX < r.left + r.width * 0.45) return;
+    const x = e.clientX, y = e.clientY;
+    lp = { x, y, id:e.pointerId, t:setTimeout(()=>{
+      lp = null;
+      try{ if(navigator.vibrate) navigator.vibrate(18); }catch(_){}
+      window.__suppressClick = { el: card, until: Date.now() + 600 };
+      openHeroArtEditor();
+    }, 450) };
+  }, true);
+  const cancel = (e)=>{ if(lp && (!e || e.pointerId === lp.id)){ clearTimeout(lp.t); lp = null; } };
+  document.addEventListener('pointermove', (e)=>{ if(lp && e.pointerId === lp.id && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) cancel(e); }, true);
+  document.addEventListener('pointerup', cancel, true);
+  document.addEventListener('pointercancel', cancel, true);
+  document.addEventListener('contextmenu', (e)=>{ if(e.target.closest && e.target.closest('main[data-view="home"] .hero-greet')) e.preventDefault(); }, true);
+  // 슬라이더·글자 입력: 움직이는 동안 미리보기만 바꾼다
+  document.addEventListener('input', (e)=>{
+    const t = e.target; if(!heroArtDraft || !t) return;
+    if(t.id === 'ha-tx'){ heroArtDraft.tx = haCleanText(t.value); heroArtRefresh(false); return; }
+    if(t.id !== 'ha-size' && t.id !== 'ha-op') return;
+    const v = parseInt(t.value, 10);
+    if(t.id === 'ha-size') heroArtDraft.s = v; else heroArtDraft.o = v;
+    const lab = document.getElementById(t.id + '-v'); if(lab) lab.textContent = String(v);
+    const art = document.querySelector('#ha-preview .hero-art');
+    if(art){ art.style.setProperty('--ha-s', String(heroArtDraft.s / 100)); art.style.setProperty('--ha-o', String(heroArtDraft.o / 100)); }
+  }, true);
+}
 
 /* ===== 좋아요(하트) UI 헬퍼 ===== */
 const LIKE_HEART = '<svg class="like-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.6C1.6 7.4 3.7 4 7.1 4c2 0 3.6 1.1 4.9 2.8C13.3 5.1 14.9 4 16.9 4c3.4 0 5.5 3.4 4.4 6.7-1.7 5-9.3 9.6-9.3 9.6z"/></svg>';
@@ -17384,6 +17611,33 @@ document.addEventListener('click', async (e)=>{
     else if(a === 'reset-timetable'){ await resetTimetable(); }
     else if(a === 'set-theme'){ setThemeOverride(el.dataset.themeV); }
     else if(a === 'open-avatar-editor'){ openAvatarEditor(); }
+    else if(a === 'ha-pick'){ if(heroArtDraft){ heroArtDraft.p = el.dataset.p; heroArtRefresh(true); } }
+    else if(a === 'ha-text'){
+      if(heroArtDraft){
+        heroArtDraft.t = el.dataset.t || '';
+        if(heroArtDraft.t && !HA_LABEL_OK.has(heroArtDraft.p)) heroArtDraft.p = 'chip';   // 글자는 칩 · 웨이퍼에만 새겨지므로 다른 그림이면 칩으로
+        heroArtRefresh(true);
+        if(heroArtDraft.t === 'custom'){ const i = document.getElementById('ha-tx'); if(i) setTimeout(()=>{ try{ i.focus(); }catch(_){} }, 50); }
+      }
+    }
+    else if(a === 'ha-anim'){
+      if(heroArtDraft){
+        heroArtDraft.a = !heroArtDraft.a;
+        el.classList.toggle('on', heroArtDraft.a); el.setAttribute('aria-checked', String(heroArtDraft.a));
+        document.querySelectorAll('.modal-sheet .hero-art').forEach(x=>x.classList.toggle('ha-still', !heroArtDraft.a));
+      }
+    }
+    else if(a === 'ha-reset'){ heroArtDraft = { ...HERO_ART_DEFAULT }; heroArtRefresh(true); }
+    else if(a === 'ha-save'){
+      if(heroArtDraft){
+        const d = { ...heroArtDraft, tx: haCleanText(heroArtDraft.tx) };
+        if(d.t === 'custom' && !d.tx) d.t = '';
+        localSet('hero_art', d);
+      }
+      closeModal();
+      if(state.view === 'home') renderMain();
+      toast('인사 카드 그림을 바꿨어요');
+    }
     else if(a === 'toggle-trouble'){
       const body = document.getElementById('trouble-body'); if(!body) return;
       const open = body.style.display === 'none'; body.style.display = open ? '' : 'none';
