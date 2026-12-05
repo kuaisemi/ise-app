@@ -5544,7 +5544,7 @@ if(!window.__pwEyeBound){
 if(!window.__bounceBound){
   window.__bounceBound = true;
   let b = null;
-  const MAXP = 110;
+  const MAXP = 110, FULL = 64;   // FULL: 이만큼 늘어나면 끝(동그라미 꽉 참)
   const scrollable = (el)=>{
     if(el.scrollHeight <= el.clientHeight + 1) return false;
     const oy = getComputedStyle(el).overflowY;
@@ -5579,9 +5579,13 @@ if(!window.__bounceBound){
     document.body.appendChild(ring);
     return ring;
   };
-  const showRing = (d)=>{
+  // 동그라미는 손가락 이동 거리가 아니라 "화면이 실제로 늘어난 만큼"으로 찬다. 늘어남이 FULL에서 딱 멈추는 순간 꽉 차고 짧게 진동한다
+  // (예전엔 손가락 거리로 채워서, 화면은 거의 안 늘어나는데 동그라미는 덜 찬 애매한 구간이 있었다).
+  const showRing = ()=>{
     const r = ringEl();
-    const p = Math.min(1, d / 230);
+    const p = Math.min(1, Math.abs(b.off) / FULL);
+    if(p >= 1 && !b.buzzed){ b.buzzed = true; try{ if(navigator.vibrate) navigator.vibrate(12); }catch(_){} }
+    if(p < 1) b.buzzed = false;
     const sr = b.isDoc ? b.main.getBoundingClientRect() : b.scroller.getBoundingClientRect();
     const nav = document.querySelector('.bottomnav');
     const nr = nav && nav.getBoundingClientRect();
@@ -5626,9 +5630,9 @@ if(!window.__bounceBound){
     if(b.anchor === null) return;
     const d = (y - b.anchor) * b.dir;
     if(d <= 0){ b.anchor = null; b.off = 0; setOff(0, false); hideRing(); return; }
-    b.off = b.dir * MAXP * (1 - Math.exp(-d / (MAXP * 1.8)));
+    b.off = b.dir * Math.min(FULL, MAXP * (1 - Math.exp(-d / (MAXP * 1.8))));   // FULL에서 더 늘어나지 않는다
     setOff(b.off, false);
-    showRing(d);
+    showRing();
   }, { passive:true, capture:true });
   const end = ()=>{
     if(!b) return;
