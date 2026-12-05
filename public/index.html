@@ -2087,6 +2087,21 @@ html.st-line .subtabs:not(.wide-rail) .subtab, html.st-line #settings-page .subt
 html.st-line .subtabs:not(.wide-rail) .subtab.active{background:transparent; color:var(--text);}
 html.st-line .subtabs.has-thumb:not(.wide-rail) .subtab.active{color:var(--text);}
 html.st-line .subtabs:not(.wide-rail) > .subtab-thumb, html.st-line #settings-page .subtabs:not(.wide-rail) > .subtab-thumb{top:auto; bottom:-1px; height:3px; border-radius:3px 3px 0 0; padding:0 14px; box-sizing:border-box; background:var(--crimson); background-clip:content-box;}
+/* 안드로이드 12+ 웹뷰는 맨 위·아래에서 더 끌면 화면 전체를 늘였다 줄이는 효과(stretch)를 넣는데, 이게 맨 아래 메뉴(홈·시간표·학사정보…)까지
+   찌그러뜨린다. body에만 막아 두면 루트(html)에는 적용되지 않으므로 html에도 막는다. 바운스는 본문만 움직이는 JS 효과로 따로 있다. */
+html{overscroll-behavior:none;}
+
+/* 밑줄 탭을 쓸 때는 탭과 본문(공지사항 등) 사이를 좁힌다 */
+html.st-line .subtabs:not(.wide-rail){margin-bottom:8px;}
+
+/* 바운스 동그라미: 당길수록 돌며 차오르고, 끝까지 당기면 꽉 찬 원 */
+.pull-ring{position:fixed; z-index:60; width:28px; height:28px; pointer-events:none; opacity:0; transition:opacity .2s; color:var(--crimson);}
+.pull-ring svg{display:block; overflow:visible;}
+.pull-ring circle{fill:none; stroke-width:2.6;}
+.pull-ring .pr-track{stroke:var(--border-light, rgba(128,128,128,.3));}
+.pull-ring .pr-arc{stroke:currentColor; stroke-linecap:round;}
+.pull-ring .pr-dot{fill:currentColor; stroke:none; transform-box:fill-box; transform-origin:center; transform:scale(0); transition:transform .22s cubic-bezier(.3,1.6,.5,1);}
+.pull-ring.full .pr-dot{transform:scale(1);}
 
 /* 로그인·가입: 떠오르는 라벨. 비어 있으면 라벨이 입력칸 안에 있다가, 누르거나 채우면 위로 작게 올라간다. */
 .field.fl{position:relative;}
@@ -2281,7 +2296,7 @@ const APP = document.getElementById('app');
 // 앱 안쪽(하단·패치노트·업데이트 확인)에 보이는 버전. 화면 패치를 낼 때마다 올린다(Beta 0.4.1, Beta 0.4.2 …).
 // 안드로이드 앱(APK) 자체의 버전 이름(설정 > 앱 정보에 보이는 값)은 android/app/build.gradle의 versionName이고,
 // 그쪽은 'Beta'만 둔다. APK 안에 박혀 있어서 새 APK를 낼 때만 바뀐다.
-const APP_VERSION = 'Beta 0.6.3';
+const APP_VERSION = 'Beta 0.6.4';
 // 패치노트 항목의 version과 APP_VERSION을 계열 이름(Beta/Alpha)을 뗀 숫자로 맞춰 비교한다.
 function patchNotesFor(v){ const num = x => String(x).replace(/^(Beta|Alpha) +/, ''); return PATCH_NOTES.find(p => num(p.version) === num(v)); }
 // android/app/build.gradle의 versionCode와 항상 같이 올려야 한다. GitHub 릴리즈 태그(v160 등)와
@@ -2290,6 +2305,17 @@ const ANDROID_VERSION_CODE = 179;
 // 게시판 글을 "공지로 올리면" 공지사항·홈에 머무는 시간. (함수에서 쓰이므로 top-level const는 파일 위쪽에 둔다 — TDZ 방지)
 const ANNOUNCE_MS = 24*60*60*1000;
 const PATCH_NOTES = [
+  { version:'Beta 0.6.4', date:'2026-12-06', summary:'화면을 잡고 넘기고, 더 부드러워졌어요!', items:[
+    { title:'탭을 잡고 넘기기', text:'학사정보 · 학생사회에서 화면을 잡고 옆으로 끌면 사진 넘기듯 옆 탭이 따라 들어와요. 위쪽 탭 표시도 손가락을 따라가요' },
+    { title:'새 시작 화면', text:'반도체 칩이 돌다가 다 불러오면 체크로 바뀌어요' },
+    { title:'맨 위 · 맨 아래 바운스', text:'끝까지 스크롤한 뒤 더 끌면 화면이 살짝 늘어나고 동그라미가 돌며 차올라요. 끝까지 당기면 꽉 찬 원이 돼요 (시간표 화면 제외)' },
+    { title:'밑줄 탭', text:'위쪽 탭이 밑줄 모양으로 바뀌고 본문과의 간격이 좁아졌어요. 환경설정 → 화면 → 탭 모양에서 예전 네모로 바꿀 수 있어요' },
+    { title:'로그인 화면', text:'칸 이름이 입력칸 안에 있다가 누르면 위로 올라가요. 눈 버튼으로 비밀번호를 볼 수 있고, 틀리면 칸이 흔들려요' },
+    { title:'알림 밀어서 지우기', text:'알림 목록에서 알림을 옆으로 밀면 지워져요' },
+    { title:'좋아요', text:'따봉이 하트 좋아요로 바뀌었어요. 누르자마자 하트가 차올라요' },
+    { title:'이모지 전부', text:'프로필 이모지에 안드로이드 · 아이폰 이모지가 전부 들어갔어요. 위쪽 분류 단추로 바로 넘어갈 수 있고, 내 폰에서 안 보이는 이모지는 알아서 빠져요' },
+    { title:'고친 것', text:'맨 위 · 맨 아래에서 더 끌 때 아래 메뉴(홈 · 시간표 · 학사정보…)가 같이 찌그러지던 걸 고쳤어요', type:'fix' },
+  ] },
   { version:'Beta 0.6.3', date:'2026-11-25', summary:'약관 · 개인정보 안내와 비밀번호 초기화가 생겼어요!', items:[
     { title:'약관 · 개인정보 동의', text:'이용약관, 개인정보처리방침, 쿠키 · 저장소 정책이 생겼어요. 처음 한 번 동의하면 계속 이용할 수 있고, MY의 "개인정보"에서 언제든 다시 볼 수 있어요' },
     { title:'개인정보 삭제 · 회원 탈퇴', text:'MY → 개인정보에서 한 번에 할 수 있어요' },
@@ -5537,8 +5563,37 @@ if(!window.__bounceBound){
     const isDoc = !sc;
     const scroller = sc || document.scrollingElement || document.documentElement;
     const targets = isDoc ? [main] : Array.from(scroller.children);
-    b = { y:e.touches[0].clientY, x:e.touches[0].clientX, last:e.touches[0].clientY, scroller, targets, lock:null, anchor:null, dir:0, off:0 };
+    b = { y:e.touches[0].clientY, x:e.touches[0].clientX, last:e.touches[0].clientY, scroller, targets, isDoc, main, lock:null, anchor:null, dir:0, off:0 };
   }, { passive:true, capture:true });
+  // 당기는 동안 늘어난 틈에 동그라미가 돌면서 차오르고, 끝까지 당기면 꽉 찬 원이 된다(보이는 효과만).
+  let ring = null;
+  const RING_C = 2 * Math.PI * 10;
+  const ringEl = ()=>{
+    if(ring && ring.isConnected) return ring;
+    ring = document.createElement('div');
+    ring.className = 'pull-ring';
+    ring.innerHTML = '<svg viewBox="0 0 28 28" width="28" height="28"><circle class="pr-track" cx="14" cy="14" r="10"/><circle class="pr-arc" cx="14" cy="14" r="10" stroke-dasharray="' + RING_C.toFixed(2) + '" stroke-dashoffset="' + RING_C.toFixed(2) + '"/><circle class="pr-dot" cx="14" cy="14" r="10"/></svg>';
+    document.body.appendChild(ring);
+    return ring;
+  };
+  const showRing = (d)=>{
+    const r = ringEl();
+    const p = Math.min(1, d / 230);
+    const sr = b.isDoc ? b.main.getBoundingClientRect() : b.scroller.getBoundingClientRect();
+    const nav = document.querySelector('.bottomnav');
+    const nr = nav && nav.getBoundingClientRect();
+    // 문서 전체가 스크롤될 때는 본문(main) 자체가 내려가 있으므로, 원래 위치(= 지금 위치 - 당긴 만큼)가 틈의 위쪽 끝이다
+    const topEdge = Math.max(b.isDoc ? sr.top - Math.abs(b.off) : sr.top, 0);
+    const botEdge = b.isDoc ? Math.min(window.innerHeight, nr && nr.height ? nr.top : window.innerHeight) : sr.bottom;
+    const y = b.dir > 0 ? topEdge + Math.abs(b.off) / 2 - 14 : botEdge - Math.abs(b.off) / 2 - 14;
+    r.style.left = (sr.left + sr.width / 2 - 14) + 'px';
+    r.style.top = y + 'px';
+    r.style.opacity = String(Math.min(1, p * 2.2));
+    r.style.transform = 'rotate(' + (p * 300 - 90) + 'deg) scale(' + (0.6 + p * 0.4) + ')';
+    r.querySelector('.pr-arc').setAttribute('stroke-dashoffset', (RING_C * (1 - p)).toFixed(2));
+    r.classList.toggle('full', p >= 1);
+  };
+  const hideRing = ()=>{ if(ring){ ring.style.opacity = '0'; ring.classList.remove('full'); } };
   const atTop = (s)=> s.scrollTop <= 0;
   const atBottom = (s)=> s.scrollTop + s.clientHeight >= s.scrollHeight - 1;
   const setOff = (off, anim)=>{
@@ -5565,12 +5620,14 @@ if(!window.__bounceBound){
     b.last = y;
     if(b.anchor === null) return;
     const d = (y - b.anchor) * b.dir;
-    if(d <= 0){ b.anchor = null; b.off = 0; setOff(0, false); return; }
+    if(d <= 0){ b.anchor = null; b.off = 0; setOff(0, false); hideRing(); return; }
     b.off = b.dir * MAXP * (1 - Math.exp(-d / (MAXP * 1.8)));
     setOff(b.off, false);
+    showRing(d);
   }, { passive:true, capture:true });
   const end = ()=>{
     if(!b) return;
+    hideRing();
     if(b.off){
       const tg = b.targets; setOff(0, true);
       setTimeout(()=>tg.forEach(el=>{ if(!el.style.transform) el.style.transition = ''; }), 520);
@@ -5581,14 +5638,72 @@ if(!window.__bounceBound){
   document.addEventListener('touchcancel', end, { passive:true, capture:true });
 }
 
-/* ===== 학사정보·학생사회: 화면을 옆으로 쓸어 위쪽 탭 이동 =====
-   손가락을 왼쪽으로(←) 밀면 오른쪽 탭, 오른쪽으로(→) 밀면 왼쪽 탭. 양 끝에서는 멈춘다(다른 하단 탭으로 넘어가지 않음).
-   태블릿 가로(왼쪽 세로 목록)·창이 열려 있을 때·입력칸/가로 스크롤 영역/화면 가장자리에서 시작한 경우는 무시한다. */
+/* ===== 학사정보·학생사회: 위쪽 탭 화면을 사진 넘기듯 잡고 끌기 =====
+   탭 화면들이 옆으로 한 줄로 이어져 있는 것처럼, 본문을 잡고 좌우로 끌면 손가락을 따라 움직이고 옆 탭 화면이 딸려 들어온다.
+   위쪽 탭의 선택 칸도 끄는 만큼 따라간다. 폭의 1/4 넘게 끌거나 빠르게 튕기면 넘어가고, 덜 끌면 제자리로 돌아온다.
+   양 끝(첫 탭·마지막 탭)에서는 바깥쪽으로 조금만 늘어나고 넘어가지 않는다(다른 하단 탭으로는 안 감).
+   태블릿 가로(왼쪽 세로 목록)·창이 열려 있을 때·입력칸/가로 스크롤 영역/화면 가장자리에서 시작한 경우는 무시한다.
+   옆 화면은 미리보기(같은 그리기 함수로 만든 정지 화면)이고, 넘어가면 진짜 화면으로 다시 그린다. */
+function tabPreviewHtml(view, key){
+  const prop = view === 'info' ? 'infoTab' : 'councilTab';
+  const prev = state[prop];
+  try{
+    state[prop] = key;
+    const d = document.createElement('div');
+    d.innerHTML = view === 'info' ? renderInfo() : renderCouncil();
+    const bar = d.querySelector('.subtabs'); if(bar) bar.remove();
+    d.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));   // 진짜 화면과 id가 겹치지 않게
+    return d.innerHTML;
+  }catch(e){ return ''; }
+  finally{ state[prop] = prev; }
+}
 if(!window.__tabSwipeBound){
   window.__tabSwipeBound = true;
+  const EDGE = 24, GAP = 16;
   let sw = null;
-  const EDGE = 24;
+  const reset = (s)=>{
+    s.nodes.forEach(n=>{ n.style.transition = ''; n.style.transform = ''; });
+    s.peeks.forEach(p=>p && p.remove());
+    s.main.style.overflowX = s.ox; s.main.style.position = s.pos;
+    const th = s.bar.querySelector(':scope > .subtab-thumb'); if(th) th.style.transition = '';
+  };
+  const thumbAt = (s, prog)=>{   // prog: -1(왼쪽 탭) ~ 0(지금) ~ 1(오른쪽 탭)
+    const th = s.bar.querySelector(':scope > .subtab-thumb'); if(!th) return;
+    const cur = s.tabs[s.cur], nb = s.tabs[s.cur + (prog > 0 ? 1 : -1)];
+    const p = Math.min(1, Math.abs(prog));
+    const x = nb ? cur.offsetLeft + (nb.offsetLeft - cur.offsetLeft) * p : cur.offsetLeft;
+    const w = nb ? cur.offsetWidth + (nb.offsetWidth - cur.offsetWidth) * p : cur.offsetWidth;
+    th.style.transition = 'none'; th.style.width = w + 'px'; th.style.transform = 'translateX(' + x + 'px)';
+  };
+  const setX = (s, dx, anim)=>{
+    const tr = anim ? 'transform .24s cubic-bezier(.2,.8,.3,1)' : 'none';
+    s.nodes.forEach(n=>{ n.style.transition = tr; n.style.transform = 'translateX(' + dx + 'px)'; });
+    s.peeks.forEach((p, i)=>{ if(!p) return; p.style.transition = tr; p.style.transform = 'translateX(' + ((i === 0 ? -1 : 1) * (s.w + GAP) + dx) + 'px)'; });
+  };
+  const begin = (s)=>{
+    const bar = s.main.querySelector('.subtabs'); if(!bar) return false;
+    const tabs = Array.from(bar.querySelectorAll('.subtab'));
+    const cur = tabs.findIndex(x=>x.classList.contains('active')); if(cur < 0) return false;
+    const nodes = []; for(let n = bar.nextElementSibling; n; n = n.nextElementSibling) nodes.push(n);
+    if(!nodes.length) return false;
+    Object.assign(s, { bar, tabs, cur, nodes, w: s.main.clientWidth, ox: s.main.style.overflowX, pos: s.main.style.position });
+    if(getComputedStyle(s.main).position === 'static') s.main.style.position = 'relative';
+    s.main.style.overflowX = 'clip';
+    const mr = s.main.getBoundingClientRect(), top = nodes[0].getBoundingClientRect().top - mr.top;
+    const cs = getComputedStyle(s.main);
+    s.peeks = [tabs[cur - 1], tabs[cur + 1]].map(t=>{
+      if(!t) return null;
+      const p = document.createElement('div');
+      p.className = 'swipe-peek';
+      p.style.cssText = 'position:absolute; top:' + top + 'px; left:' + cs.paddingLeft + '; right:' + cs.paddingRight + '; pointer-events:none;';
+      p.innerHTML = tabPreviewHtml(s.main.dataset.view, t.dataset.tab);
+      s.main.appendChild(p);
+      return p;
+    });
+    return true;
+  };
   document.addEventListener('touchstart', (e)=>{
+    if(sw && sw.settling) return;
     sw = null;
     if(e.touches.length !== 1) return;
     const main = document.getElementById('main-content');
@@ -5603,24 +5718,55 @@ if(!window.__tabSwipeBound){
     for(let el = t; el && el !== main; el = el.parentElement){
       if(el.scrollWidth > el.clientWidth + 2){ const ox = getComputedStyle(el).overflowX; if(ox === 'auto' || ox === 'scroll') return; }
     }
-    sw = { x:p.clientX, y:p.clientY, t:Date.now(), main };
+    sw = { x:p.clientX, y:p.clientY, main, lock:null, dx:0, lastX:p.clientX, lastT:Date.now(), v:0 };
   }, { passive:true, capture:true });
-  document.addEventListener('touchend', (e)=>{
-    const s = sw; sw = null;
-    if(!s || !e.changedTouches.length) return;
-    const p = e.changedTouches[0];
-    const dx = p.clientX - s.x, dy = p.clientY - s.y;
-    if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - s.t > 800) return;
-    try{ if(String(window.getSelection() || '').trim()) return; }catch(_){}   // 글자를 고르는 중이면 넘기지 않는다
-    const bar = s.main.querySelector('.subtabs'); if(!bar) return;
-    const tabs = Array.from(bar.querySelectorAll('.subtab'));
-    const cur = tabs.findIndex(x=>x.classList.contains('active'));
-    const next = tabs[cur + (dx < 0 ? 1 : -1)];
-    if(cur < 0 || !next) return;
-    next.dataset.slid = '1';   // 선택 칸이 미끄러지기를 기다리지 않고 바로 넘긴다
-    next.click();
-  }, { passive:true, capture:true });
-  document.addEventListener('touchcancel', ()=>{ sw = null; }, { passive:true, capture:true });
+  document.addEventListener('touchmove', (e)=>{
+    if(!sw || sw.settling || e.touches.length !== 1) return;
+    const p = e.touches[0];
+    const dx = p.clientX - sw.x, dy = p.clientY - sw.y;
+    if(!sw.lock){
+      if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if(Math.abs(dx) > Math.abs(dy) * 1.3){
+        try{ if(String(window.getSelection() || '').trim()){ sw = null; return; } }catch(_){}   // 글자를 고르는 중
+        if(!begin(sw)){ sw = null; return; }
+        sw.lock = 'h'; sw.x = p.clientX;   // 잠긴 지점부터 따라가게(처음에 툭 튀지 않게)
+      } else { sw = null; return; }   // 세로 스크롤
+    }
+    e.preventDefault();   // 옆으로 끄는 동안은 세로로 스크롤되지 않게
+    let d = p.clientX - sw.x;
+    const hasNb = d < 0 ? !!sw.peeks[1] : !!sw.peeks[0];
+    if(!hasNb) d = d * 0.25;   // 끝 탭: 조금만 늘어난다
+    const now = Date.now(); sw.v = (p.clientX - sw.lastX) / Math.max(1, now - sw.lastT); sw.lastX = p.clientX; sw.lastT = now;
+    sw.dx = d;
+    setX(sw, d, false);
+    thumbAt(sw, hasNb ? -d / (sw.w + GAP) : 0);
+  }, { passive:false, capture:true });
+  const end = ()=>{
+    const s = sw; if(!s) return;
+    if(s.lock !== 'h' || s.settling){ if(!s.settling) sw = null; return; }
+    s.settling = true;
+    const dir = s.dx < 0 ? 1 : -1;
+    const nb = s.peeks[dir > 0 ? 1 : 0];
+    const go = nb && (Math.abs(s.dx) > s.w * 0.25 || (Math.abs(s.v) > 0.45 && Math.sign(s.v) === Math.sign(s.dx)));
+    if(go){
+      setX(s, -dir * (s.w + GAP), true);
+      const th = s.bar.querySelector(':scope > .subtab-thumb'); if(th) th.style.transition = '';
+      thumbAt(s, dir);
+      if(th) th.style.transition = 'transform .24s cubic-bezier(.2,.8,.3,1), width .24s';
+      setTimeout(()=>{
+        const next = s.tabs[s.cur + dir];
+        reset(s); sw = null;
+        if(next){ next.dataset.slid = '1'; next.click(); }   // 진짜 화면으로 다시 그린다
+      }, 240);
+    } else {
+      setX(s, 0, true);
+      const th = s.bar.querySelector(':scope > .subtab-thumb');
+      if(th){ th.style.transition = 'transform .24s cubic-bezier(.2,.8,.3,1), width .24s'; const c = s.tabs[s.cur]; th.style.width = c.offsetWidth + 'px'; th.style.transform = 'translateX(' + c.offsetLeft + 'px)'; }
+      setTimeout(()=>{ reset(s); sw = null; }, 250);
+    }
+  };
+  document.addEventListener('touchend', end, { passive:true, capture:true });
+  document.addEventListener('touchcancel', end, { passive:true, capture:true });
 }
 
 /* ===== 알림 목록: 옆으로 밀어서 지우기 =====
@@ -12811,6 +12957,11 @@ function settingsSectionHtml(tab){
         <span class="notify-label">${ICON.clock}<span class="notify-label-text"><b>24시간 표시</b></span></span>
         <button type="button" class="tgl ${is24HourDisplay()?'on':''}" data-action="toggle-time24" role="switch" aria-checked="${is24HourDisplay()}" title="24시간 표시"></button>
       </div>
+      </div><p class="st-cap">탭 모양<span class="fs-hint">학사정보 · 학생사회 위쪽 탭</span></p><div class="card">
+      <div class="notify-row hp-row">
+        <span class="notify-label">${ICON.grid}<span class="notify-label-text"><b>위쪽 탭</b></span></span>
+        <div class="seg-group sm" style="width:132px; flex:0 0 auto;"><span class="seg-thumb" style="--n:2; --i:${subtabStyle() === 'line' ? 0 : 1};"></span><button type="button" class="${subtabStyle() === 'line' ? 'on' : ''}" data-action="set-subtab-style" data-v="line">밑줄</button><button type="button" class="${subtabStyle() === 'pill' ? 'on' : ''}" data-action="set-subtab-style" data-v="pill">네모</button></div>
+      </div>
       ` : ''}
 
       ${state.settingsTab==='notify' ? `
@@ -13005,8 +13156,6 @@ function renderMypage(){
       ${isNativeApp ? `<div class="divider" style="margin:2px 0;"></div><div class="link-row" data-action="open-update-check"><span class="link-row-label">${ICON.download} 업데이트 확인</span> <span class="sub">${ICON.chevR}</span></div>` : ''}
       ${isTabletDevice() ? `      <div class="divider" style="margin:2px 0;"></div>
       <div class="link-row" data-action="cycle-tablet-mode"><span class="link-row-label">${PHONE_WIDE_ICON} 태블릿 모드</span> <span class="sub" style="font-size:11.5px; color:var(--text-dim);">${({auto:'자동', on:'항상 켜기', off:'끄기'})[tabletMode()]}</span></div>` : ''}
-      <div class="divider" style="margin:2px 0;"></div>
-      <div class="link-row" data-action="cycle-subtab-style"><span class="link-row-label">${ICON.grid} 위쪽 탭 모양</span> <span class="sub" style="font-size:11.5px; color:var(--text-dim);">${subtabStyle() === 'line' ? '밑줄' : '네모'}</span></div>
       <div class="divider" style="margin:2px 0;"></div>
       <div class="link-row" data-action="toggle-trouble"><span class="link-row-label">${ICON.phoneAlert} 앱이 이상할 때</span> <span class="sub"><span class="trouble-chev" style="display:inline-flex; transition:transform .2s; transform:rotate(90deg);">${ICON.chevR}</span></span></div>
       <div id="trouble-body" style="display:none; padding-left:14px;">
@@ -17625,12 +17774,10 @@ document.addEventListener('click', async (e)=>{
       if(inp) inp.value = el.dataset.hex;
       applyClassTextAuto(el.dataset.hex);
     }
-    else if(a === 'cycle-subtab-style'){
-      const next = subtabStyle() === 'line' ? 'pill' : 'line';
-      localSet('subtab_style', next);
+    else if(a === 'set-subtab-style'){
+      // 알약 선택기가 이미 칸을 옮겼으므로 다시 그리지 않고 모양만 바꾼다(설정 화면 위쪽 탭도 바로 바뀌어 보인다)
+      localSet('subtab_style', el.dataset.v === 'pill' ? 'pill' : 'line');
       applySubtabStyle();
-      renderMain();
-      toast('위쪽 탭 모양: ' + (next === 'line' ? '밑줄' : '네모'));
     }
     else if(a === 'cycle-tablet-mode'){
       const order = ['auto', 'on', 'off'];
