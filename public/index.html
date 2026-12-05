@@ -11360,7 +11360,7 @@ const HERO_ART_PRESETS = {
     const isX = g === 'XOR' || g === 'XNOR';
     let body, inX, outX;
     if(one){ body = 'M112 27 L136 40 L112 53 Z'; inX = 112; outX = 136; }
-    else if(g === 'AND' || g === 'NAND'){ body = 'M112 24 H122 A16 16 0 0 1 122 56 H112 Z'; inX = 112; outX = 138; }
+    else if(g === 'AND' || g === 'NAND'){ body = 'M106 23 H123 A17 17 0 0 1 123 57 H106 Z'; inX = 106; outX = 140; }   // 표준 비율: 평평한 반 + 반원, 가로 = 세로
     else { body = 'M109 24 Q122 24 131 31 Q137 36 139 40 Q137 44 131 49 Q122 56 109 56 Q116 40 109 24 Z'; inX = 112; outX = 139; }
     if(bub) outX += 6.4;
     const ix = isX ? 105 : inX;
@@ -11424,7 +11424,9 @@ function haGateKf(kind, pat){
     for(let i = 0; i < 4; i++){
       if(pat[i] !== '1') continue;
       const s0 = i * 25;
-      f.push((s0 + a0) + '%{stroke-dashoffset:22; opacity:1}', (s0 + a1) + '%{stroke-dashoffset:-100; opacity:1}', (s0 + a1 + .1) + '%{stroke-dashoffset:22; opacity:0}');
+      // 끝에 닿기 직전에 먼저 투명해지고, 다 사라진 뒤에만 출발점으로 되돌린다(되돌아가는 모습이 왼쪽으로 툭 튀어 보이지 않게)
+      const d = a1 - a0;
+      f.push((s0 + a0) + '%{stroke-dashoffset:22; opacity:0}', (s0 + a0 + d * .12).toFixed(2) + '%{stroke-dashoffset:' + (22 - 122 * .12).toFixed(1) + '; opacity:1}', (s0 + a0 + d * .8).toFixed(2) + '%{stroke-dashoffset:' + (22 - 122 * .8).toFixed(1) + '; opacity:1}', (s0 + a1) + '%{stroke-dashoffset:-100; opacity:0}', (s0 + a1 + .4).toFixed(2) + '%{stroke-dashoffset:-100; opacity:0}', (s0 + a1 + .5).toFixed(2) + '%{stroke-dashoffset:22; opacity:0}');
     }
     f.push('100%{stroke-dashoffset:22; opacity:0}');
   }
