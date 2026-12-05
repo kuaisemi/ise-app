@@ -2095,10 +2095,10 @@ html{overscroll-behavior:none;}
 html.st-line:not(.tab-wide) main[data-view="info"], html.st-line:not(.tab-wide) main[data-view="council"]{padding-top:4px;}
 
 /* 바운스 동그라미: 당길수록 돌며 차오르고, 끝까지 당기면 꽉 찬 원 */
-.pull-ring{position:fixed; z-index:60; width:28px; height:28px; pointer-events:none; opacity:0; transition:opacity .2s; color:var(--crimson);}
+.pull-ring{position:fixed; z-index:60; width:28px; height:28px; pointer-events:none; opacity:0; transition:opacity .2s; color:var(--text-faint, #8b93a3);}
 .pull-ring svg{display:block; overflow:visible;}
 .pull-ring circle{fill:none; stroke-width:2.6;}
-.pull-ring .pr-track{stroke:var(--border-light, rgba(128,128,128,.3));}
+.pull-ring .pr-track{stroke:rgba(128,128,128,.22);}
 .pull-ring .pr-arc{stroke:currentColor; stroke-linecap:round;}
 .pull-ring .pr-dot{fill:currentColor; stroke:none; transform-box:fill-box; transform-origin:center; transform:scale(0); transition:transform .22s cubic-bezier(.3,1.6,.5,1);}
 .pull-ring.full .pr-dot{transform:scale(1);}
@@ -5595,12 +5595,20 @@ if(!window.__bounceBound){
     const y = b.dir > 0 ? topEdge + Math.abs(b.off) / 2 - 14 : botEdge - Math.abs(b.off) / 2 - 14;
     r.style.left = (sr.left + sr.width / 2 - 14) + 'px';
     r.style.top = y + 'px';
-    r.style.opacity = String(p < 0.08 ? 0 : Math.min(1, (p - 0.08) * 2.6));   // 아주 조금 당긴 상태에선 안 보인다
-    r.style.transform = 'rotate(' + (p * 300 - 90) + 'deg) scale(' + (0.6 + p * 0.4) + ')';
+    // 진하기·크기를 당긴 만큼에 그대로 비례시킨다 — 손가락이 처음 당기기 시작한 자리로 돌아오면 점점 옅어지다 그 자리에서 사라진다
+    r.style.transition = 'none';   // 끄는 동안은 손가락을 바로 따라간다(늦게 따라오면 돌아와도 잠깐 남아 보인다)
+    r.style.opacity = String(p < 0.12 ? 0 : (p - 0.12) / 0.88);
+    r.style.transform = 'rotate(' + (p * 300 - 90) + 'deg) scale(' + (0.45 + p * 0.55) + ')';
     r.querySelector('.pr-arc').setAttribute('stroke-dashoffset', (RING_C * (1 - p)).toFixed(2));
     r.classList.toggle('full', p >= 1);
   };
-  const hideRing = ()=>{ if(ring){ ring.style.opacity = '0'; ring.classList.remove('full'); } };
+  const hideRing = ()=>{ if(ring){ ring.style.transition = 'opacity .2s'; ring.style.opacity = '0'; ring.classList.remove('full'); } };
+  // 손을 안 뗀 채 왔다 갔다 하다가 화면이 끝에서 벗어나 스크롤되면(실제 폰에서는 터치 이벤트가 띄엄띄엄 올 수 있다) 바운스를 바로 접는다
+  window.addEventListener('scroll', ()=>{
+    if(!b || !b.off || !b.isDoc) return;
+    const s = b.scroller;
+    if((b.dir > 0 && s.scrollTop > 0) || (b.dir < 0 && s.scrollTop + s.clientHeight < s.scrollHeight - 1)){ b.anchor = null; b.off = 0; setOff(0, false); hideRing(); }
+  }, { passive:true });
   const atTop = (s)=> s.scrollTop <= 0;
   const atBottom = (s)=> s.scrollTop + s.clientHeight >= s.scrollHeight - 1;
   const setOff = (off, anim)=>{
