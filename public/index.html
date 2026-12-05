@@ -342,6 +342,17 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 /* 실리콘 결정 */
 .hero-art .ha-atom{fill:var(--surface); stroke:var(--teal); stroke-width:1.3; animation:haAtom 4s ease-in-out infinite;}
 @keyframes haAtom{0%,30%,100%{fill:var(--surface)} 12%{fill:var(--teal)}}
+/* 처음 안내(?) 스포트라이트 */
+.ha-spot{position:fixed; z-index:85; border-radius:18px; pointer-events:none; box-shadow:0 0 0 200vmax rgba(0,0,0,0); transition:box-shadow .35s ease;}
+.ha-spot.on{box-shadow:0 0 0 200vmax rgba(0,0,0,.62);}
+.ha-spot::after{content:''; position:absolute; inset:-2px; border-radius:20px; border:2px solid var(--crimson); opacity:0;}
+.ha-spot.on::after{animation:haSpotRing 1.6s ease-in-out .3s infinite;}
+@keyframes haSpotRing{0%{opacity:.95; transform:scale(1)} 70%{opacity:0; transform:scale(1.08)} 100%{opacity:0; transform:scale(1.08)}}
+.ha-spot-say b{font-weight:900; text-decoration:underline; text-underline-offset:2px;}
+.ha-spot-say{position:fixed; z-index:86; pointer-events:none; padding:6px 11px; border-radius:999px; background:var(--crimson); color:var(--on-crimson, #fff); font-size:12px; font-weight:800; white-space:nowrap; box-shadow:0 6px 18px rgba(0,0,0,.35); opacity:0; transform:translateY(6px); transition:opacity .25s ease, transform .25s ease;}
+.ha-spot-say.on{opacity:1; transform:none; animation:haSay 1.1s ease-in-out .4s infinite;}
+@keyframes haSay{0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){ .ha-spot.on::after, .ha-spot-say.on{animation:none;} }
 /* 처음 안내(?) */
 .ha-tip{position:absolute; top:8px; right:8px; z-index:2; width:22px; height:22px; border-radius:50%; border:none; padding:0; background:var(--crimson); color:var(--on-crimson, #fff); font-size:12px; font-weight:800; line-height:22px; text-align:center; cursor:pointer; box-shadow:0 0 0 0 rgba(var(--crimson-rgb),.6); animation:haTip 1.8s ease-out infinite;}
 @keyframes haTip{0%{box-shadow:0 0 0 0 rgba(var(--crimson-rgb),.55)} 70%,100%{box-shadow:0 0 0 9px rgba(var(--crimson-rgb),0)}}
@@ -7707,16 +7718,23 @@ function closeWebPatchPopup(){
   const el = document.getElementById('patch-popup-overlay');
   if(!el) return;
   el.classList.remove('open');
-  setTimeout(()=>el.remove(), 200);
+  setTimeout(()=>{ el.remove(); setTimeout(()=>{ try{ heroArtSpotlight(); }catch(_){} }, 350); }, 200);   // 패치노트를 닫으면 인사 카드 ? 를 밝혀 준다
 }
+// 같은 버전 안에서 패치노트를 크게 고쳐 다시 보여 주고 싶을 때 이 숫자를 올린다(버전은 그대로 두고 한 번 더 뜬다).
+// 2: 0.6.4 노트를 밤새 고쳐 쓴 뒤, 일찍 받은 사람에게도 완성본과 인사 카드 ? 안내를 다시 보여 줌(2026-12-06).
+const PATCH_NOTES_REV = 2;
 function maybeShowWebPatchNotes(){
   // 설치형 앱(APK)도 이제 새 화면을 자동으로 받아(OTA) 조용히 바뀌므로, 웹과 똑같이 새 버전으로 처음 들어왔을 때 한 번 띄운다
   if(patchPopupShownThisLoad) return;
   const seen = localGet('patch_seen_version', null);
+  const rev = Number(localGet('patch_seen_rev', 0)) || 0;
   // 저장값이 없으면(이번 기능이 처음 들어간 시점) 이번 한 번은 보여주고 그 뒤로 조용해진다.
-  if(seen && versionSortValue(seen) >= versionSortValue(APP_VERSION)){ return; }
+  if(seen && versionSortValue(seen) >= versionSortValue(APP_VERSION) && rev >= PATCH_NOTES_REV){ return; }
+  // 같은 버전을 이미 봤는데 노트만 다시 띄우는 경우: 처음 받은 사람과 똑같이 보이도록 인사 카드 ? 안내도 다시 켠다
+  if(seen && versionSortValue(seen) >= versionSortValue(APP_VERSION)) localSet('ha_tip_done', false);
   patchPopupShownThisLoad = true;
   localSet('patch_seen_version', APP_VERSION);
+  localSet('patch_seen_rev', PATCH_NOTES_REV);
   showWebPatchPopup();
 }
 function maybeShowApkInstallPopup(){
@@ -8069,6 +8087,7 @@ function renderMain(){
   { const me = document.querySelector('.rail-me'); if(me) me.innerHTML = railMeHtml(); }
   el.dataset.view = state.view;
   el.innerHTML = html + (skipFooter ? '' : versionFooter());
+  if(state.view === 'home' && !__haSpotShown) setTimeout(()=>{ try{ heroArtSpotlight(); }catch(_){} }, 4200);   // 패치노트 팝업(3.4초 뒤)보다 늦게 — 팝업이 떠 있으면 닫힐 때 다시 시도
   if(isWideUI()){ relocateRailActions(el); movePollActions(el); requestAnimationFrame(()=>fitInfoNoScroll(el)); }
   // 글자 선택(복사)을 허용하는 화면: 학사정보의 학사일정·학사 달력·학식. 홈을 포함한 나머지는 막는다.
   if(state.view==='info' && ['calendar','examCal','meal'].includes(state.infoTab)) el.setAttribute('data-sel','ok'); else el.removeAttribute('data-sel');
@@ -11445,6 +11464,39 @@ function heroArtTipHtml(){ return localGet('ha_tip_done', false) ? '' : '<button
 function heroArtTipDone(){
   localSet('ha_tip_done', true);
   document.querySelectorAll('.ha-tip, .ha-tip-pop').forEach(x=>x.remove());
+}
+// 스포트라이트: 화면 전체를 어둡게 하고 인사 카드의 그림 부분만 밝혀, "그림을 꾹 눌러 보세요!"로 꾹 누르기를 직접 해 보게 한다.
+// 화면을 막지는 않는다(어두운 부분은 그림자일 뿐). 밝혀진 그림을 누르는 동안은 유지되고(꾹 누르면 편집 창이 열리며 끝),
+// 다른 곳을 누르거나 스크롤하면 사라진다. 이번 접속에서는 다시 안 뜬다.
+var __haSpotShown = false;   // var: renderMain(파일 앞쪽)에서도 선언 전 접근 오류 없이 읽히게
+function heroArtSpotlight(){
+  if(__haSpotShown || localGet('ha_tip_done', false)) return;
+  if(document.querySelector('#patch-popup-overlay, #modal-overlay.open, .apk-popup-overlay.open, .legal-gate')) return;
+  const card = document.querySelector('main[data-view="home"] .hero-greet');
+  if(!card || !card.querySelector('.ha-tip')) return;
+  const cr = card.getBoundingClientRect();
+  if(cr.width === 0 || cr.top < 0 || cr.bottom > window.innerHeight) return;
+  __haSpotShown = true;
+  // 꾹 누르면 열리는 영역(카드 오른쪽 55%)을 밝힌다
+  const L = cr.left + cr.width * 0.45, W = cr.right - L;
+  const spot = document.createElement('div'); spot.className = 'ha-spot';
+  spot.style.cssText = 'left:' + (L - 4) + 'px; top:' + (cr.top - 4) + 'px; width:' + (W + 8) + 'px; height:' + (cr.height + 8) + 'px;';
+  const say = document.createElement('div'); say.className = 'ha-spot-say'; say.innerHTML = '그림을 <b>꾹</b> 눌러 보세요!';
+  document.body.appendChild(spot); document.body.appendChild(say);
+  const sw = say.offsetWidth;
+  say.style.left = Math.max(12, Math.min(window.innerWidth - sw - 12, L + W / 2 - sw / 2)) + 'px';
+  say.style.top = (cr.bottom + 12) + 'px';
+  requestAnimationFrame(()=>{ spot.classList.add('on'); say.classList.add('on'); });
+  const off = ()=>{
+    spot.classList.remove('on'); say.classList.remove('on');
+    setTimeout(()=>{ spot.remove(); say.remove(); }, 260);
+    document.removeEventListener('pointerdown', onDown, true); window.removeEventListener('scroll', off, true);
+    clearInterval(watch);
+  };
+  const onDown = (e)=>{ if(e.clientX >= L && e.clientX <= L + W && e.clientY >= cr.top && e.clientY <= cr.bottom) return; off(); };
+  // 꾹 눌러 편집 창이 열리면(= 안내 완료) 스포트라이트를 거둔다
+  const watch = setInterval(()=>{ if(localGet('ha_tip_done', false) || document.querySelector('#modal-overlay.open')) off(); }, 200);
+  setTimeout(()=>{ document.addEventListener('pointerdown', onDown, true); window.addEventListener('scroll', off, true); }, 0);
 }
 function showHeroArtTip(btn){
   document.querySelectorAll('.ha-tip-pop').forEach(x=>x.remove());
