@@ -308,6 +308,22 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 .hero-greet .greet-name{font-size:16px; font-weight:800; margin:0 0 3px;}
 .hero-greet .greet-sub{font-size:11.5px; color:var(--text-dim); margin:0;}
 .hero-trace{position:absolute; right:-10px; top:-10px; opacity:.4; color:var(--teal);}
+/* 인사 카드 오른쪽 그림: 칩(다이·핀)과 45°로 꺾이는 기판 배선·비아. 배선을 따라 신호가 천천히 칩으로 흘러 들어간다(움직임 줄이기 설정이면 멈춤).
+   왼쪽은 흐려지게 해서 인사 글자와 겹쳐도 거슬리지 않게 한다. */
+.hero-greet > .greet-name, .hero-greet > .greet-sub{position:relative; z-index:1;}
+.hero-art{position:absolute; top:0; right:0; bottom:0; width:64%; pointer-events:none; -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 55%); mask-image:linear-gradient(to right, transparent 0%, #000 55%);}
+.hero-art svg{display:block; width:100%; height:100%;}
+.hero-art .ha-trace{stroke:var(--teal); stroke-width:1.3; fill:none; opacity:.38; stroke-linejoin:round; stroke-linecap:round;}
+.hero-art .ha-via{fill:var(--surface); stroke:var(--teal); stroke-width:1.2; opacity:.6;}
+.hero-art .ha-pin{stroke:var(--crimson); stroke-width:1.6; stroke-linecap:round; opacity:.85;}
+.hero-art .ha-chip{fill:rgba(var(--crimson-rgb),.10); stroke:var(--crimson); stroke-width:1.5;}
+.hero-art .ha-die{fill:rgba(var(--crimson-rgb),.28); stroke:none;}
+.hero-art .ha-dot{fill:var(--crimson);}
+.hero-art .ha-pulse{stroke:var(--teal); stroke-width:1.8; fill:none; stroke-linecap:round; stroke-dasharray:9 220; stroke-dashoffset:9; opacity:.95; animation:haPulse 4.2s linear infinite;}
+@keyframes haPulse{0%{stroke-dashoffset:9} 55%,100%{stroke-dashoffset:-101}}
+.hero-art .ha-die{animation:haDie 4.2s ease-in-out infinite;}
+@keyframes haDie{0%,45%{fill:rgba(var(--crimson-rgb),.22)} 60%{fill:rgba(var(--crimson-rgb),.5)} 80%,100%{fill:rgba(var(--crimson-rgb),.22)}}
+@media (prefers-reduced-motion:reduce){ .hero-art .ha-pulse{display:none;} .hero-art .ha-die{animation:none;} }
 
 .empty{text-align:center; padding:28px 16px; color:var(--text-faint);}
 .empty p{font-size:11.5px; margin:0 0 12px; line-height:1.6; color:var(--text-dim);}
@@ -2140,6 +2156,11 @@ html.st-line:not(.tab-wide) main[data-view="info"], html.st-line:not(.tab-wide) 
 .btn-like.active{background:rgba(var(--crimson-rgb),.12); border-color:rgba(var(--crimson-rgb),.55); color:var(--crimson-text, var(--crimson));}
 .btn-like.active .like-heart path{fill:currentColor;}
 .btn-like.pop .like-heart{animation:likePop .42s cubic-bezier(.3,1.8,.5,1);}
+.like-spark{position:fixed; z-index:9000; pointer-events:none; color:#ff5d73; opacity:0;}
+.like-spark svg{display:block; width:100%; height:100%;}
+.like-spark svg path{fill:currentColor; stroke:none;}
+.like-spark:nth-child(2n){color:#ff8fa0;}
+.like-spark:nth-child(5n){color:#e8344f;}
 @keyframes likePop{0%{transform:scale(1)} 35%{transform:scale(1.35)} 100%{transform:scale(1)}}
 
 /* 프로필 이모지: 분류 바로가기 */
@@ -2308,11 +2329,12 @@ const PATCH_NOTES = [
   { version:'Beta 0.6.4', date:'2026-12-06', summary:'화면을 잡고 넘기고, 더 부드러워졌어요!', items:[
     { title:'탭을 잡고 넘기기', text:'학사정보 · 학생사회에서 화면을 잡고 옆으로 끌면 사진 넘기듯 옆 탭이 따라 들어와요. 위쪽 탭 표시도 손가락을 따라가요' },
     { title:'새 시작 화면', text:'반도체 칩이 돌다가 다 불러오면 체크로 바뀌어요' },
-    { title:'맨 위 · 맨 아래 바운스', text:'끝까지 스크롤한 뒤 더 끌면 화면이 살짝 늘어나고 동그라미가 돌며 차올라요. 끝까지 당기면 꽉 찬 원이 돼요 (시간표 화면 제외)' },
+    { title:'맨 아래 바운스', text:'맨 아래까지 스크롤한 뒤 더 올리면 화면이 살짝 따라오고 회색 동그라미가 돌며 차올라요. 끝까지 당기면 꽉 찬 원이 돼요 (시간표 화면 제외)' },
+    { title:'홈 인사 카드', text:'인사말 오른쪽 그림이 반도체 칩과 기판 배선으로 바뀌었어요. 배선을 따라 신호가 칩으로 흘러 들어가요' },
     { title:'밑줄 탭', text:'위쪽 탭이 밑줄 모양으로 바뀌고 맨 위 상단바와의 간격이 좁아졌어요. 환경설정 → 화면 → 탭 모양에서 예전 네모로 바꿀 수 있어요' },
     { title:'로그인 화면', text:'칸 이름이 입력칸 안에 있다가 누르면 위로 올라가요. 눈 버튼으로 비밀번호를 볼 수 있고, 틀리면 칸이 흔들려요' },
     { title:'알림 밀어서 지우기', text:'알림 목록에서 알림을 옆으로 밀면 지워져요' },
-    { title:'좋아요', text:'따봉이 하트 좋아요로 바뀌었어요. 누르자마자 하트가 차올라요' },
+    { title:'좋아요', text:'따봉이 하트 좋아요로 바뀌었어요. 누르면 하트가 차오르면서 작은 하트들이 뿅뿅 튀어나와요' },
     { title:'이모지 전부', text:'프로필 이모지에 안드로이드 · 아이폰 이모지가 전부 들어갔어요. 위쪽 분류 단추로 바로 넘어갈 수 있고, 내 폰에서 안 보이는 이모지는 알아서 빠져요' },
     { title:'고친 것', text:'맨 위 · 맨 아래에서 더 끌 때 아래 메뉴(홈 · 시간표 · 학사정보…)가 같이 찌그러지던 걸 고쳤어요', type:'fix' },
   ] },
@@ -5630,9 +5652,9 @@ if(!window.__bounceBound){
     const pullDown = y > b.last, pullUp = y < b.last;
     // 한 번 끄는 동안에는 처음 정해진 방향(위 끝 또는 아래 끝)만 바운스한다. 내용이 짧아 맨 위이자 맨 아래일 때
     // 당기다가 반대로 확 내리면 반대쪽 바운스가 새로 시작돼, 손을 안 떼는 동안 동그라미가 계속 남던 문제가 있었다.
+    // 맨 위 바운스는 없앴다(위로 올라가다 끝에서 툭 끊기는 느낌이 나서) — 맨 아래에서 더 올려 끌 때만 한다.
     if(b.anchor === null){
-      if(pullDown && atTop(s) && b.dir !== -1){ b.anchor = b.last; b.dir = 1; }
-      else if(pullUp && atBottom(s) && b.dir !== 1){ b.anchor = b.last; b.dir = -1; }
+      if(pullUp && atBottom(s)){ b.anchor = b.last; b.dir = -1; }
     }
     b.last = y;
     if(b.anchor === null) return;
@@ -8201,7 +8223,7 @@ function renderHome(){
 
   return `
     <div class="hero-greet">
-      <div class="hero-trace">${ICON.trace}</div>
+      ${HERO_CHIP_ART}
       <p class="greet-name"><span data-action="go-my-tab" style="cursor:pointer;">${escapeHtml(getNickname() || state.user.name)}</span>님, 안녕하세요</p>
       <p class="greet-sub">${holName !== null ? (holName ? `오늘은 ${escapeHtml(holName)}이에요, 즐겁고 편안한 하루 보내세요` : '오늘은 공휴일이에요, 즐겁고 편안한 하루 보내세요') : di>=0 ? `오늘은 ${DAYS[di]}요일, 수업 ${classStats(todays).classes}개가 있어요` : '오늘은 주말이에요, 편안한 하루 보내세요'}</p>
     </div>
@@ -11167,8 +11189,63 @@ async function fetchFusionNoticesFromSource(silent=false){
   finally{ if(btn()) btn().disabled = false; }
 }
 
+/* ===== 홈 인사 카드 오른쪽 반도체 그림 =====
+   배선 경로는 바깥 끝 → 칩 핀 방향으로 그려서, 같은 경로 위의 신호(.ha-pulse)가 칩 쪽으로 흘러 들어가게 한다(pathLength=100 기준). */
+const HERO_CHIP_ART = (()=>{
+  const traces = [
+    'M38 24 H84 L92 32 H106', 'M58 40 H106', 'M44 64 L52 56 H86 L94 48 H106',
+    'M110 -4 V4 L118 12 V20', 'M126 -4 V20', 'M172 6 H142 L134 14 V20',
+    'M110 84 V76 L118 68 V60', 'M126 84 V60', 'M172 74 H142 L134 66 V60',
+    'M172 32 H146', 'M172 40 H146', 'M172 48 H146',
+  ];
+  const pulses = [[0, 0], [2, 1.4], [5, 2.6], [7, 0.7], [1, 3.3], [10, 2]];   // [배선 번호, 시작 지연(s)]
+  const pins = [];
+  [32, 40, 48].forEach(y=>{ pins.push('M106 ' + y + ' H112', 'M140 ' + y + ' H146'); });
+  [118, 126, 134].forEach(x=>{ pins.push('M' + x + ' 20 V26', 'M' + x + ' 54 V60'); });
+  return '<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 172 80" preserveAspectRatio="xMaxYMid meet">'
+    + traces.map(d=>'<path class="ha-trace" d="' + d + '"/>').join('')
+    + pulses.map(([i, dl])=>'<path class="ha-pulse" pathLength="100" style="animation-delay:' + dl + 's" d="' + traces[i] + '"/>').join('')
+    + [[38, 24], [58, 40], [44, 64]].map(([x, y])=>'<circle class="ha-via" cx="' + x + '" cy="' + y + '" r="2.6"/>').join('')
+    + pins.map(d=>'<path class="ha-pin" d="' + d + '"/>').join('')
+    + '<rect class="ha-chip" x="112" y="26" width="28" height="28" rx="4.5"/>'
+    + '<rect class="ha-die" x="119" y="33" width="14" height="14" rx="2.5"/>'
+    + '<circle class="ha-dot" cx="116.5" cy="30.5" r="1.3"/>'
+    + '</svg></div>';
+})();
+
 /* ===== 좋아요(하트) UI 헬퍼 ===== */
 const LIKE_HEART = '<svg class="like-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.6C1.6 7.4 3.7 4 7.1 4c2 0 3.6 1.1 4.9 2.8C13.3 5.1 14.9 4 16.9 4c3.4 0 5.5 3.4 4.4 6.7-1.7 5-9.3 9.6-9.3 9.6z"/></svg>';
+// 좋아요를 켤 때마다(나갔다 와도, 취소했다 다시 눌러도) 하트 버튼에서 작은 하트들이 뿅뿅 튀어나와 흩어진다.
+// 화면 맨 위(body)에 고정 위치로 띄워서, 저장 뒤 목록이 다시 그려져도 애니메이션이 끊기지 않는다.
+function likeBurst(btn){
+  try{
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const icon = btn.querySelector('.like-heart') || btn;
+    const r = icon.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const N = 7;
+    for(let i = 0; i < N; i++){
+      const h = document.createElement('span');
+      h.className = 'like-spark';
+      const size = 8 + Math.random() * 7;
+      h.style.cssText = 'left:' + (cx - size / 2) + 'px; top:' + (cy - size / 2) + 'px; width:' + size + 'px; height:' + size + 'px;';
+      h.innerHTML = LIKE_HEART;
+      document.body.appendChild(h);
+      // 위쪽 반원으로 퍼지며 떠오른다
+      const ang = (-160 + (140 / (N - 1)) * i + (Math.random() * 16 - 8)) * Math.PI / 180;
+      const dist = 22 + Math.random() * 18;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 6;
+      const rot = Math.random() * 50 - 25;
+      const a = h.animate([
+        { transform:'translate(0,0) scale(.2) rotate(0deg)', opacity:0 },
+        { transform:'translate(' + dx * .55 + 'px,' + dy * .55 + 'px) scale(1.15) rotate(' + rot / 2 + 'deg)', opacity:1, offset:.35 },
+        { transform:'translate(' + dx + 'px,' + (dy - 14) + 'px) scale(.8) rotate(' + rot + 'deg)', opacity:0 },
+      ], { duration: 620 + Math.random() * 220, easing:'cubic-bezier(.2,.7,.3,1)', delay: Math.random() * 60 });
+      a.onfinish = ()=>h.remove();
+      setTimeout(()=>h.remove(), 1200);   // 혹시 onfinish가 안 와도 남지 않게
+    }
+  }catch(_){}
+}
 function renderLikeUI(item, itemType, shareKind){
   const likes = item.likes || {};
   const count = Object.keys(likes).length;
@@ -18139,7 +18216,7 @@ document.addEventListener('click', async (e)=>{
         el.classList.toggle('active', on);
         const c = el.querySelector('span'); if(c) c.textContent = String(Math.max(0, (parseInt(c.textContent, 10) || 0) + (on ? 1 : -1)));
         el.setAttribute('aria-pressed', on ? 'true' : 'false');
-        el.classList.remove('pop'); void el.offsetWidth; if(on) el.classList.add('pop');
+        el.classList.remove('pop'); void el.offsetWidth; if(on){ el.classList.add('pop'); likeBurst(el); }
       }
       await handleToggleLike(el.dataset.type, el.dataset.id);
     }
