@@ -343,9 +343,9 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 .hero-art .ha-atom{fill:var(--surface); stroke:var(--teal); stroke-width:1.3; animation:haAtom 4s ease-in-out infinite;}
 @keyframes haAtom{0%,30%,100%{fill:var(--surface)} 12%{fill:var(--teal)}}
 /* 처음 안내(?) 스포트라이트 */
-.ha-spot{position:fixed; z-index:85; border-radius:18px; pointer-events:none; box-shadow:0 0 0 200vmax rgba(0,0,0,0); transition:box-shadow .35s ease;}
+.ha-spot{position:fixed; z-index:85; border-radius:14px; pointer-events:none; box-shadow:0 0 0 200vmax rgba(0,0,0,0); transition:box-shadow .35s ease;}
 .ha-spot.on{box-shadow:0 0 0 200vmax rgba(0,0,0,.62);}
-.ha-spot::after{content:''; position:absolute; inset:-2px; border-radius:20px; border:2px solid var(--crimson); opacity:0;}
+.ha-spot::after{content:''; position:absolute; inset:-2px; border-radius:16px; border:2px solid var(--crimson); opacity:0;}
 .ha-spot.on::after{animation:haSpotRing 1.6s ease-in-out .3s infinite;}
 @keyframes haSpotRing{0%{opacity:.95; transform:scale(1)} 70%{opacity:0; transform:scale(1.08)} 100%{opacity:0; transform:scale(1.08)}}
 .ha-spot-say b{font-weight:900; text-decoration:underline; text-underline-offset:2px;}
@@ -11477,10 +11477,10 @@ function heroArtSpotlight(){
   const cr = card.getBoundingClientRect();
   if(cr.width === 0 || cr.top < 0 || cr.bottom > window.innerHeight) return;
   __haSpotShown = true;
-  // 꾹 누르면 열리는 영역(카드 오른쪽 55%)을 밝힌다
-  const L = cr.left + cr.width * 0.45, W = cr.right - L;
+  // 그림의 중심부(카드 오른쪽 약 30%)만 작게 밝힌다. 꾹 누르면 열리는 범위(오른쪽 55%)는 그대로라 밝힌 곳을 누르면 된다.
+  const L = cr.left + cr.width * 0.69, W = cr.right - L - 4;
   const spot = document.createElement('div'); spot.className = 'ha-spot';
-  spot.style.cssText = 'left:' + (L - 4) + 'px; top:' + (cr.top - 4) + 'px; width:' + (W + 8) + 'px; height:' + (cr.height + 8) + 'px;';
+  spot.style.cssText = 'left:' + L + 'px; top:' + (cr.top + 4) + 'px; width:' + W + 'px; height:' + (cr.height - 8) + 'px;';
   const say = document.createElement('div'); say.className = 'ha-spot-say'; say.innerHTML = '그림을 <b>꾹</b> 눌러 보세요!';
   document.body.appendChild(spot); document.body.appendChild(say);
   const sw = say.offsetWidth;
@@ -11493,7 +11493,7 @@ function heroArtSpotlight(){
     document.removeEventListener('pointerdown', onDown, true); window.removeEventListener('scroll', off, true);
     clearInterval(watch);
   };
-  const onDown = (e)=>{ if(e.clientX >= L && e.clientX <= L + W && e.clientY >= cr.top && e.clientY <= cr.bottom) return; off(); };
+  const onDown = (e)=>{ if(e.clientX >= cr.left + cr.width * 0.45 && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom) return; off(); };   // 꾹 누르기 범위 안이면 유지
   // 꾹 눌러 편집 창이 열리면(= 안내 완료) 스포트라이트를 거둔다
   const watch = setInterval(()=>{ if(localGet('ha_tip_done', false) || document.querySelector('#modal-overlay.open')) off(); }, 200);
   setTimeout(()=>{ document.addEventListener('pointerdown', onDown, true); window.addEventListener('scroll', off, true); }, 0);
