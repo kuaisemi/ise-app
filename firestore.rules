@@ -106,6 +106,7 @@ service cloud.firestore {
     // 우연히 같아져서 통과하는 일을 막는다.
     function roleCodeValid(role, submitted) {
       return (role == 'student')
+        || (role == 'alumni')
         || (role == 'council'   && submitted != '' && submitted == codes().get('code', ''))
         || (role == 'president' && submitted != '' && submitted == codes().get('presidentCode', ''))
         || (role == 'developer' && submitted != '' && submitted == codes().get('developerCode', ''));

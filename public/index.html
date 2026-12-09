@@ -272,7 +272,7 @@ html.is-ios input[type=password]::placeholder{letter-spacing:normal;}
 .is-native-app .brand-mini b{font-size:15.5px;}
 .is-native-app .date-pill{font-size:12px; padding:5px 9px;}
 .role-badge{font-size:9.5px; font-weight:700; padding:3px 8px; border-radius:20px;}
-.role-badge.student{background:rgba(var(--blue-rgb),.15); color:var(--blue); border:1px solid rgba(var(--blue-rgb),.3);}
+.role-badge.student,.role-badge.alumni{background:rgba(var(--blue-rgb),.15); color:var(--blue); border:1px solid rgba(var(--blue-rgb),.3);}
 .role-badge.council,.role-badge.director,.role-badge.vice,.role-badge.president{background:rgba(140,29,43,.16); color:var(--crimson-text,#FF8D9A); border:1px solid rgba(140,29,43,.4);}
 
 main{flex:1; padding:16px 16px calc(96px + var(--safe-bottom)); overflow-x:hidden;}
@@ -3120,6 +3120,7 @@ async function loadShuttle(){
 
 const ROLES = {
   student:   { level:0, label:'재학생' },
+  alumni:    { level:0, label:'졸업생' }, // 권한은 재학생과 똑같다
   council:   { level:1, label:'학생회' },
   director:  { level:2, label:'국장' },
   vice:      { level:3, label:'부학생회장' },
@@ -3573,7 +3574,7 @@ function parseEventDetails(description){
 }
 // forceYear=true(구인글)면 직급과 상관없이 '(22학번)'으로 표시한다 — 동명이인 구분용. 그 밖의 곳은 학생회 등 직급으로 보인다.
 function fmtAuthorBadge(name, sid, role, forceYear){
-  if(!forceYear && role && role !== 'student') return `${escapeHtml(name)} (${publicRoleLabel(role)})`;
+  if(!forceYear && role && role !== 'student' && role !== 'alumni') return `${escapeHtml(name)} (${publicRoleLabel(role)})`;
   const yr = fmtStudentYear(sid);
   return yr ? `${escapeHtml(name)} (${yr})` : escapeHtml(name);
 }
@@ -13688,6 +13689,8 @@ function renderMypage(){
       <div class="divider" style="margin:2px 0;"></div>
       <div class="link-row" data-legal="cookies"><span class="link-row-label">쿠키·저장소 정책</span> <span class="sub">${ICON.chevR}</span></div>
       <div class="divider" style="margin:2px 0;"></div>
+      ${myRole()==='developer' ? '' : `<div class="link-row" data-action="open-graduation"><span class="link-row-label">졸업</span> <span class="sub">${myRole()==='alumni' ? '졸업생 ' : ''}${ICON.chevR}</span></div>
+      <div class="divider" style="margin:2px 0;"></div>`}
       <div class="link-row danger" data-action="delete-account"><span class="link-row-label"><span class="lr-ic">${ICON.personOff}</span> 개인정보 삭제 · 회원 탈퇴</span> <span class="sub">${ICON.chevR}</span></div>
     </div>
 
@@ -14862,7 +14865,7 @@ function copyCouncilCode(field){
 // 미래~2021년까지 전체 학기 중, 아직 열리지 않은 학기는 목록에서 아예 숨기고
 // 이미 만들어둔 시간표가 있는 학기는 항상 보여주는 선택 팝업 (매년 자동으로 반복 적용됨)
 function assignRoleModal(sid, name, currentRole){
-  const assignable = ['student','council','director','vice','president'];
+  const assignable = ['student','alumni','council','director','vice','president'];
   return `
     <div class="modal-handle"></div>
     <div class="modal-title">${escapeHtml(name)}님 권한 변경<button data-action="close-modal">완료</button></div>
@@ -15107,7 +15110,7 @@ function usersListModal(){
   else if(tab === 'prev') filtered = users.filter(u=>u.studentId.startsWith(String(prevFull)));
   else if(tab === 'old') filtered = users.filter(u=>parseInt(u.studentId.slice(0,4),10) <= prevFull-1);
 
-  const assignable = ['student','council','director','vice','president'];
+  const assignable = ['student','alumni','council','director','vice','president'];
   const latestCount = users.filter(u=>u.studentId.startsWith(String(latestFull))).length;
   const prevCount = users.filter(u=>u.studentId.startsWith(String(prevFull))).length;
   const oldCount = users.filter(u=>parseInt(u.studentId.slice(0,4),10) <= prevFull-1).length;
@@ -15298,6 +15301,20 @@ function changePasswordModal(){
       <div class="field"><label>새 비밀번호 확인</label><input type="password" name="newPassword2" required minlength="6" placeholder="새 비밀번호 다시 입력"></div>
       <div class="modal-actions"><button type="submit" class="btn btn-primary">변경하기</button></div>
     </form>`;
+}
+
+function graduationModal(){
+  const alumni = myRole()==='alumni';
+  return `
+    <div class="modal-handle"></div>
+    <div class="modal-title">졸업<button data-action="close-modal">${ICON.close}</button></div>
+    <p style="font-size:11.5px; color:var(--text-dim); margin:0 0 12px; line-height:1.6;">${alumni
+      ? '지금 졸업생으로 되어 있어요. 잘못 바꿨다면 재학생으로 되돌릴 수 있어요.'
+      : '졸업을 축하해요! 졸업생으로 바꾸면 재학생과 똑같이 계속 쓸 수 있어요.' + (isCouncil() ? ' 단, 학생회 권한은 해제돼요.' : '')}</p>
+    <div class="modal-actions" style="flex-direction:column; gap:8px;">
+      <button type="button" class="btn btn-primary" data-action="set-graduation" data-role="${alumni ? 'student' : 'alumni'}">${alumni ? '재학생으로 되돌리기' : '졸업생으로 바꾸기'}</button>
+      <button type="button" class="btn btn-ghost" data-action="delete-account">졸업하고 탈퇴하기</button>
+    </div>`;
 }
 
 function deleteAccountModal(){
@@ -16561,7 +16578,7 @@ async function resetAllTimetables(){
 /* ===== 권한 & 가입자 관리 ===== */
 // 권한 해제(→ 재학생)는 코드가 필요 없다. 규칙도 student로 내리는 건 그냥 허용한다.
 async function setRole(role){
-  if(role==='student' && !await showConfirm('학생회 권한을 해제할까요? 관리 기능을 사용할 수 없게 됩니다.')) return false;
+  if(role==='student' && isCouncil() && !await showConfirm('학생회 권한을 해제할까요? 관리 기능을 사용할 수 없게 됩니다.')) return false;
   try{ await setDoc(doc(db,'users',state.user.uid), { role }, { merge:true }); }
   catch(e){ toast('권한 변경에 실패했습니다'); return false; }
   state.user.role=role;
@@ -16631,6 +16648,21 @@ async function assignRole(studentId, role){
   }
   saveResultToast(ok, `${users[studentId].name}님을 ${roleLabel(role)}(으)로 변경했습니다`);
   // 목록 다시 그리기는 호출한 쪽(pick-role)이 서버에서 새로 읽어서 한다.
+}
+
+async function setGraduation(role){
+  const msg = role==='alumni'
+    ? '졸업생으로 바꿀까요?' + (isCouncil() ? ' 학생회 권한은 해제됩니다.' : '')
+    : '재학생으로 되돌릴까요?';
+  if(!await showConfirm(msg, { danger:false, okLabel:'바꾸기' })) return;
+  try{ await setDoc(doc(db,'users',state.user.uid), { role }, { merge:true }); }
+  catch(e){ toast('변경에 실패했습니다'); return; }
+  state.user.role = role;
+  localSet('user_'+state.user.uid, state.user);
+  await trackUserPresence(state.user, true);
+  closeModal();
+  renderApp();
+  toast(`${roleLabel(role)}(으)로 변경되었습니다`);
 }
 
 /* ===== 시간표 저장 ===== */
@@ -18230,6 +18262,8 @@ document.addEventListener('click', async (e)=>{
     else if(a === 'manage-gemini-keys'){ openModal(await geminiKeysModal()); }
     else if(a === 'change-password'){ openModal(changePasswordModal()); }
     else if(a === 'delete-account'){ openModal(deleteAccountModal()); }
+    else if(a === 'open-graduation'){ openModal(graduationModal()); }
+    else if(a === 'set-graduation'){ await setGraduation(el.dataset.role); }
     else if(a === 'kick-member'){ openModal(kickMemberModal(el.dataset.sid, el.dataset.name)); }
     else if(a === 'toggle-tt-fab'){ if(state.ttFabDocked){ setTtFabDock(false); } else { setTtFab(!state.ttFabOpen); } }
     else if(a === 'close-tt-fab'){ setTtFab(false); }

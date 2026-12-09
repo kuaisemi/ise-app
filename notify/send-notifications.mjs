@@ -520,7 +520,7 @@ async function main() {
       if (prefs.recruit) tokensBy.recruit.push(t);
       if (prefs.night) nightOkTokens.add(t);
       if (u.role === 'developer' || u.role === 'president') bugAlertTokens.push(t);
-      if (u.role && u.role !== 'student') councilAlertTokens.push(t);
+      if (u.role && u.role !== 'student' && u.role !== 'alumni') councilAlertTokens.push(t);
     }
   });
   // 학식 알림 수신 대상: 지점(진리관/미래관)과 끼니(조식/중식/석식)를 둘 다 켠 사람만.
