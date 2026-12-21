@@ -252,6 +252,30 @@ header h1{display:flex;align-items:center}
 #ibL li{background:var(--f-surface2);border:1px solid var(--f-border);border-radius:14px;padding:10px 12px}
 .ac{border-radius:14px;overflow:hidden;border:1px solid var(--f-border)}
 html.dark .ac li:hover{background:var(--f-surface2)}
+
+/* ===== 창 안의 입력·버튼은 작고 촘촘하게(앱의 작은 버튼 크기) ===== */
+.modal .box,#sug .box{padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));gap:9px}
+.modal .box>b,#sug .box b{font-size:14.5px}
+.modal label,#sug label{font-size:11.5px;gap:3px}
+.modal input[type=text],.modal textarea,.modal select,#sug input[type=text],#sug textarea{padding:7px 11px;font-size:13px;border-radius:11px;min-height:0}
+.modal select{padding-right:30px;background-position:right 11px center}
+.modal textarea,#sug textarea{min-height:0}
+.modal .row,#sug .row{gap:6px}
+.modal .row button,#sug .row button{min-height:34px;border-radius:11px;padding:0 8px;font-size:12px;font-weight:700}
+.modal label.ck,#sug label.ck{font-size:12.5px;padding:0}
+.modal label.ck input[type=checkbox],#sug label.ck input[type=checkbox]{width:38px;height:22px;border-radius:11px}
+.modal label.ck input[type=checkbox]::after,#sug label.ck input[type=checkbox]::after{width:16px;height:16px;left:3px;top:3px}
+.modal label.ck input[type=checkbox]:checked::after,#sug label.ck input[type=checkbox]:checked::after{transform:translateX(16px)}
+.seg{border-radius:11px;padding:2px;gap:2px}
+.seg button{padding:6px 0;font-size:12px;border-radius:9px}
+.modal .pkcats .chip,.pkcats .chip{font-size:11.5px;padding:3px 9px 3px 7px}
+.modal .pkbox,.pkbox{min-height:64px;padding:9px;font-size:12px}
+.pkbox .big{font-size:17px}.pkbox .spin{font-size:16px}.pkbox .sub{font-size:11.5px}
+.modal .note,#sug .note{font-size:10.5px}
+.modal .pos{font-size:11.5px}
+.ac li{padding:6px 10px;font-size:12px}
+#ibL li{padding:7px 10px;font-size:12px;border-radius:11px}
+.stars button{font-size:26px}
 </style>
 </head>
 <body>
@@ -321,7 +345,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261221i'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261221j'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -658,9 +682,8 @@ function renderChips(){
 }
 function updateS0(){ S0=Math.max(1,stage.clientHeight/layerH()); MAXZ=S0*Math.pow(2,4.5) }
 function fit(){ updateS0(); layer.style.width=layerW()+'px'; layer.style.height=layerH()+'px';
-  // 처음엔 가게가 몰린 시내(조치원역 일대)가 화면 가운데 오게
-  const k=layerW()/MW, cx=(127.2935-B.W)/(B.E-B.W)*MW, cy=(B.N-36.6040)/(B.N-B.S)*MH;
-  view.s=sOf(3); view.tx=stage.clientWidth/2-cx*k*view.s; view.ty=stage.clientHeight/2-cy*k*view.s; clamp(); }
+  const k=layerW()/MW, cx=(127.287101-B.W)/(B.E-B.W)*MW, cy=(B.N-36.610056)/(B.N-B.S)*MH;   // 처음엔 학교 학술정보원이 화면 가운데
+  view.s=sOf(4); view.tx=stage.clientWidth/2-cx*k*view.s; view.ty=stage.clientHeight/2-cy*k*view.s; clamp(); }
 const zc=s=>s>=7?'z4':s>=4?'z3':s>=2.2?'z2':'z1';
 function apply(){ clamp(); scheduleDraw(); }
 function drawScale(){ const mpp=(B.E-B.W)*89400/(layerW()*view.s), steps=[10,20,30,50,100,200,300,500,1000]; let m=steps[0]; for(const v of steps) if(v/mpp<=90) m=v; const el=document.getElementById('scale'), px=Math.round(m/mpp)+'px', t=m>=1000?m/1000+'km':m+'m'; if(el.style.width!==px) el.style.width=px; if(el.textContent!==t) el.textContent=t }
