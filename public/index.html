@@ -1129,7 +1129,7 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 @keyframes bldgItemOutUp{from{opacity:1; transform:none;} to{opacity:0; transform:translateY(8px);}}
 /* 건물 목록: 버튼 아래에 겹쳐 뜨는 세로 목록(카드 높이는 그대로) */
 .bldg-anchor{position:relative;}
-/* 학생사회 > 지도: 지도 칸이 탭 아래부터 하단 메뉴 위까지 꽉 찬다(높이는 fitFoodFrame이 맞춤) */
+/* 캠퍼스맵 탭: 지도 칸이 탭 아래부터 하단 메뉴 위까지 꽉 찬다(높이는 fitFoodFrame이 맞춤) */
 main.food-on{padding-top:0 !important; padding-bottom:0 !important; overflow:hidden;}
 .food-wrap{margin:0 -16px; overflow:hidden;}
 .food-frame{display:block; width:100%; height:70vh; border:0; background:#f4f5f7;}
@@ -2413,7 +2413,7 @@ const ANDROID_VERSION_CODE = 180;
 const ANNOUNCE_MS = 24*60*60*1000;
 const PATCH_NOTES = [
   { version:'Beta 0.7.0', date:'2026-12-21', summary:'밥집 지도가 생기고, 공지사항이 학사정보로 옮겨졌어요!', items:[
-    { title:'밥집 지도', text:'학생사회 탭이 조치원 밥집 지도로 바뀌었어요. 밥집 · 카페 · 술집 · 편의점 · 프린터 · 셔틀 정류장을 지도에서 찾고, 검색 · 종류별 보기 · "뭐 먹지?" 뽑기를 쓸 수 있어요. 다크 모드도 지원해요. 리뷰 · 가봤어요 · 제안은 아직 이 기기에만 저장돼요' },
+    { title:'캠퍼스맵', text:'학생사회 탭이 "캠퍼스맵"(조치원 밥집 지도)으로 바뀌었어요. 밥집 · 카페 · 술집 · 편의점 · 프린터 · 셔틀 정류장을 지도에서 찾고, 검색 · 종류별 보기 · "뭐 먹지?" 뽑기를 쓸 수 있어요. 다크 모드도 지원해요. 리뷰 · 가봤어요 · 제안은 아직 이 기기에만 저장돼요' },
     { title:'공지사항은 학사정보로', text:'공지사항이 학사정보의 학사 달력 옆으로 옮겨졌어요. 게시글과 투표를 한 번에 보고, 진행 중인 투표는 맨 위에 떠요. 구인글은 없어졌어요' },
     { title:'계절학기 셔틀', text:'셔틀버스 탭에 "정규 시간표 | 방학 (계절학기)" 전환이 생겼어요. 겨울·여름 계절학기 기간에는 방학 시간표(월~목, 일요일)로 카운트다운이 돌아가고, 기간은 학사일정에 맞춰 해마다 자동으로 잡혀요' },
     { title:'새 학기 자동 전환', text:'새 학기가 시작되면(1학기 1/25, 2학기 7/25부터) 시간표 탭이 새 학기로 한 번 넘어가요. 새 시간표를 아직 안 만들었어도 지난 학기가 아니라 새 학기 화면이 보여요' },
@@ -7415,6 +7415,7 @@ const ICON = {
   todayCal:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.3" fill="currentColor" stroke="none"/></svg>`,
   weekBars:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v4M9 9v10M14 12v7M19 6v13"/></svg>`,
   calendarWideIcon:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10.5h20M8 6v3.5M14 6v3.5M18 6v3.5"/></svg>`,
+  campusmap:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6.2v13.3L9 17.3l6 2.7 5.5-2.2V4.5L15 6.7 9 4Z"/><path d="M9 4v13.3M15 6.7V20"/></svg>`,
   megaphone:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1Z"/><path d="M15 8.5c1.2 1 1.2 6 0 7M18.5 6c2.2 2.2 2.2 9.8 0 12"/></svg>`,
   chip:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9 3v3.5M15 3v3.5M9 17.5V21M15 17.5V21M3 9h3.5M3 15h3.5M17.5 9H21M17.5 15H21"/></svg>`,
   person:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`,
@@ -7993,7 +7994,7 @@ function renderShell(){
         ${navBtn('home', ICON.home, '홈')}
         ${navBtn('timetable', ICON.grid, '시간표')}
         ${navBtn('info', ICON.calendar, '학사정보')}
-        ${navBtn('council', ICON.megaphone, '학생사회')}
+        ${navBtn('council', ICON.campusmap, '캠퍼스맵')}
         ${navBtn('mypage', ICON.chip, 'MY')}
       </div>
       <div id="modal-root"></div>
@@ -11900,11 +11901,11 @@ function goNoticeTab(){ state.view = 'info'; state.infoTab = 'notice'; }
 function renderMergedNoticeTab(){
   const active = live(state.polls).some(p=>!isPollEnded(p));
   const anyPoll = live(state.polls).length > 0;
-  const pollSec = `<div class="section-title" id="merged-polls">투표</div>${renderPollTab()}`;
-  return `${active ? pollSec + '<div style="height:14px;"></div>' : ''}
-    <div class="section-title">게시글</div>
+  const pollSec = (first)=>`<div class="section-title" id="merged-polls"${first?' style="margin-top:0;"':''}>투표</div>${renderPollTab()}`;
+  return `${active ? pollSec(true) + '<div style="height:14px;"></div>' : ''}
+    <div class="section-title"${active ? '' : ' style="margin-top:0;"'}>게시글</div>
     ${renderBoardTab()}
-    ${(!active && (anyPoll || canPoll())) ? '<div style="height:14px;"></div>' + pollSec : ''}`;
+    ${(!active && (anyPoll || canPoll())) ? '<div style="height:14px;"></div>' + pollSec(false) : ''}`;
 }
 // 밥집 지도: 따로 만든 지도 화면(food/index.html)을 그대로 띄운다. 지도는 손가락 움직임·그리기를 많이 해서
 // 앱 화면과 섞지 않고 칸(iframe) 안에서 돌린다. 높이는 위쪽 탭 아래부터 하단 메뉴 위까지 꽉 채운다(fitFoodFrame).

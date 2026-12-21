@@ -297,7 +297,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261221c'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261221d'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -609,15 +609,28 @@ const CHIP_IC={ // 칩 옆 아이콘 (stroke 색 = 종류 색)
 const chipIcon=(k,col)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:${col}">${CHIP_IC[k]||CHIP_IC['_']}</svg>`;
 const GROUPS=[['교내',['교내'],'#8b1e3f'],['밥집',['한식','중식','일식','양식','분식','기타'],'#e8590c'],['카페',['카페'],'#a9714b'],['술집',['술집'],'#c2255c'],['편의점',['편의점'],'#2f9e44'],['프린터',['프린터'],'#0c8599'],['셔틀',['셔틀'],'#3b5bdb']];
 let chipCounts={};
-let focusGroup=null;   // null = 전체
+// 위쪽 종류 칩은 여러 개를 함께 고를 수 있다(교내+카페 등). 하나도 안 고르면 "전체". 밥집을 고르면 아래 줄에 세부 종류가 나오고,
+// 그 줄의 맨 앞 "전체"는 밥집 안의 모든 종류(한식~기타)다.
+let focusSet=new Set(), subSel=new Set(GROUPS[1][1]);
+function recomputeVisible(){
+  if(!focusSet.size){ visible=ALLV(); return }
+  visible=new Set();
+  for(const [g,cats] of GROUPS){ if(!focusSet.has(g)) continue; (g==='밥집'?[...subSel]:cats).forEach(c=>visible.add(c)) }
+}
 function renderChips(){
   const top=document.getElementById('chips'), sub=document.getElementById('subchips'); top.innerHTML=''; sub.innerHTML='';
   const mk=(label,icon,col,cls,fn)=>{ const d=document.createElement('div'); d.className='chip '+cls; d.style.setProperty('--c',col); d.innerHTML=`${icon}${label}`; d.onclick=fn; return d };
-  top.appendChild(mk('전체','',"#212529",focusGroup===null?'sel':'',()=>{ focusGroup=null; visible=ALLV(); renderChips(); apply() }));
+  top.appendChild(mk('전체','',"#212529",focusSet.size===0?'sel':'',()=>{ focusSet.clear(); recomputeVisible(); renderChips(); apply() }));
   for(const [g,cats,col] of GROUPS){ const n=cats.reduce((a,c)=>a+(chipCounts[c]||0),0); if(!n) continue;
-    top.appendChild(mk(g,chipIcon(g,col),col,focusGroup===g?'sel':'',()=>{ if(focusGroup===g){ focusGroup=null; visible=ALLV() } else { focusGroup=g; visible=new Set(cats) } renderChips(); apply() })) }
-  if(focusGroup==='밥집') for(const c of GROUPS[1][1]){ if(!chipCounts[c]) continue;   // 밥집을 골랐을 때만 세부 종류
-    sub.appendChild(mk(c,chipIcon(c,COL[c]),COL[c],visible.has(c)?'':'off',()=>{ visible.has(c)?visible.delete(c):visible.add(c); if(!visible.size) GROUPS[1][1].forEach(x=>visible.add(x)); renderChips(); apply() })) }
+    top.appendChild(mk(g,chipIcon(g,col),col,focusSet.has(g)?'sel':'',()=>{
+      if(focusSet.has(g)) focusSet.delete(g); else { focusSet.add(g); if(g==='밥집') subSel=new Set(GROUPS[1][1]) }
+      recomputeVisible(); renderChips(); apply() })) }
+  if(focusSet.has('밥집')){   // 밥집을 골랐을 때만 세부 종류
+    const kinds=GROUPS[1][1].filter(c=>chipCounts[c]), allOn=kinds.every(c=>subSel.has(c));
+    sub.appendChild(mk('전체','','#e8590c',allOn?'sel':'off',()=>{ subSel=new Set(GROUPS[1][1]); recomputeVisible(); renderChips(); apply() }));
+    for(const c of kinds) sub.appendChild(mk(c,chipIcon(c,COL[c]),COL[c],(allOn||subSel.has(c))?'':'off',()=>{
+      if(allOn) subSel=new Set([c]); else { subSel.has(c)?subSel.delete(c):subSel.add(c); if(!subSel.size) subSel=new Set(GROUPS[1][1]) }
+      recomputeVisible(); renderChips(); apply() })) }
 }
 function updateS0(){ S0=Math.max(1,stage.clientHeight/layerH()); MAXZ=S0*Math.pow(2,4.5) }
 function fit(){ updateS0(); layer.style.width=layerW()+'px'; layer.style.height=layerH()+'px';
@@ -649,8 +662,8 @@ function layoutPins(c,sc,w,h){
   const r=view.s<2?7:view.s<4?9:11, names=view.s>=3, out=[];
   for(const it of items){
     const grp=(GROUPS.find(g=>g[1].includes(it.main.cat))||[])[0];
-    const quietCampus=!it.sel&&isCampus(it.b)&&it.main.cat!=='교내'&&it.main.cat!=='셔틀'&&focusGroup!==grp;   // 캠퍼스 안 가게는 건물 이름 위에 이름표를 안 얹는다
-    if(((it.main.cat==='프린터'&&focusGroup!=='프린터')||quietCampus)&&!it.sel){ it.r=Math.max(6,r-2); it.quiet=true; out.push(it); continue }   // 건물 이름(미래관 등)을 가리지 않게: 이름 없이 작게, 자리 차지 안 함
+    const quietCampus=!it.sel&&isCampus(it.b)&&it.main.cat!=='교내'&&it.main.cat!=='셔틀'&&!focusSet.has(grp);   // 캠퍼스 안 가게는 건물 이름 위에 이름표를 안 얹는다
+    if(((it.main.cat==='프린터'&&!focusSet.has('프린터'))||quietCampus)&&!it.sel){ it.r=Math.max(6,r-2); it.quiet=true; out.push(it); continue }   // 건물 이름(미래관 등)을 가리지 않게: 이름 없이 작게, 자리 차지 안 함
     const ib=[it.x-r-1,it.y-r-1,it.x+r+1,it.y+r+1];
     if(!it.sel&&hit(ib)){ it.dot=true; out.push(it); continue }
     boxes.push(ib); it.r=r;
@@ -738,13 +751,16 @@ stage.addEventListener('pointermove',e=>{ const p=ptrs.get(e.pointerId); if(!p)r
     view.tx+=m[0]-mid[0]; view.ty+=m[1]-mid[1]; mid=m; const[cx,cy]=local(m[0],m[1]); zoomAt((s0*d/d0)/view.s,cx,cy); moved=99; return }
   const dx=e.clientX-p.x,dy=e.clientY-p.y; moved+=Math.abs(dx)+Math.abs(dy); p.x=e.clientX;p.y=e.clientY;
   if(moved<=6) return;
+  if(!dz&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<4&&performance.now()-down.t<400) return;   // 떨림만 있으면 아직 끌기가 아니다
   if(dz){ dz.used=true; zoomAt(dz.s*Math.exp((e.clientY-dz.y)*0.008)/view.s,dz.p[0],dz.p[1]); return }
   view.tx+=dx;view.ty+=dy; const n=performance.now(); trail.push({t:n,dx,dy}); while(trail.length&&n-trail[0].t>90) trail.shift(); apply() });
 const up=e=>{ const had=ptrs.delete(e.pointerId); if(!had||ptrs.size) return;
   const n=performance.now();
   if(two){ if(two.move<14&&n-two.t<280){ const[cx,cy]=local(two.p[0],two.p[1]); stepLevel(-2,cx,cy) } else { const[cx,cy]=local(mid[0],mid[1]); snapLevel(cx,cy) } two=null; lastTap=null; return }
-  if(dz){ if(!dz.used&&moved<=6) stepLevel(2,dz.p[0],dz.p[1]); else if(dz.used) snapLevel(dz.p[0],dz.p[1]); dz=null; lastTap=null; return }
-  if(moved<=6&&down){ const hit=tapAt(e.clientX,e.clientY); lastTap=hit?null:{t:n,x:e.clientX,y:e.clientY}; return }
+  if(dz){ if(!dz.used&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10) stepLevel(2,dz.p[0],dz.p[1]); else if(dz.used) snapLevel(dz.p[0],dz.p[1]); dz=null; lastTap=null; return }
+  // 탭 판정: 손가락이 조금 떨리는 정도(합계 이동이 아니라 시작점에서 떨어진 거리 10px 미만 + 0.4초 안)면 탭으로 본다.
+  // 예전엔 떨림을 모두 더한 값이 6px만 넘어도 끌기로 봐서, 살짝 누른 게 씹히곤 했다.
+  if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10&&n-down.t<400){ const hit=tapAt(e.clientX,e.clientY); lastTap=hit?null:{t:n,x:e.clientX,y:e.clientY}; return }
   lastTap=null;
   const rec=trail.filter(v=>n-v.t<90); if(rec.length>1){ const dt=Math.max(16,n-rec[0].t), vx=rec.reduce((a,v)=>a+v.dx,0)/dt, vy=rec.reduce((a,v)=>a+v.dy,0)/dt;
     if(Math.hypot(vx,vy)>0.25){ fling={vx,vy,t:n}; scheduleDraw() } } };
@@ -1006,7 +1022,7 @@ qEl.addEventListener('input',()=>flipMove(chipRows(),searchNow));
 function searchNow(){ const q=qEl.value.replace(/\s/g,'').toLowerCase(); resEl.innerHTML=''; if(!q) return;
   let n=0; for(const b of buildings) for(const x of b.list){ if(n>=30) break; if(!(x.name+x.cat+x.menu).replace(/\s/g,'').toLowerCase().includes(q)) continue; n++;
     const li=document.createElement('li'); li.innerHTML=esc(x.name)+'<span>'+x.cat+'</span>';
-    li.onclick=()=>{ resEl.innerHTML=''; qEl.blur(); closeSearch(); if(!visible.has(x.cat)){ focusGroup=x.cat==='프린터'?'프린터':null; visible=x.cat==='프린터'?new Set(['프린터']):ALLV(); renderChips() } select(b,x); flyTo(b.x,b.y,Math.max(view.s,6),500) }; resEl.appendChild(li) }
+    li.onclick=()=>{ resEl.innerHTML=''; qEl.blur(); closeSearch(); if(!visible.has(x.cat)){ focusSet=x.cat==='프린터'?new Set(['프린터']):new Set(); recomputeVisible(); renderChips() } select(b,x); flyTo(b.x,b.y,Math.max(view.s,6),500) }; resEl.appendChild(li) }
   if(!n) resEl.innerHTML='<li>검색 결과가 없어요</li>' }
 addEventListener('resize',()=>{updateS0(); sizeMap(); clearTiles(); if(mapLayers) startTileStore();layer.style.width=layerW()+'px';layer.style.height=layerH()+'px';apply()});
 document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{document.getElementById('msg').classList.remove('show');load(t)})};
