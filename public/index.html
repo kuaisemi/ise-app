@@ -2895,6 +2895,23 @@ function semesterRevealDate(key){
   if(season==='겨울') return new Date(y, 10, 1);   // 11월 1일
   return null;
 }
+// 지금 "현재 학기"로 봐야 하는 정규학기(봄=1학기/가을=2학기) — 노출일(semesterRevealDate)이 지난 것 중 가장 최근.
+// 시간표를 만들었는지와 무관하다. 계절학기(여름·겨울)는 시간표가 있는 사람만 직접 고르므로 자동 전환 대상이 아니다.
+function currentRegularTermKey(){
+  return allBrowsableSemesterKeys().find(k=>/-(봄|가을)$/.test(k) && isSemesterRevealed(k)) || null;
+}
+// 학기가 새로 시작됐으면(노출일 통과) 화면의 활성 학기를 그 학기로 한 번 넘긴다. 새 시간표를 안 만들었어도
+// 직전 학기가 아니라 새 학기(빈 시간표)를 보여주고, 이후엔 사용자가 학기 칩으로 보던 학기를 그대로 둔다.
+// 기기별로 "마지막으로 넘겨 준 학기"를 기억해 같은 학기에서 매번 되돌리지 않는다. 처음 실행이면 기록만 한다.
+function advanceActiveSemesterIfNewTerm(){
+  const term = currentRegularTermKey();
+  if(!term) return;
+  const seen = localGet('tt_term_seen', null);
+  if(seen === term) return;
+  localSet('tt_term_seen', term);
+  if(!seen) return;
+  state.activeSemester = term;
+}
 function isSemesterRevealed(key){
   const d = semesterRevealDate(key);
   if(!d) return true;
@@ -5296,6 +5313,7 @@ function getNotifyPrefs(){
     mealBreakfast: localGet('notif_mealBreakfast', mealLegacy),
     mealLunch: localGet('notif_mealLunch', mealLegacy),
     mealDinner: localGet('notif_mealDinner', mealLegacy),
+    mealVacation: localGet('notif_mealVacation', false),
     recruit: localGet('notif_recruit', false),
     friendRequest: localGet('notif_friendRequest', true),
     night: localGet('notif_night', false),
@@ -5306,7 +5324,7 @@ function getNotifyPrefs(){
 }
 // 서버(GitHub Actions)가 "누구에게 보낼지" 알아야 하는 항목만 Firestore에도 저장한다.
 // 시간표 알림은 기기 로컬 알림이라 서버가 알 필요 없음.
-const SERVER_NOTIFY_KEYS = ['notice', 'poll', 'mealJinri', 'mealMirae', 'mealBreakfast', 'mealLunch', 'mealDinner', 'recruit', 'friendRequest', 'night', 'chat'];
+const SERVER_NOTIFY_KEYS = ['notice', 'poll', 'mealJinri', 'mealMirae', 'mealBreakfast', 'mealLunch', 'mealDinner', 'mealVacation', 'recruit', 'friendRequest', 'night', 'chat'];
 async function setNotifyPref(key, value){
   localSet('notif_'+key, value);
   if(SERVER_NOTIFY_KEYS.includes(key) && state.user){
@@ -7289,6 +7307,7 @@ async function loadAllData(preloadedUsers){
     ]);
     state.timetablesBySemester = (ttData && ttData.bySemester) || {};
     state.activeSemester = (ttData && ttData.activeSemester) || sortedSemesterKeys()[0] || null;
+    advanceActiveSemesterIfNewTerm();
     state.activeVariant = 0;
     syncActiveTimetable();
     state.myEvents = myEvents || [];
@@ -13499,6 +13518,9 @@ function settingsSectionHtml(tab){
         <button type="button" class="chip-tgl ${np.mealBreakfast?'on':''}" data-action="toggle-notify" data-key="mealBreakfast" aria-pressed="${!!np.mealBreakfast}">조식<em>7시</em></button>
         <button type="button" class="chip-tgl ${np.mealLunch?'on':''}" data-action="toggle-notify" data-key="mealLunch" aria-pressed="${!!np.mealLunch}">중식<em>10시 반</em></button>
         <button type="button" class="chip-tgl ${np.mealDinner?'on':''}" data-action="toggle-notify" data-key="mealDinner" aria-pressed="${!!np.mealDinner}">석식<em>4시 반</em></button>
+      </div>
+      <div class="chip-row" style="--cols:1;">
+        <button type="button" class="chip-tgl ${np.mealVacation?'on':''}" data-action="toggle-notify" data-key="mealVacation" aria-pressed="${!!np.mealVacation}">방학 중에도 받기<em>꺼 두면 방학엔 안 와요</em></button>
       </div>
         </div>
       </div>

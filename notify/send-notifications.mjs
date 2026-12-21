@@ -26,6 +26,7 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { getAuth } from 'firebase-admin/auth';
+import { isVacationOn } from './vacation.mjs';
 import { MEAL_TOPIC_NAMES, desiredMealTopics, diffMealTopics } from './meal-topics.mjs';
 
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -446,6 +447,19 @@ async function main() {
   }
   const usersSnap = await db.collection('users').get();
 
+  // 방학 중에는 학식 알림을 "방학 중에도 받기"(prefs.mealVacation)를 켠 사람에게만 보낸다.
+  // 학사일정(shared/calendarEvents)의 방학 시작/종료·개강 표시로 오늘이 방학인지 본다(notify/vacation.mjs). 읽기에 실패하면 방학이 아닌 것으로 보고 평소처럼 보낸다.
+  let inVacation = false;
+  try {
+    const calSnap = await db.collection('shared').doc('calendarEvents').get();
+    const calEvents = (calSnap.exists && Array.isArray(calSnap.data().events)) ? calSnap.data().events : [];
+    const todayStr = kstDateStr();
+    inVacation = isVacationOn(calEvents, todayStr);
+    console.log(`[meal] 오늘(${todayStr}) 방학 판정: ${inVacation ? '방학 중' : '방학 아님'}`);
+  } catch (e) {
+    console.warn('[meal] 학사일정 읽기 실패 — 방학 판정 생략:', e && e.message);
+  }
+
   // 카테고리별 수신 대상 토큰 수집.
   // 한 사람이 폰 앱 + PC 브라우저를 같이 쓸 수 있어 토큰은 배열(fcmTokens)로 관리한다.
   // fcmToken(단일 필드)은 구버전 클라이언트 호환용.
@@ -506,12 +520,13 @@ async function main() {
     tokensByUid.set(docSnap.id, tokens);
     if (prefs.chat) chatOkUids.add(docSnap.id);
     if (prefs.friendRequest !== false) friendRequestOkUids.add(docSnap.id);
+    const mealOff = inVacation && !prefs.mealVacation;
     mealPrefsByUid.set(docSnap.id, {
-      jinri: !!prefs.mealJinri,
-      mirae: !!prefs.mealMirae,
-      breakfast: !!prefs.mealBreakfast,
-      lunch: !!prefs.mealLunch,
-      dinner: !!prefs.mealDinner,
+      jinri: !mealOff && !!prefs.mealJinri,
+      mirae: !mealOff && !!prefs.mealMirae,
+      breakfast: !mealOff && !!prefs.mealBreakfast,
+      lunch: !mealOff && !!prefs.mealLunch,
+      dinner: !mealOff && !!prefs.mealDinner,
     });
     for (const t of tokens) {
       tokenToUid.set(t, docSnap.id);
