@@ -17560,19 +17560,33 @@ function closeBldgPop(pop, instant){
 function revealFieldAboveKeyboard(el){
   const sheet = el.closest && el.closest('.modal-sheet');
   if(!sheet) return;
+  const vv = window.visualViewport;
+  const touch = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+  const baseH = window.innerHeight;   // 키패드가 올라오기 전 화면 높이
+  let alive = true;
   const run = ()=>{
-    if(document.activeElement !== el) return;
+    if(!alive || document.activeElement !== el) return;
     resetSheetKeyboardLift(sheet);
-    const vv = window.visualViewport;
+    const vh = vv ? vv.height : window.innerHeight;
     const visBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
-    const overlay = Math.max(0, Math.ceil(sheet.getBoundingClientRect().bottom - visBottom));
+    // 키패드가 화면 크기를 줄였는지(= 높이를 알 수 있는지). 줄이지 않는 기기면 화면 아래쪽 약 45%를 키패드로 가정한다.
+    const shrunk = (baseH - vh) > 100 || (window.innerHeight < baseH - 100);
+    let limitBottom = visBottom;
+    if(!shrunk && touch) limitBottom = Math.min(visBottom, baseH * 0.55);
+    const overlay = Math.max(0, Math.ceil(sheet.getBoundingClientRect().bottom - limitBottom));
     if(overlay > 0) sheet.style.paddingBottom = `calc(24px + var(--safe-bottom) + ${overlay}px)`;
     const r = el.getBoundingClientRect(), s2 = sheet.getBoundingClientRect();
-    const bottomLimit = Math.min(s2.bottom, visBottom) - 24, topLimit = Math.max(s2.top, 0) + 16;
+    const bottomLimit = Math.min(s2.bottom, limitBottom) - 24, topLimit = Math.max(s2.top, 0) + 16;
     if(r.bottom > bottomLimit) sheet.scrollTop += r.bottom - bottomLimit;
     else if(r.top < topLimit) sheet.scrollTop -= topLimit - r.top;
   };
-  [120, 380, 800].forEach(ms => setTimeout(run, ms));
+  // 키패드가 올라오는 속도는 기기마다 달라서 시간만 믿지 않고, 화면 크기가 바뀔 때마다도 다시 맞춘다(탭만 했을 때 칸이 키패드 밑에 남던 문제).
+  let t = null;
+  const onResize = ()=>{ clearTimeout(t); t = setTimeout(run, 40); };
+  if(vv) vv.addEventListener('resize', onResize);
+  window.addEventListener('resize', onResize);
+  [100, 300, 600, 1000, 1500].forEach(ms => setTimeout(run, ms));
+  setTimeout(()=>{ alive = false; clearTimeout(t); if(vv) vv.removeEventListener('resize', onResize); window.removeEventListener('resize', onResize); }, 1700);
 }
 function resetSheetKeyboardLift(sheet){
   if(!sheet) return;
