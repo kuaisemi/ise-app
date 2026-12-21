@@ -177,6 +177,8 @@ svg.cat text{pointer-events:none;fill:#fff;font-weight:800;text-anchor:middle;fo
 #zoom{position:absolute;right:10px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:4}
 #zoom button{width:38px;height:38px;border-radius:10px;border:1px solid var(--f-border);background:var(--f-surface);font-size:20px;line-height:1;cursor:pointer}
 #attr{position:absolute;left:6px;bottom:4px;font-size:10px;color:var(--f-dim);z-index:3;background:rgba(255,255,255,.7);padding:1px 4px;border-radius:4px}
+html.dark #attr{background:rgba(16,16,20,.72);color:var(--f-faint)}
+html.dark #scale{border-color:var(--f-faint)}
 #sheet{position:absolute;left:0;right:0;bottom:0;max-height:55%;background:var(--f-surface);border-radius:16px 16px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.16);transform:translateY(105%);transition:transform .22s;z-index:6;display:flex;flex-direction:column}
 #sheet.open{transform:none}
 #sheet{bottom:var(--navh,0px)}   /* 학과 앱에서는 아래 메뉴 높이만큼 위로 */
