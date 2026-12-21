@@ -367,7 +367,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261221o'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261221p'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -1007,7 +1007,7 @@ function locate(){ return new Promise(async res=>{
   if(host&&!host.hasLocation){ toast('위치 기능을 쓰려면 새 앱(APK)을 설치해 주세요. 앱의 "새 버전 있어요" 안내에서 받을 수 있어요',4500); return res(null) }
   if(!navigator.geolocation){ toast('이 기기에서는 위치를 알 수 없어요'); return res(null) }
   navigator.geolocation.getCurrentPosition(p=>{ const la=p.coords.latitude, lo=p.coords.longitude;
-    if(la<B.S||la>B.N||lo<B.W||lo>B.E){ toast('지금 위치가 지도 범위(조치원) 밖이에요'); return res(null) }
+    if(la<B.S||la>B.N||lo<B.W||lo>B.E){ myPos=null; scheduleDraw(); toast('지금 위치가 지도 범위(조치원) 밖이에요'); return res(null) }   // 지도 밖이면 내 위치 표시는 지운다
     myPos={...llU(la,lo),acc:p.coords.accuracy}; try{ localStorage.setItem('food-loc-ok','1') }catch(_){} scheduleDraw(); res(myPos) },
     e=>{ toast(e.code===1?(host?'위치 권한이 꺼져 있어요. 설정 > 애플리케이션 > 학과 앱 > 권한에서 위치를 허용해 주세요':'위치 권한이 꺼져 있어요'):'위치를 받지 못했어요'); res(null) },{enableHighAccuracy:true,timeout:8000,maximumAge:60000}) }) }
 // 첫 화면: 위치 권한이 이미 허용돼 있으면 내 위치를 기준으로 시작한다(권한 창은 절대 띄우지 않는다). 허용 안 됐거나 지도 범위 밖이면 학술정보원 그대로.
@@ -1021,7 +1021,7 @@ async function startAtMe(){
     if(!ok) return;
     const host=await hostApp(); if(host&&!host.hasLocation) return;
     navigator.geolocation.getCurrentPosition(p=>{ const la=p.coords.latitude, lo=p.coords.longitude;
-      if(la<B.S||la>B.N||lo<B.W||lo>B.E) return;
+      if(la<B.S||la>B.N||lo<B.W||lo>B.E){ myPos=null; scheduleDraw(); return }
       myPos={...llU(la,lo),acc:p.coords.accuracy};
       if(!userMoved){ const k=layerW()/MW; view.s=sOf(4); view.tx=stage.clientWidth/2-myPos.x*k*view.s; view.ty=stage.clientHeight/2-myPos.y*k*view.s; clamp(); }
       scheduleDraw() },()=>{},{enableHighAccuracy:false,timeout:6000,maximumAge:120000})
