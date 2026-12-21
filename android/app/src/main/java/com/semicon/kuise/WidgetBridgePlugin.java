@@ -146,6 +146,24 @@ public class WidgetBridgePlugin extends Plugin {
         call.resolve(ret);
     }
 
+    /**
+     * 네이티브(APK) 정보 — 0.7.0(180)부터 있다. 웹은 이 메서드가 있는지로 "위치 권한이 들어간 새 APK인가"를 판단한다
+     * (웹 상수 ANDROID_VERSION_CODE는 OTA로 같이 바뀌어서 실제 설치된 APK 버전을 알려 주지 않는다).
+     */
+    @PluginMethod
+    public void nativeInfo(PluginCall call) {
+        JSObject ret = new JSObject();
+        try {
+            android.content.pm.PackageInfo pi = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            ret.put("versionCode", Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
+            ret.put("versionName", pi.versionName);
+        } catch (Exception e) {
+            ret.put("versionCode", 0);
+        }
+        ret.put("location", true);
+        call.resolve(ret);
+    }
+
     /** 부팅 직후 한 번 호출 — 위젯 클릭으로 콜드 스타트됐다면 대기 중인 목적지를 돌려주고 비운다. */
     @PluginMethod
     public void consumeDeepLink(PluginCall call) {

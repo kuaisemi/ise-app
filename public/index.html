@@ -1130,7 +1130,7 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 /* 건물 목록: 버튼 아래에 겹쳐 뜨는 세로 목록(카드 높이는 그대로) */
 .bldg-anchor{position:relative;}
 /* 학생사회 > 지도: 지도 칸이 탭 아래부터 하단 메뉴 위까지 꽉 찬다(높이는 fitFoodFrame이 맞춤) */
-main.food-on{padding-bottom:0 !important; overflow:hidden;}
+main.food-on{padding-top:0 !important; padding-bottom:0 !important; overflow:hidden;}
 .food-wrap{margin:0 -16px; overflow:hidden;}
 .food-frame{display:block; width:100%; height:70vh; border:0; background:#f4f5f7;}
 .food-ph{display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:13px; background:var(--surface-2);}
@@ -2408,13 +2408,13 @@ const APP_VERSION = 'Beta 0.7.0';
 function patchNotesFor(v){ const num = x => String(x).replace(/^(Beta|Alpha) +/, ''); return PATCH_NOTES.find(p => num(p.version) === num(v)); }
 // android/app/build.gradle의 versionCode와 항상 같이 올려야 한다. GitHub 릴리즈 태그(v160 등)와
 // 비교해서 "네이티브 앱 업데이트 있음"을 판단하는 기준값 — APP_VERSION처럼 자동 동기화되지 않고 수동으로 맞춘다.
-const ANDROID_VERSION_CODE = 179;
+const ANDROID_VERSION_CODE = 180;
 // 게시판 글을 "공지로 올리면" 공지사항·홈에 머무는 시간. (함수에서 쓰이므로 top-level const는 파일 위쪽에 둔다 — TDZ 방지)
 const ANNOUNCE_MS = 24*60*60*1000;
 const PATCH_NOTES = [
-  { version:'Beta 0.7.0', date:'2026-12-21', summary:'밥집 지도가 생기고 학생사회가 단순해졌어요!', items:[
-    { title:'밥집 지도', text:'학생사회 맨 앞에 "지도"가 생겼어요. 조치원 밥집 · 카페 · 술집 · 편의점 · 프린터를 지도에서 찾고, 검색 · 종류별 보기 · 내 위치 · "뭐 먹지?" 뽑기를 쓸 수 있어요. 리뷰 · 가봤어요 · 제안은 아직 이 기기에만 저장돼요' },
-    { title:'학생사회 정리', text:'학생사회가 "지도 | 공지사항" 두 개로 줄었어요. 공지사항에서 게시글과 투표를 한 번에 보고, 진행 중인 투표는 맨 위에 떠요. 구인글은 없어졌어요' },
+  { version:'Beta 0.7.0', date:'2026-12-21', summary:'밥집 지도가 생기고, 공지사항이 학사정보로 옮겨졌어요!', items:[
+    { title:'밥집 지도', text:'학생사회 탭이 조치원 밥집 지도로 바뀌었어요. 밥집 · 카페 · 술집 · 편의점 · 프린터 · 셔틀 정류장을 지도에서 찾고, 검색 · 종류별 보기 · "뭐 먹지?" 뽑기를 쓸 수 있어요. 다크 모드도 지원해요. 리뷰 · 가봤어요 · 제안은 아직 이 기기에만 저장돼요' },
+    { title:'공지사항은 학사정보로', text:'공지사항이 학사정보의 학사 달력 옆으로 옮겨졌어요. 게시글과 투표를 한 번에 보고, 진행 중인 투표는 맨 위에 떠요. 구인글은 없어졌어요' },
     { title:'계절학기 셔틀', text:'셔틀버스 탭에 "정규 시간표 | 방학 (계절학기)" 전환이 생겼어요. 겨울·여름 계절학기 기간에는 방학 시간표(월~목, 일요일)로 카운트다운이 돌아가고, 기간은 학사일정에 맞춰 해마다 자동으로 잡혀요' },
     { title:'새 학기 자동 전환', text:'새 학기가 시작되면(1학기 1/25, 2학기 7/25부터) 시간표 탭이 새 학기로 한 번 넘어가요. 새 시간표를 아직 안 만들었어도 지난 학기가 아니라 새 학기 화면이 보여요' },
     { title:'학식 알림 · 방학', text:'알림 설정 > 학식에 "방학 중에도 받기"가 생겼어요. 꺼 두면(기본) 방학 중에는 학식 알림이 오지 않아요. 방학은 학사일정의 방학 시작 · 개강 날짜로 판단해요' },
@@ -6264,9 +6264,9 @@ function routeNotificationTap(category, data){
   if(!state.user){ state.pendingNotifRoute = { category, data }; return; }
   if(['notice','poll','recruit'].includes(category)){ invalidateDailyShared(); refreshShared(true).then(()=>renderMain()).catch(()=>{}); }
   if(category==='link'){ openSharedLink(data); return; }
-  if(category==='notice'){ state.view='council'; state.councilTab='notice'; renderShell(); }
-  else if(category==='poll'){ state.view='council'; state.councilTab='notice'; renderShell(); }
-  else if(category==='recruit'){ state.view='council'; state.councilTab='notice'; renderShell(); }
+  if(category==='notice'){ goNoticeTab(); renderShell(); }
+  else if(category==='poll'){ goNoticeTab(); renderShell(); }
+  else if(category==='recruit'){ goNoticeTab(); renderShell(); }
   else if(category==='meal'){ state.view='info'; state.infoTab='meal'; renderShell(); }
   else if(category==='timetable'){ state.view='timetable'; renderShell(); }
   else if(category==='chat'){ openSocialTab(); }
@@ -9887,11 +9887,18 @@ function renderInfo(){
     const tabs = [
       { key:'calendar', label:'학사일정', action:'info-tab', on:t==='calendar' },
       { key:'examCal', label:'학사 달력', action:'info-tab', on:t==='examCal' },
+      { key:'notice', label:'공지사항', action:'info-tab', on:t==='notice' },
       { key:'meal', label:'학식', action:'info-tab', on:t==='meal' },
       { key:'shuttle', label:'셔틀버스', action:'info-tab', on:t==='shuttle' },
     ];
     if(t==='calendar') return wideSplitHtml(tabs, t, `<div class="wide-col cal-list-col">${renderCalendarTab()}</div><div class="wide-col notice-col"><div class="notice-slot">${renderDeptNoticeBox()}</div><div class="notice-slot">${renderFusionNoticeBox()}</div></div>`, 'dual');
     if(t==='examCal') return wideSplitHtml(tabs, t, renderExamCalTab(), 'examcal');
+    if(t==='notice'){
+      // 진행 중인 투표가 있으면 게시글 오른쪽에 투표를 붙여서 같이 보여준다.
+      const hasPoll = live(state.polls).some(p=>!isPollEnded(p));
+      return hasPoll ? wideSplitHtml(tabs, t, `<div class="wide-col">${renderBoardTab()}</div><div class="wide-col">${renderPollTab()}</div>`, 'dual')
+                     : wideSplitHtml(tabs, t, renderMergedNoticeTab(), 'single center');
+    }
     if(t==='shuttle') return wideSplitHtml(tabs, t, renderShuttleTab(), 'shuttle');
     return wideSplitHtml(tabs, t, renderMealTab(), 'meal');
   }
@@ -9899,10 +9906,11 @@ function renderInfo(){
     <div class="subtabs">
       <div class="subtab ${state.infoTab==='calendar'?'active':''}" data-action="info-tab" data-tab="calendar">학사일정</div>
       <div class="subtab ${state.infoTab==='examCal'?'active':''}" data-action="info-tab" data-tab="examCal">학사 달력</div>
+      <div class="subtab ${state.infoTab==='notice'?'active':''}" data-action="info-tab" data-tab="notice">공지사항</div>
       <div class="subtab ${state.infoTab==='meal'?'active':''}" data-action="info-tab" data-tab="meal">학식</div>
       <div class="subtab ${state.infoTab==='shuttle'?'active':''}" data-action="info-tab" data-tab="shuttle">셔틀버스</div>
     </div>
-    ${state.infoTab==='calendar' ? renderCalendarTab() : (state.infoTab==='examCal' ? renderExamCalTab() : (state.infoTab==='shuttle' ? renderShuttleTab() : renderMealTab()))}`;
+    ${state.infoTab==='calendar' ? renderCalendarTab() : (state.infoTab==='examCal' ? renderExamCalTab() : (state.infoTab==='notice' ? renderMergedNoticeTab() : (state.infoTab==='shuttle' ? renderShuttleTab() : renderMealTab())))}`;
 }
 
 const DEPT_NOTICE_URL = 'https://aisemi.korea.ac.kr/AISEMI/3600/subview.do';
@@ -11880,25 +11888,14 @@ function renderLikeUI(item, itemType, shareKind){
 }
 
 /* ===== 학생사회 ===== */
-// 0.7.x 개편: 학생사회는 [지도 | 공지사항] 두 개. 지도가 맨 앞(기본)이고, 공지사항에 게시판(모든 글·검색·글쓰기)과 투표를 합쳤다.
-// 구인글은 화면에서 뺐다(데이터는 그대로 둔다). 예전 탭 이름(board/poll/recruitment)으로 들어오면 공지사항으로 보낸다.
-const COUNCIL_TABS = [['map','지도'],['notice','공지사항']];
+// 0.7.x 개편: 학생사회 탭은 밥집 지도 하나만(위쪽 탭 줄 없이 전체 화면). 공지사항(게시판·투표 합침)은 학사정보로 옮겼다.
+// 구인글은 화면에서 뺐다(데이터는 그대로 둔다). 예전 학생사회 탭 이름(notice/board/poll/recruitment)으로 들어오면 학사정보 > 공지사항으로 보낸다.
 function renderCouncil(){
-  const tabs = COUNCIL_TABS;
-  if(!tabs.some(([k])=>k===state.councilTab)) state.councilTab = (state.councilTab==='board'||state.councilTab==='poll'||state.councilTab==='recruitment') ? 'notice' : 'map';
-  const labels = tabs.map(([k,l])=>`<div class="subtab ${state.councilTab===k?'active':''}" data-action="council-tab" data-tab="${k}">${l}</div>`).join('');
-  const t = state.councilTab;
-  if(isWideUI()){
-    const wtabs = tabs.map(([k,l])=>({ key:k, label:l, action:'council-tab', on:t===k }));
-    if(t==='map') return wideSplitHtml(wtabs, t, renderFoodMapTab(), 'single');
-    // 진행 중인 투표가 있으면 게시글 오른쪽에 투표를 붙여서 같이 보여준다.
-    const hasPoll = live(state.polls).some(p=>!isPollEnded(p));
-    return hasPoll ? wideSplitHtml(wtabs, t, `<div class="wide-col">${renderBoardTab()}</div><div class="wide-col">${renderPollTab()}</div>`, 'dual')
-                   : wideSplitHtml(wtabs, t, renderMergedNoticeTab(), 'single center');
-  }
-  const body = t==='map' ? renderFoodMapTab() : renderMergedNoticeTab();
-  return `<div class="subtabs">${labels}</div>${body}`;
+  state.councilTab = 'map';
+  return renderFoodMapTab();
 }
+// 예전 "학생사회 > 공지/게시판/투표/구인" 으로 가던 곳을 학사정보 > 공지사항으로 보낸다.
+function goNoticeTab(){ state.view = 'info'; state.infoTab = 'notice'; }
 // 공지사항(합친 화면): 진행 중인 투표가 있으면 맨 위에, 그 아래 게시글(검색·분류·글쓰기), 지난 투표·투표 만들기는 맨 아래.
 function renderMergedNoticeTab(){
   const active = live(state.polls).some(p=>!isPollEnded(p));
@@ -11914,7 +11911,8 @@ function renderMergedNoticeTab(){
 function renderFoodMapTab(){
   if(state.__tabPreview) return `<div class="food-wrap"><div class="food-frame food-ph">지도</div></div>`;   // 옆으로 끌 때 보이는 미리보기에는 지도를 띄우지 않는다
   setTimeout(fitFoodFrame, 0);
-  return `<div class="food-wrap"><iframe class="food-frame" id="food-frame" src="food/index.html" title="밥집 지도" allow="geolocation" loading="eager"></iframe></div>`;
+  const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';   // 앱 테마를 지도에 넘긴다
+  return `<div class="food-wrap"><iframe class="food-frame" id="food-frame" src="food/index.html?theme=${theme}" title="밥집 지도" allow="geolocation" loading="eager"></iframe></div>`;
 }
 function fitFoodFrame(){
   const f = document.getElementById('food-frame');
@@ -17587,7 +17585,7 @@ async function openSharedLink(data){
   const find = ()=> data.kind === 'poll' ? live(state.polls).find(p=>p.id===data.id) : (data.kind === 'recruitment' ? live(state.recruitmentPosts).find(r=>r.id===data.id) : visibleNotices().find(n=>n.id===data.id));
   if(!find()){ invalidateDailyShared(); await refreshShared(true).catch(()=>{}); }
   if(!find()){ toast('삭제되었거나 볼 수 없는 글이에요'); return; }
-  state.view = 'council'; state.councilTab = 'notice';
+  goNoticeTab();
   renderShell();
   setTimeout(()=>{
     const el = document.getElementById((data.kind === 'poll' ? 'poll-' : (data.kind === 'recruitment' ? 'rec-' : 'post-')) + data.id);
@@ -17943,7 +17941,7 @@ document.addEventListener('click', async (e)=>{
       if(state.councilTab === 'social'){ await refreshFriendsData(); setupFriendsModalListeners(); }
       else { teardownSocialTab(); }
     }
-    else if(a === 'go-poll-page'){ state.view = 'council'; state.councilTab = 'notice'; renderShell(); setTimeout(()=>{ const m = document.getElementById('merged-polls'); if(m) m.scrollIntoView({ block:'start', behavior:'smooth' }); }, 80); }
+    else if(a === 'go-poll-page'){ goNoticeTab(); renderShell(); setTimeout(()=>{ const m = document.getElementById('merged-polls'); if(m) m.scrollIntoView({ block:'start', behavior:'smooth' }); }, 80); }
     else if(a === 'seg-pick'){
       const wrap = el.closest('.seg-picker');
       if(wrap){
@@ -18011,8 +18009,8 @@ document.addEventListener('click', async (e)=>{
         }
       }
     }
-    else if(a === 'go-recruitment-tab'){ state.view = 'council'; state.councilTab = 'notice'; renderShell(); }
-    else if(a === 'go-notice-tab'){ state.view = 'council'; state.councilTab = 'notice'; renderShell(); }
+    else if(a === 'go-recruitment-tab'){ goNoticeTab(); renderShell(); }
+    else if(a === 'go-notice-tab'){ goNoticeTab(); renderShell(); }
     else if(a === 'go-my-tab'){ state.view = 'mypage'; renderShell(); }
     else if(a === 'rail-me'){ if(state.view !== 'mypage'){ state.view = 'mypage'; renderShell(); } openAvatarEditor(); }
     else if(a === 'go-calendar-tab'){ state.view = 'info'; state.infoTab = 'examCal'; renderShell(); }
@@ -18865,7 +18863,7 @@ document.addEventListener('click', async (e)=>{
     else if(a === 'link-insert-apply'){ applyLinkInsert(); }
     else if(a === 'toggle-post-pick'){ const pn = document.getElementById('poll-post-panel'); if(pn) pn.classList.toggle('open'); const bt = document.getElementById('poll-post-btn'); if(bt) bt.classList.toggle('open'); }
     else if(a === 'pick-post'){ pickLinkedPost(el.dataset.id || ''); }
-    else if(a === 'go-board-tab'){ state.view = 'council'; state.councilTab = 'notice'; renderShell(); }
+    else if(a === 'go-board-tab'){ goNoticeTab(); renderShell(); }
     else if(a === 'add-poll'){ openModal(pollModal()); updatePollOptionUI(); }
     else if(a === 'add-poll-option'){
       const wrap = document.getElementById('poll-options-wrap');
