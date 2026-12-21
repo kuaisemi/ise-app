@@ -10591,12 +10591,14 @@ function shuttleRestRunEnd(dateStr){
   }
   return end;
 }
-// 계절학기(방학) 셔틀 — 학생생활지원팀 안내문(2026학년도 겨울 계절학기)의 회차표. 시간표는 매년 같아서 틀로 두고,
-// 기간만 해마다 계산한다: 시작 = 학사일정의 "겨울 계절수업 개강"(없으면 12/20 이후 첫 월요일), 끝 = 시작 + 24일(4주 차 목요일).
-// 일요일 운행일 = 시작 전날부터 7일 간격 4번. 평일은 월~목만 돈다.
+// 계절학기(방학) 셔틀 — 학생생활지원팀 안내문(2025 여름, 2026 겨울)의 회차표. 회차표는 매년 같아서 틀로 두고,
+// 기간만 해마다 계산한다: 시작 = 학사일정의 "계절수업 개강"(없으면 아래 대체 규칙), 끝 = 시작 + spanDays,
+// 일요일 운행일 = 시작 + sundayFrom 부터 7일 간격으로 4번. 평일은 월~목만 돈다.
+//   겨울: 12/21(월)~1/14(목) = 24일, 일요일은 시작 전날(12/20)부터   — 2026학년도 안내문
+//   여름: 6/24(화)~7/21(월) = 27일, 일요일은 시작 5일 뒤(6/29)부터 — 2025학년도 안내문
 const SHUTTLE_SEASON_TEMPLATES = [
   {
-    key: 'winter', name: '겨울 계절학기',
+    key: 'winter', name: '겨울 계절학기', spanDays: 24, sundayFrom: -1,
     weekdayDows: [1, 2, 3, 4],                         // 월~목
     weekday: [
       { no:'1', school:'',      jochiwon:'',      osong:'08:30 (조치원역 경유)' },
@@ -10612,27 +10614,62 @@ const SHUTTLE_SEASON_TEMPLATES = [
       { no:'3', school:'19:40', station:'19:50' },
       { no:'4', school:'20:40', station:'20:50' },
     ],
-    notes: ['08:30 오송역 출발은 오송역 6번 출구에서 타고 조치원역을 경유해요.', '17:10 학교 출발은 조치원역을 경유해 오송역이 종점이에요.', '교통 상황에 따라 출·도착 시간이 바뀌거나 배차·운행편이 조절될 수 있어요. 문의 010-5492-8122 (영전관리)'],
+    notes: ['08:30 오송역 출발은 오송역 6번 출구에서 타고 조치원역을 경유해요.', '17:10 학교 출발은 조치원역을 경유해 오송역이 종점이에요.', '교통 상황에 따라 출·도착 시간이 바뀌거나 배차·운행편이 조절될 수 있어요. 문의 010-5492-8122 (영진관광)'],
     // 그 해(12월이 속한 해 Y)의 시작일: 학사일정에서 찾고, 없으면 12/20 이후 첫 월요일.
     startFor(Y){
-      const ev = live(state.calendar).find(e => {
-        const t = String(e.title||'').replace(/\s+/g,'');
-        return /겨울/.test(t) && /계절/.test(t) && /개강/.test(t) && e.startDate >= `${Y}-12-01` && e.startDate <= `${Y+1}-01-20`;
-      });
-      if(ev) return ev.startDate;
-      const d = new Date(Y, 11, 20); d.setDate(d.getDate() + ((8 - d.getDay()) % 7));
-      return fmtDateStr(d);
+      return shuttleCalendarStart(/겨울/, `${Y}-12-01`, `${Y+1}-01-20`) || shuttleDayOnOrAfter(Y, 12, 20, 1);
+    },
+  },
+  {
+    key: 'summer', name: '여름 계절학기', spanDays: 27, sundayFrom: 5,
+    weekdayDows: [1, 2, 3, 4],
+    weekday: [
+      { no:'1', school:'',      jochiwon:'08:30' },
+      { no:'2', school:'',      jochiwon:'08:45' },
+      { no:'3', school:'',      jochiwon:'09:00' },
+      { no:'4', school:'',      jochiwon:'09:40' },
+      { no:'5', school:'12:00', jochiwon:'12:10' },
+      { no:'6', school:'13:10', jochiwon:'13:20' },
+      { no:'7', school:'16:10', jochiwon:'16:20' },
+      { no:'8', school:'17:10', jochiwon:'17:20' },
+    ],
+    sunday: [
+      { no:'1', school:'',      station:'16:30' },
+      { no:'2', school:'17:00', station:'17:10' },
+      { no:'3', school:'17:40', station:'17:50' },
+      { no:'4', school:'18:40', station:'18:50' },
+      { no:'5', school:'19:00', station:'19:10' },
+      { no:'6', school:'19:40', station:'19:50' },
+      { no:'7', school:'20:20', station:'20:35' },
+    ],
+    notes: ['교통 상황에 따라 출·도착 시간이 바뀌거나 배차·운행편이 조절될 수 있어요. 문의 010-5492-8122 (영진관광)'],
+    // 시작일: 학사일정의 여름 계절수업 개강, 없으면 6/22 이후 첫 화요일(2025년은 6/24).
+    startFor(Y){
+      return shuttleCalendarStart(/여름/, `${Y}-06-01`, `${Y}-07-15`) || shuttleDayOnOrAfter(Y, 6, 22, 2);
     },
   },
 ];
-// 해당 연도(Y학년도: Y년 12월 시작)의 계절학기 셔틀 기간 하나를 만든다.
+// 학사일정에서 "(겨울/여름) 계절수업 개강" 일정의 날짜를 찾는다(제목 띄어쓰기는 무시). 없으면 null.
+function shuttleCalendarStart(seasonRe, lo, hi){
+  const ev = live(state.calendar).find(e => {
+    const t = String(e.title||'').replace(/\s+/g,'');
+    return seasonRe.test(t) && /계절/.test(t) && /개강/.test(t) && e.startDate >= lo && e.startDate <= hi;
+  });
+  return ev ? ev.startDate : null;
+}
+// Y-M-D 이후(그날 포함) 첫 dow(0=일..6=토) 요일의 날짜.
+function shuttleDayOnOrAfter(Y, M, D, dow){
+  const d = new Date(Y, M - 1, D); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7));
+  return fmtDateStr(d);
+}
+// 해당 연도(Y학년도: 겨울은 Y년 12월, 여름은 Y년 6월 시작)의 계절학기 셔틀 기간 하나를 만든다.
 function buildShuttleSeason(tpl, Y){
   const from = tpl.startFor(Y);
-  const to = shiftDateStr(from, 24);
+  const to = shiftDateStr(from, tpl.spanDays);
   return {
     id: `${Y}-${tpl.key}`, label: `${Y}학년도 ${tpl.name}`, from, to,
     weekdayDows: tpl.weekdayDows, weekday: tpl.weekday, sunday: tpl.sunday, notes: tpl.notes,
-    sundayDates: [0,1,2,3].map(k => shiftDateStr(from, -1 + 7*k)),
+    sundayDates: [0,1,2,3].map(k => shiftDateStr(from, tpl.sundayFrom + 7*k)),
   };
 }
 // 오늘 앞뒤 해의 계절학기 기간들(날짜순).
@@ -11024,8 +11061,8 @@ function shuttleSeasonListHtml(ss, hi){
       ${shuttleTimeListHtml(shuttlePointList(wd,'school'), hi && hi.school && !hi.school.isSunday ? hi.school.time : null)}
       <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--amber);">월~목 · 조치원역 뒤 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(wd,'jochiwon'), hi && hi.mid && !hi.mid.isSunday ? hi.mid.time : null)}
-      <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--purple);">월~목 · 오송역</p>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
+      ${osong.length ? `<p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--purple);">월~목 · 오송역</p>` : ''}
+      <div style="display:${osong.length ? 'grid' : 'none'}; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
         ${osong.map(x=>{ const soon = dueSoon && x.time===dueSoon; return `<span class="tag ${soon?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:normal; line-height:1.3; ${soon?'background:var(--crimson); color:#fff; font-weight:800;':''}">${escapeHtml(x.time)} <small>${escapeHtml(x.label)}</small></span>`; }).join('') || `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">정보가 없습니다.</p>`}
       </div>
       <div style="border-top:1px solid var(--border); margin:16px 0;"></div>
