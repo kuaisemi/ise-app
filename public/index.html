@@ -9896,8 +9896,8 @@ function renderInfo(){
     if(t==='examCal') return wideSplitHtml(tabs, t, renderExamCalTab(), 'examcal');
     if(t==='notice'){
       // 진행 중인 투표가 있으면 게시글 오른쪽에 투표를 붙여서 같이 보여준다.
-      const hasPoll = live(state.polls).some(p=>!isPollEnded(p));
-      return hasPoll ? wideSplitHtml(tabs, t, `<div class="wide-col">${renderBoardTab()}</div><div class="wide-col">${renderPollTab()}</div>`, 'dual')
+      const hasPoll = live(state.polls).some(p=>!isPollEnded(p) && !(p.postId && visibleNotices().some(n=>n.id===p.postId)));   // 글에 안 붙은 투표만 오른쪽 칸에 모은다
+      return hasPoll ? wideSplitHtml(tabs, t, `<div class="wide-col">${renderBoardTab()}</div><div class="wide-col">${renderPollTab({ noCreate:true, hideLinked:true })}</div>`, 'dual')
                      : wideSplitHtml(tabs, t, renderMergedNoticeTab(), 'single center');
     }
     if(t==='shuttle') return wideSplitHtml(tabs, t, renderShuttleTab(), 'shuttle');
@@ -11899,13 +11899,14 @@ function renderCouncil(){
 function goNoticeTab(){ state.view = 'info'; state.infoTab = 'notice'; }
 // 공지사항(합친 화면): 진행 중인 투표가 있으면 맨 위에, 그 아래 게시글(검색·분류·글쓰기), 지난 투표·투표 만들기는 맨 아래.
 function renderMergedNoticeTab(){
-  const active = live(state.polls).some(p=>!isPollEnded(p));
-  const anyPoll = live(state.polls).length > 0;
-  const pollSec = (first)=>`<div class="section-title" id="merged-polls"${first?' style="margin-top:0;"':''}>투표</div>${renderPollTab()}`;
-  return `${active ? pollSec(true) + '<div style="height:14px;"></div>' : ''}
-    <div class="section-title"${active ? '' : ' style="margin-top:0;"'}>게시글</div>
+  // 글에 붙은 투표는 글 안에 보이고, 글에 안 붙은(예전에 따로 만든) 투표만 위쪽 "투표" 칸에 모은다. 새 투표는 게시글을 쓸 때 함께 만든다.
+  const alone = live(state.polls).filter(p=>!(p.postId && visibleNotices().some(n=>n.id===p.postId)));
+  const activeAlone = alone.some(p=>!isPollEnded(p));
+  const pollSec = (first)=>`<div class="section-title" id="merged-polls"${first?' style="margin-top:0;"':''}>투표</div>${renderPollTab({ noCreate:true, hideLinked:true })}`;
+  return `${activeAlone ? pollSec(true) + '<div style="height:14px;"></div>' : ''}
+    <div class="section-title"${activeAlone ? '' : ' style="margin-top:0;"'}>게시글</div>
     ${renderBoardTab()}
-    ${(!active && (anyPoll || canPoll())) ? '<div style="height:14px;"></div>' + pollSec(false) : ''}`;
+    ${(!activeAlone && alone.length) ? '<div style="height:14px;"></div>' + pollSec(false) : ''}`;
 }
 // 밥집 지도: 따로 만든 지도 화면(food/index.html)을 그대로 띄운다. 지도는 손가락 움직임·그리기를 많이 해서
 // 앱 화면과 섞지 않고 칸(iframe) 안에서 돌린다. 높이는 위쪽 탭 아래부터 하단 메뉴 위까지 꽉 채운다(fitFoodFrame).
@@ -12082,12 +12083,8 @@ function shareBtnHtml(kind, id){
 function linkedPollsHtml(n){
   const ps = live(state.polls).filter(p=>p.postId===n.id).sort((a,b)=>(isPollEnded(a)?1:0)-(isPollEnded(b)?1:0));
   if(!ps.length) return '';
-  return `<div style="margin-top:8px;">${ps.map(p=>`
-    <div data-action="go-poll-page" style="cursor:pointer; display:flex; align-items:center; gap:8px; padding:8px 10px; margin-top:4px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2);">
-      <span style="color:var(--crimson); display:flex;">${ICON.ballot}</span>
-      <div style="min-width:0; flex:1;"><b class="one-line" style="font-size:11.5px;">${escapeHtml(p.question)}</b><div class="meta" style="margin-top:1px;">${fmtPollDeadline(p)}</div></div>
-      <span style="color:var(--text-faint); flex-shrink:0;">${ICON.chevR}</span>
-    </div>`).join('')}</div>`;
+  // 글에 붙은 투표는 글 안에서 바로 투표하고 결과를 본다.
+  return `<div class="post-poll" style="margin-top:10px; padding:2px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2);">${ps.map(p=>renderPollItem(p)).join('')}</div>`;
 }
 function linkedPostLabelHtml(p){
   if(!p.postId) return '';
@@ -12368,6 +12365,7 @@ function noticeModal(n){
           <label class="switch"><input type="checkbox" name="anonymous" id="notice-anon-check"><span class="slider"></span></label>
         </div>
       </div>` : ''}`}
+      ${(!isEdit && canPoll()) ? noticePollBoxHtml() : ''}
       ${isCouncil() ? announceSegHtml(n) : ''}
       <div class="modal-actions"><button type="submit" class="btn btn-primary">${isEdit?'수정 저장':'등록'}</button></div>
     </form>`;
@@ -12634,7 +12632,9 @@ async function exportPollResultsCSV(pollId){
   await downloadCSV(`투표결과_${safeName}_${todayStr()}.csv`, rows);
 }
 
-function renderPollTab(){
+function renderPollTab(opts){
+  const noCreate = !!(opts && opts.noCreate);   // 공지사항 안에서는 투표를 따로 만들지 않는다(게시글을 쓸 때 함께 올림)
+  const hideLinked = !!(opts && opts.hideLinked); // 글에 붙은 투표는 글 안에 보이므로 여기서 또 보여주지 않는다
   const nowTs = now();
   const canClearAll = myLevel() >= 2;
   const sorted = live(state.polls).filter(p=>{
@@ -12645,12 +12645,13 @@ function renderPollTab(){
         if(nowTs - endTs > 7 * 24 * 60 * 60 * 1000) return false;
       }
     }
+    if(hideLinked && p.postId && visibleNotices().some(n=>n.id===p.postId)) return false;
     return true;
   }).sort((a,b)=>pollDeadlineSortValue(a)-pollDeadlineSortValue(b));
 
   return `
     <div style="display:flex; gap:6px; margin-bottom:12px;">
-      ${canPoll() ? `<button class="btn btn-primary btn-sm" data-action="add-poll" style="flex:1;">${ICON.plus} 투표 만들기</button>` : ''}
+      ${(canPoll() && !noCreate) ? `<button class="btn btn-primary btn-sm" data-action="add-poll" style="flex:1;">${ICON.plus} 투표 만들기</button>` : ''}
       ${canClearAll ? `<button class="btn btn-danger btn-sm" data-action="clear-all-board" data-type="poll" style="width:auto;">종료된 투표 삭제</button>` : ''}
     </div>
     <div class="card">
@@ -12799,6 +12800,48 @@ function pickLinkedPost(id){
   document.querySelectorAll('#poll-post-panel .post-pick-item').forEach(it=>it.classList.toggle('on', (it.dataset.id||'') === id));
   const bt = document.getElementById('poll-post-btn'); if(bt){ bt.classList.toggle('has', !!id); bt.classList.remove('open'); }
   const pn = document.getElementById('poll-post-panel'); if(pn) pn.classList.remove('open');
+}
+// 게시글 쓰기 화면 안의 "투표 추가" 칸: 켜면 질문·선택지·마감이 펼쳐지고, 글을 올릴 때 투표도 같이 올라간다(투표를 따로 만들지 않는다).
+function noticePollBoxHtml(){
+  return `
+      <div style="margin:12px 0 0;" id="notice-poll-box">
+        <div class="row-between" style="gap:10px;">
+          <label for="notice-poll-check" style="margin:0; cursor:pointer; color:var(--text); font-size:11.5px; display:flex; align-items:center; gap:5px;">${ICON.ballot} 투표 추가</label>
+          <label class="switch"><input type="checkbox" name="withPoll" id="notice-poll-check" data-action="toggle-notice-poll"><span class="slider"></span></label>
+        </div>
+        <div class="opt-collapse" id="notice-poll-panel"><div class="opt-collapse-in" style="padding-top:10px;">
+          <div class="field"><label>질문</label><input type="text" name="pollQuestion" style="font-family:var(--font-display)" placeholder="예: 축제 부스 콘셉트 선호도 조사"></div>
+          <label style="display:block; font-size:11.5px; color:var(--text-dim); margin-bottom:6px; font-weight:600;">선택지</label>
+          <div id="poll-options-wrap">
+            ${[1,2].map(i=>`
+            <div class="field poll-option-field" style="margin-bottom:8px;">
+              <div style="display:flex; gap:6px;">
+                <input type="text" name="option" placeholder="선택지 ${i} 입력" style="font-family:var(--font-display)">
+                <button type="button" class="btn btn-danger btn-sm" data-action="remove-poll-option" style="width:auto; display:none;">삭제</button>
+              </div>
+            </div>`).join('')}
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="add-poll-option" style="width:100%; margin-bottom:12px;">+ 선택지 추가</button>
+          <div class="poll-opts" style="display:flex; gap:14px; margin-bottom:6px; position:relative;">
+            <div style="flex:1; min-width:0;">
+              <div class="row-between" style="gap:8px; margin-top:9px;">
+                <label for="poll-deadline-check" style="margin:0; cursor:pointer; font-size:12px; color:var(--text);">마감 일시 설정</label>
+                <label class="switch"><input type="checkbox" id="poll-deadline-check" data-action="toggle-poll-deadline"><span class="slider"></span></label>
+              </div>
+              <div class="row-between" style="gap:8px; margin-top:14px;">
+                <label for="poll-multi-check" style="margin:0; cursor:pointer; font-size:12px; color:var(--text);">복수 선택 허용</label>
+                <label class="switch"><input type="checkbox" name="multi" id="poll-multi-check"><span class="slider"></span></label>
+              </div>
+            </div>
+            <div style="flex:1; min-width:0; border-left:1px solid var(--border); padding-left:14px;">
+              <div id="poll-deadline-inputs" style="display:flex; flex-direction:column; gap:6px; align-items:stretch; opacity:.4; pointer-events:none;">
+                ${dateFieldHtml('poll_deadline_date', addDays(todayStr(),1))}
+                ${renderTimePicker('poll_deadline_time', 23*60+59)}
+              </div>
+            </div>
+          </div>
+        </div></div>
+      </div>`;
 }
 function pollModal(){
   return `
@@ -17070,8 +17113,18 @@ async function handleNoticeSubmit(fd){
   if(!Array.isArray(imageUrls)) imageUrls = [];
   imageUrls = isCouncil() ? imageUrls.slice(0, 3) : [];
   if(!title || !content){ toast('제목과 내용을 모두 입력해주세요'); return; }
+  // 게시글과 함께 올리는 투표(새 글일 때만): 질문과 서로 다른 선택지 2개 이상이 있어야 한다.
+  let pollDraft = null;
+  if(!id && canPoll() && fd.get('withPoll') === 'on'){
+    const question = (fd.get('pollQuestion') || '').trim();
+    const options = [...new Set(fd.getAll('option').map(v => String(v || '').trim()).filter(Boolean))];
+    if(!question || options.length < 2){ toast('투표 질문과 서로 다른 선택지를 2개 이상 입력해주세요'); return; }
+    const deadlineOn = document.getElementById('poll-deadline-check')?.checked;
+    pollDraft = { question, options, multi: fd.get('multi') === 'on', endDateTime: deadlineOn ? `${fd.get('poll_deadline_date')}T${fd.get('poll_deadline_time')}` : '' };
+  }
   if(!isCouncil() && content.length > 1500){ toast('내용은 1500자까지 쓸 수 있어요'); return; }
 
+  const newPostId = uid();
   const btn = document.querySelector('#notice-form button[type=submit]');
   if(btn) btn.disabled = true;
   try{
@@ -17089,7 +17142,7 @@ async function handleNoticeSubmit(fd){
       const displayAs = isDeveloper() ? (['developer','real','none'].includes(dv) ? dv : 'council') : '';
       const anonymous = isDeveloper() ? displayAs !== 'real' : (isCouncil() && fd.get('anonymous') === 'on');
       next = [{
-        id: id || uid(),
+        id: id || newPostId,
         title,
         content,
         category,
@@ -17116,6 +17169,16 @@ async function handleNoticeSubmit(fd){
     }
     const ok = await saveNotices(next);
     state.notices = next;
+    if(ok && pollDraft){
+      const latestPolls = await loadPolls(true);
+      const pollNext = [{
+        id: uid(), question: pollDraft.question, options: pollDraft.options, multi: pollDraft.multi,
+        endDateTime: pollDraft.endDateTime, endDate: pollDraft.endDateTime ? pollDraft.endDateTime.slice(0, 10) : '',
+        votes: {}, createdBy: state.user.name, createdById: state.user.studentId, authorRole: myRole(), createdDate: todayStr(),
+        closed: false, postId: newPostId, notifyPush: false, updatedAt: now()
+      }, ...latestPolls];
+      if(await savePolls(pollNext)) state.polls = pollNext; else toast('게시글은 올라갔지만 투표를 저장하지 못했어요');
+    }
     closeModal();
     renderMain();
     // 안드로이드 전용 공지는 알림 대상을 플랫폼으로 가를 수 없어서(아이폰 사용자에게도 갈 수 있으므로) 알림을 보내지 않는다.
@@ -17845,6 +17908,9 @@ window.addEventListener('resize', ()=>{
 document.addEventListener('change', async (e)=>{
   const t = e.target;
   if(!t) return;
+  if(t.dataset && t.dataset.action === 'toggle-notice-poll'){
+    const pn = document.getElementById('notice-poll-panel'); if(pn){ pn.classList.toggle('open', t.checked); if(t.checked) updatePollOptionUI(); }
+  }
   if(t.dataset && t.dataset.action === 'toggle-poll-deadline'){
     const wrap = document.getElementById('poll-deadline-inputs');
     if(wrap){ wrap.style.opacity = t.checked ? '1' : '.4'; wrap.style.pointerEvents = t.checked ? 'auto' : 'none'; }
