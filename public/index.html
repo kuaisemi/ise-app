@@ -17553,28 +17553,26 @@ function closeBldgPop(pop, instant){
   lockSheetScroll(pop, 260 + n * 28 + 60);
   setTimeout(()=>{ pop.style.display = 'none'; pop.classList.remove('rolling-out'); pop.__closing = false; }, 260 + n * 28);
 }
-// 모달(시트) 안의 입력칸에 포커스가 가면, 키패드가 올라온 뒤 그 칸이 키패드에 가려지지 않게 시트를 끌어올리고 스크롤한다.
-// 키패드가 화면 크기를 줄이는 기기(adjustResize)에선 스크롤만, 줄이지 않고 위에 덮는 기기에선 시트 자체를 키패드 높이만큼 띄운다.
+// 모달(시트) 안의 입력칸에 포커스가 가면, 키패드가 올라온 뒤 그 칸이 키패드에 가려지지 않게 시트 안에서 스크롤한다.
+// 시트를 통째로 띄우지는 않는다(브라우저가 이미 화면을 올려 둔 위에 또 올리면 키패드보다 훨씬 위로 올라간다).
+// 시트 아래쪽이 키패드에 덮여 있으면 그만큼만 시트 아래에 여백을 줘서 스크롤할 자리를 만든다.
+// 매번 여백을 걷고 처음부터 다시 재서, 키패드가 올라오는 중간 값으로 과하게 올리는 일이 없게 한다.
 function revealFieldAboveKeyboard(el){
   const sheet = el.closest && el.closest('.modal-sheet');
   if(!sheet) return;
   const run = ()=>{
     if(document.activeElement !== el) return;
+    resetSheetKeyboardLift(sheet);
     const vv = window.visualViewport;
     const visBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
-    const sr = sheet.getBoundingClientRect();
-    const overlay = Math.max(0, Math.ceil(sr.bottom - visBottom));
-    const full = /\b(tab-wide|tt-split-p)\b/.test(document.documentElement.className);
-    if(overlay > 0){
-      if(full) sheet.style.paddingBottom = `calc(24px + var(--safe-bottom) + ${overlay}px)`;
-      else { sheet.style.marginBottom = overlay + 'px'; sheet.style.maxHeight = Math.max(200, Math.min(window.innerHeight * 0.88, visBottom - 48)) + 'px'; }
-    }
+    const overlay = Math.max(0, Math.ceil(sheet.getBoundingClientRect().bottom - visBottom));
+    if(overlay > 0) sheet.style.paddingBottom = `calc(24px + var(--safe-bottom) + ${overlay}px)`;
     const r = el.getBoundingClientRect(), s2 = sheet.getBoundingClientRect();
     const bottomLimit = Math.min(s2.bottom, visBottom) - 24, topLimit = Math.max(s2.top, 0) + 16;
     if(r.bottom > bottomLimit) sheet.scrollTop += r.bottom - bottomLimit;
     else if(r.top < topLimit) sheet.scrollTop -= topLimit - r.top;
   };
-  [80, 260, 520, 900].forEach(ms => setTimeout(run, ms));
+  [120, 380, 800].forEach(ms => setTimeout(run, ms));
 }
 function resetSheetKeyboardLift(sheet){
   if(!sheet) return;
