@@ -289,7 +289,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV=Date.now(); // 개발 중: 지도 파일이 바뀌면 바로 새로 받게
+const MAPV='20261221a'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -707,7 +707,11 @@ function zoomAt(f,cx,cy){ anim=null; fling=null;
 const ptrs=new Map(); let moved=0,d0=0,s0=1,down=null,mid=null,two=null,lastTap=null,dz=null,trail=[];
 const local=(x,y)=>{const rc=stage.getBoundingClientRect(); return [x-rc.left,y-rc.top]};
 stage.addEventListener('pointerdown',e=>{ if(e.target.closest('#sheet,#zoom,#attr,#results,#topbar,#rstack,#addBtn,#inboxBtn,#placebar,#pickBtn'))return;
-  anim=null; fling=null; try{stage.setPointerCapture(e.pointerId)}catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  anim=null; fling=null;
+  // 새 손가락 첫 터치(isPrimary)면 지난 터치 기록을 비운다. 앱 안(웹뷰)에서는 손을 뗀 신호(pointerup)가 가끔 안 와서
+  // 지난 손가락이 남아 있으면, 다음 터치가 "두 손가락"으로 잡혀 끌어도 지도가 안 움직였다.
+  if(e.isPrimary){ ptrs.clear(); two=null; dz=null; }
+  try{stage.setPointerCapture(e.pointerId)}catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size==1){ moved=0; down={x:e.clientX,y:e.clientY,t:performance.now()}; trail=[]; two=null;
     dz=(lastTap&&down.t-lastTap.t<300&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<35)?{y:e.clientY,s:view.s,p:local(e.clientX,e.clientY),used:false}:null }
   if(ptrs.size==2){const[a,b]=[...ptrs.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);s0=view.s;mid=[(a.x+b.x)/2,(a.y+b.y)/2];dz=null;two={t:performance.now(),move:0,p:mid}} });
@@ -728,6 +732,7 @@ const up=e=>{ const had=ptrs.delete(e.pointerId); if(!had||ptrs.size) return;
   const rec=trail.filter(v=>n-v.t<90); if(rec.length>1){ const dt=Math.max(16,n-rec[0].t), vx=rec.reduce((a,v)=>a+v.dx,0)/dt, vy=rec.reduce((a,v)=>a+v.dy,0)/dt;
     if(Math.hypot(vx,vy)>0.25){ fling={vx,vy,t:n}; scheduleDraw() } } };
 stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId); two=null; dz=null});
+stage.addEventListener('lostpointercapture',e=>{ if(ptrs.has(e.pointerId)) up(e) });   // 뗀 신호 없이 캡처가 풀리면 뗀 것으로 처리
 let wheelAcc=0, wheelT=0;
 stage.addEventListener('wheel',e=>{ e.preventDefault(); const rc=stage.getBoundingClientRect(), n=performance.now(); if(n-wheelT>250) wheelAcc=0; wheelT=n;
   wheelAcc+=e.deltaY; if(Math.abs(wheelAcc)<50) return; const dir=wheelAcc<0?1:-1; wheelAcc=0; stepLevel(dir,e.clientX-rc.left,e.clientY-rc.top)},{passive:false});
