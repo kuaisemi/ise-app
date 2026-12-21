@@ -9424,6 +9424,7 @@ function classModal(cls){
       </div>
       <div id="slots-container">${slots.map((s, i) => renderSlotHtml(s, i, slots.length)).join('')}</div>
       <div class="modal-actions">
+        ${isEdit ? `<button type="button" class="btn btn-ghost" data-action="copy-class-group" data-group-id="${escapeHtml(groupId)}">복사</button>` : ''}
         ${isEdit ? `<button type="button" class="btn btn-danger" data-action="delete-class-group" data-group-id="${escapeHtml(groupId)}">강의 삭제</button>` : ''}
         <button type="submit" class="btn btn-primary">${isEdit ? '수정 내용 저장' : '시간표 등록'}</button>
       </div>
@@ -16728,6 +16729,19 @@ async function handleClassSubmit(fd){
   saveResultToast(ok, '시간표가 저장되었습니다');
 }
 
+// 같은 시간표 안에 이 강의를 그대로 하나 더 만든다(시간대 전부). 복사본의 수정 화면을 바로 열어 고칠 수 있게 한다.
+async function copyClassGroup(groupId){
+  const src = (state.timetable || []).filter(c => (c.groupId ? c.groupId === groupId : c.id === groupId));
+  if(!src.length){ toast('복사할 강의를 찾지 못했어요'); return; }
+  const newGroup = 'grp_' + uid();
+  const copies = src.map(c => ({ ...c, id: uid(), groupId: newGroup }));
+  const next = [...state.timetable, ...copies];
+  const ok = await saveTimetable(state.user.uid, next);
+  state.timetable = next;
+  renderMain();
+  saveResultToast(ok, '강의를 복사했어요');
+  if(ok) openClassEditor(copies[0].id);
+}
 async function deleteClassGroup(groupId){
   if(!await showConfirm('이 강의의 모든 시간대를 삭제할까요?')) return;
   const next = state.timetable.filter(c => c.groupId !== groupId && c.id !== groupId);
@@ -17566,6 +17580,7 @@ function revealFieldAboveKeyboard(el){
   let alive = true;
   const run = ()=>{
     if(!alive || document.activeElement !== el) return;
+    const keepTop = sheet.scrollTop;   // 여백을 걷으면 스크롤이 끝으로 밀려 화면이 순간 위·아래로 출렁이므로 위치를 기억해 되돌린다
     resetSheetKeyboardLift(sheet);
     const vh = vv ? vv.height : window.innerHeight;
     const visBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
@@ -17573,12 +17588,16 @@ function revealFieldAboveKeyboard(el){
     const shrunk = (baseH - vh) > 100 || (window.innerHeight < baseH - 100);
     let limitBottom = visBottom;
     if(!shrunk && touch) limitBottom = Math.min(visBottom, baseH * 0.55);
-    const overlay = Math.max(0, Math.ceil(sheet.getBoundingClientRect().bottom - limitBottom));
-    if(overlay > 0) sheet.style.paddingBottom = `calc(24px + var(--safe-bottom) + ${overlay}px)`;
+    sheet.scrollTop = keepTop;
     const r = el.getBoundingClientRect(), s2 = sheet.getBoundingClientRect();
     const bottomLimit = Math.min(s2.bottom, limitBottom) - 24, topLimit = Math.max(s2.top, 0) + 16;
-    if(r.bottom > bottomLimit) sheet.scrollTop += r.bottom - bottomLimit;
-    else if(r.top < topLimit) sheet.scrollTop -= topLimit - r.top;
+    if(r.bottom > bottomLimit){
+      const need = Math.ceil(r.bottom - bottomLimit);
+      // 더 스크롤할 자리가 모자란 만큼만 아래에 여백을 준다(필요 이상으로 주면 저장 버튼 밑이 휑해진다).
+      const room = Math.max(0, sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop);
+      if(need > room) sheet.style.paddingBottom = `calc(24px + var(--safe-bottom) + ${need - room}px)`;
+      sheet.scrollTop += need;
+    } else if(r.top < topLimit) sheet.scrollTop -= topLimit - r.top;
   };
   // 키패드가 올라오는 속도는 기기마다 달라서 시간만 믿지 않고, 화면 크기가 바뀔 때마다도 다시 맞춘다(탭만 했을 때 칸이 키패드 밑에 남던 문제).
   let t = null;
@@ -17595,6 +17614,12 @@ function resetSheetKeyboardLift(sheet){
 document.addEventListener('focusin', (e)=>{
   const t = e.target;
   if(t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && !/^(checkbox|radio|button|range|color|file|hidden)$/.test(t.type || '')) revealFieldAboveKeyboard(t);
+});
+document.addEventListener('pointerdown', (e)=>{
+  const sheet = e.target && e.target.closest && e.target.closest('.modal-sheet');
+  if(!sheet || !sheet.style.paddingBottom) return;
+  if(e.target.closest('input, textarea, select, label')) return;
+  setTimeout(()=>{ const ae = document.activeElement; if(!(ae && sheet.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) resetSheetKeyboardLift(sheet); }, 250);
 });
 document.addEventListener('focusout', (e)=>{
   const sheet = e.target && e.target.closest && e.target.closest('.modal-sheet');
@@ -18346,6 +18371,7 @@ document.addEventListener('click', async (e)=>{
     else if(a === 'add-class'){ setTtFab(false); openModal(classModal(null)); setupClassModalListeners(); }
     else if(a === 'edit-class'){ openClassEditor(el.dataset.id); }
     else if(a === 'delete-class-group'){ await deleteClassGroup(el.dataset.groupId); }
+    else if(a === 'copy-class-group'){ await copyClassGroup(el.dataset.groupId); }
     else if(a === 'tt-import'){ setTtFab(false); openModal(importChooserModal()); }
     else if(a === 'preview-tt-theme'){
       const theme = TT_THEMES.find(t => t.id === el.dataset.theme);
