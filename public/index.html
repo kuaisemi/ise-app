@@ -9280,7 +9280,9 @@ function buildingsByUsage(){
 function renderBuildingPopHtml(selected){
   const list = buildingsByUsage();
   const opt = b => `<button type="button" class="bldg-opt ${b === selected ? 'on' : ''}" data-action="pick-bldg" data-bldg="${escapeHtml(b)}"><span>${escapeHtml(b)}</span>${b === selected ? '<i>✓</i>' : ''}</button>`;
-  return `<div class="bldg-pop" style="display:none;">
+  // data-no-anim: 화면 전체의 "display:none 이 걸리면 되돌려 놓고 한 번 더 흐려지게" 하는 공통 처리(hideAnimated)를 이 목록에는 쓰지 않는다.
+  // 목록은 자기 애니메이션으로 닫는데, 공통 처리가 또 끼면 닫힌 직후 목록이 한 번 더 나타났다 사라진다.
+  return `<div class="bldg-pop" data-no-anim="1" style="display:none;">
     ${list.map(opt).join('')}
     <button type="button" class="bldg-opt bldg-custom ${selected === '__custom__' ? 'on' : ''}" data-action="pick-bldg" data-bldg="__custom__"><span>기타 (직접 입력)</span>${selected === '__custom__' ? '<i>✓</i>' : ''}</button>
   </div>`;
