@@ -297,7 +297,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261221d'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261221e'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -885,10 +885,12 @@ let myPos=null;
 const llU=(la,lo)=>({x:(lo-B.W)/(B.E-B.W)*MW,y:(B.N-la)/(B.N-B.S)*MH});
 // 학과 앱(APK) 안에서 열렸는지, 그 앱이 위치 권한을 가진 새 버전(0.7.0 / 180 이상)인지. 예전 APK에는 위치 권한 자체가 없어서
 // 브라우저 위치를 물어봐도 항상 실패한다 — 그럴 땐 새 APK를 설치하라고 알린다. 새 APK는 WidgetBridge.nativeInfo가 있다.
-function hostApp(){ try{ const P=window.parent&&window.parent!==window&&window.parent.Capacitor; if(!P||!(P.isNativePlatform&&P.isNativePlatform())) return null;
-  const wb=P.Plugins&&P.Plugins.WidgetBridge; return { hasLocation: !!(wb&&typeof wb.nativeInfo==='function') } }catch(_){ return null } }
-function locate(){ return new Promise(res=>{
-  const host=hostApp();
+async function hostApp(){ try{ const P=window.parent&&window.parent!==window&&window.parent.Capacitor; if(!P||!(P.isNativePlatform&&P.isNativePlatform())) return null;
+  // Capacitor 플러그인은 없는 메서드도 "있는 것처럼" 보이므로, 실제로 불러 보고 거절되면(예전 APK) 위치 권한이 없는 앱으로 본다.
+  const wb=P.Plugins&&P.Plugins.WidgetBridge; let has=false; try{ const r=await wb.nativeInfo(); has=!!(r&&r.location) }catch(_){ has=false }
+  return { hasLocation: has } }catch(_){ return null } }
+function locate(){ return new Promise(async res=>{
+  const host=await hostApp();
   if(host&&!host.hasLocation){ toast('위치 기능을 쓰려면 새 앱(APK)을 설치해 주세요. 앱의 "새 버전 있어요" 안내에서 받을 수 있어요',4500); return res(null) }
   if(!navigator.geolocation){ toast('이 기기에서는 위치를 알 수 없어요'); return res(null) }
   navigator.geolocation.getCurrentPosition(p=>{ const la=p.coords.latitude, lo=p.coords.longitude;
