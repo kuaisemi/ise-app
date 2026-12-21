@@ -17520,7 +17520,12 @@ function lockSheetScroll(pop, ms){
   sheet.style.overflowY = 'hidden';
   sheet.scrollTop = top;
   clearTimeout(sheet.__lockT);
-  sheet.__lockT = setTimeout(()=>{ sheet.style.overflowY = ''; sheet.scrollTop = top; }, ms);
+  // 잠금이 풀릴 때 원래 위치로 되돌리되, 그 사이 입력칸에 포커스가 갔으면(키패드가 올라와 화면이 따라 올라간 상태) 되돌리지 않는다.
+  sheet.__lockT = setTimeout(()=>{
+    sheet.style.overflowY = '';
+    const ae = document.activeElement;
+    if(!(ae && sheet.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) sheet.scrollTop = top;
+  }, ms);
 }
 function openBldgPop(pop, up){
   lockSheetScroll(pop, 700);
@@ -17548,6 +17553,42 @@ function closeBldgPop(pop, instant){
   lockSheetScroll(pop, 260 + n * 28 + 60);
   setTimeout(()=>{ pop.style.display = 'none'; pop.classList.remove('rolling-out'); pop.__closing = false; }, 260 + n * 28);
 }
+// 모달(시트) 안의 입력칸에 포커스가 가면, 키패드가 올라온 뒤 그 칸이 키패드에 가려지지 않게 시트를 끌어올리고 스크롤한다.
+// 키패드가 화면 크기를 줄이는 기기(adjustResize)에선 스크롤만, 줄이지 않고 위에 덮는 기기에선 시트 자체를 키패드 높이만큼 띄운다.
+function revealFieldAboveKeyboard(el){
+  const sheet = el.closest && el.closest('.modal-sheet');
+  if(!sheet) return;
+  const run = ()=>{
+    if(document.activeElement !== el) return;
+    const vv = window.visualViewport;
+    const visBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const sr = sheet.getBoundingClientRect();
+    const overlay = Math.max(0, Math.ceil(sr.bottom - visBottom));
+    const full = /\b(tab-wide|tt-split-p)\b/.test(document.documentElement.className);
+    if(overlay > 0){
+      if(full) sheet.style.paddingBottom = `calc(24px + var(--safe-bottom) + ${overlay}px)`;
+      else { sheet.style.marginBottom = overlay + 'px'; sheet.style.maxHeight = Math.max(200, Math.min(window.innerHeight * 0.88, visBottom - 48)) + 'px'; }
+    }
+    const r = el.getBoundingClientRect(), s2 = sheet.getBoundingClientRect();
+    const bottomLimit = Math.min(s2.bottom, visBottom) - 24, topLimit = Math.max(s2.top, 0) + 16;
+    if(r.bottom > bottomLimit) sheet.scrollTop += r.bottom - bottomLimit;
+    else if(r.top < topLimit) sheet.scrollTop -= topLimit - r.top;
+  };
+  [80, 260, 520, 900].forEach(ms => setTimeout(run, ms));
+}
+function resetSheetKeyboardLift(sheet){
+  if(!sheet) return;
+  sheet.style.marginBottom = ''; sheet.style.paddingBottom = ''; sheet.style.maxHeight = '';
+}
+document.addEventListener('focusin', (e)=>{
+  const t = e.target;
+  if(t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && !/^(checkbox|radio|button|range|color|file|hidden)$/.test(t.type || '')) revealFieldAboveKeyboard(t);
+});
+document.addEventListener('focusout', (e)=>{
+  const sheet = e.target && e.target.closest && e.target.closest('.modal-sheet');
+  if(!sheet) return;
+  setTimeout(()=>{ const ae = document.activeElement; if(!(ae && sheet.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) resetSheetKeyboardLift(sheet); }, 200);
+});
 // 건물 목록은 바깥을 누르면 닫는다.
 document.addEventListener('click', (e)=>{
   if(e.target.closest && e.target.closest('.bldg-pop, .bldg-btn')) return;
@@ -18416,10 +18457,12 @@ document.addEventListener('click', async (e)=>{
       const detail = card.querySelector('[name="slot_roomDetail"]'), customIn = card.querySelector('[name="slot_roomCustom"]');
       if(detail) detail.style.display = custom ? 'none' : '';
       if(customIn) customIn.style.display = custom ? '' : 'none';
-      closeBldgPop(card.querySelector('.bldg-pop'));
+      // 고른 뒤에는 목록을 애니메이션 없이 바로 닫는다 — 닫히는 동안 키패드가 올라오며 화면이 움직여서 목록이 한 번 더 펼쳐졌다 꺼지는 것처럼 보였다.
+      const bpop = card.querySelector('.bldg-pop');
+      if(bpop){ const sh = bpop.closest('.modal-sheet'); if(sh){ clearTimeout(sh.__lockT); sh.style.overflowY = ''; } closeBldgPop(bpop, true); }
       card.querySelector('.bldg-btn').classList.remove('open');
       const focusEl = custom ? customIn : detail;
-      if(focusEl && !focusEl.value) focusEl.focus({ preventScroll:true });
+      if(focusEl && !focusEl.value) focusEl.focus();
     }
     else if(a === 'pick-schedule-color'){
       document.querySelectorAll('#schedule-swatches-wrap .swatch').forEach(s => {
