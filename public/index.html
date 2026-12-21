@@ -2398,7 +2398,7 @@ const APP = document.getElementById('app');
 // 앱 안쪽(하단·패치노트·업데이트 확인)에 보이는 버전. 화면 패치를 낼 때마다 올린다(Beta 0.4.1, Beta 0.4.2 …).
 // 안드로이드 앱(APK) 자체의 버전 이름(설정 > 앱 정보에 보이는 값)은 android/app/build.gradle의 versionName이고,
 // 그쪽은 'Beta'만 둔다. APK 안에 박혀 있어서 새 APK를 낼 때만 바뀐다.
-const APP_VERSION = 'Beta 0.6.4';
+const APP_VERSION = 'Beta 0.7.0';
 // 패치노트 항목의 version과 APP_VERSION을 계열 이름(Beta/Alpha)을 뗀 숫자로 맞춰 비교한다.
 function patchNotesFor(v){ const num = x => String(x).replace(/^(Beta|Alpha) +/, ''); return PATCH_NOTES.find(p => num(p.version) === num(v)); }
 // android/app/build.gradle의 versionCode와 항상 같이 올려야 한다. GitHub 릴리즈 태그(v160 등)와
@@ -2407,6 +2407,13 @@ const ANDROID_VERSION_CODE = 179;
 // 게시판 글을 "공지로 올리면" 공지사항·홈에 머무는 시간. (함수에서 쓰이므로 top-level const는 파일 위쪽에 둔다 — TDZ 방지)
 const ANNOUNCE_MS = 24*60*60*1000;
 const PATCH_NOTES = [
+  { version:'Beta 0.7.0', date:'2026-12-21', summary:'방학 셔틀, 새 학기 자동 전환, 학식 방학 알림!', items:[
+    { title:'계절학기 셔틀', text:'셔틀버스 탭에 "정규 시간표 | 방학 (계절학기)" 전환이 생겼어요. 겨울·여름 계절학기 기간에는 방학 시간표(월~목, 일요일)로 카운트다운이 돌아가고, 기간은 학사일정에 맞춰 해마다 자동으로 잡혀요' },
+    { title:'새 학기 자동 전환', text:'새 학기가 시작되면(1학기 1/25, 2학기 7/25부터) 시간표 탭이 새 학기로 한 번 넘어가요. 새 시간표를 아직 안 만들었어도 지난 학기가 아니라 새 학기 화면이 보여요' },
+    { title:'학식 알림 · 방학', text:'알림 설정 > 학식에 "방학 중에도 받기"가 생겼어요. 꺼 두면(기본) 방학 중에는 학식 알림이 오지 않아요. 방학은 학사일정의 방학 시작 · 개강 날짜로 판단해요' },
+    { title:'수업 시간대 복사', text:'수업 추가 · 수정 화면에서 시간대 카드의 "복사"를 누르면 그 시간대가 바로 아래에 하나 더 생겨요. 요일이나 시간만 바꿔 쓰면 돼요' },
+    { title:'고친 것', text:'강의실 칸을 눌러도 키패드에 가려지지 않게 화면이 올라와요. 건물 목록을 닫으면 한 번 더 나타났다 사라지던 문제도 고쳤어요' },
+  ] },
   { version:'Beta 0.6.4', date:'2026-12-06', summary:'하트 좋아요, 옆으로 넘기는 탭, 내 맘대로 인사 카드!', items:[
     { title:'하트 좋아요', text:'따봉이 하트로 바뀌었어요. 누르면 작은 하트들이 뿅뿅 튀어나와요' },
     { title:'탭을 옆으로 넘기기', text:'학사정보 · 학생사회에서 화면을 잡고 옆으로 끌면 옆 탭으로 넘어가요. 사진 넘기듯 옆 화면이 따라 들어와요' },
