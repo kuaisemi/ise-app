@@ -1129,6 +1129,11 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 @keyframes bldgItemOutUp{from{opacity:1; transform:none;} to{opacity:0; transform:translateY(8px);}}
 /* 건물 목록: 버튼 아래에 겹쳐 뜨는 세로 목록(카드 높이는 그대로) */
 .bldg-anchor{position:relative;}
+/* 학생사회 > 지도: 지도 칸이 탭 아래부터 하단 메뉴 위까지 꽉 찬다(높이는 fitFoodFrame이 맞춤) */
+main.food-on{padding-bottom:0 !important; overflow:hidden;}
+.food-wrap{margin:0 -16px; overflow:hidden;}
+.food-frame{display:block; width:100%; height:70vh; border:0; background:#f4f5f7;}
+.food-ph{display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:13px; background:var(--surface-2);}
 .bldg-pop{position:absolute; left:0; top:calc(100% + 4px); z-index:30; width:max-content; min-width:58%; max-width:100%; max-height:300px; overflow-y:auto; padding:4px; border-radius:14px; background:var(--surface); border:1px solid var(--border-light, var(--border)); box-shadow:0 10px 28px rgba(0,0,0,.4);}
 .bldg-opt{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 12px; border:none; border-radius:10px; background:transparent; color:var(--text); font-size:13px; font-weight:600; font-family:var(--font-display); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent;}
 .bldg-pop.up{top:auto; bottom:calc(100% + 4px);}
@@ -2407,7 +2412,9 @@ const ANDROID_VERSION_CODE = 179;
 // 게시판 글을 "공지로 올리면" 공지사항·홈에 머무는 시간. (함수에서 쓰이므로 top-level const는 파일 위쪽에 둔다 — TDZ 방지)
 const ANNOUNCE_MS = 24*60*60*1000;
 const PATCH_NOTES = [
-  { version:'Beta 0.7.0', date:'2026-12-21', summary:'방학 셔틀, 새 학기 자동 전환, 학식 방학 알림!', items:[
+  { version:'Beta 0.7.0', date:'2026-12-21', summary:'밥집 지도가 생기고 학생사회가 단순해졌어요!', items:[
+    { title:'밥집 지도', text:'학생사회 맨 앞에 "지도"가 생겼어요. 조치원 밥집 · 카페 · 술집 · 편의점 · 프린터를 지도에서 찾고, 검색 · 종류별 보기 · 내 위치 · "뭐 먹지?" 뽑기를 쓸 수 있어요. 리뷰 · 가봤어요 · 제안은 아직 이 기기에만 저장돼요' },
+    { title:'학생사회 정리', text:'학생사회가 "지도 | 공지사항" 두 개로 줄었어요. 공지사항에서 게시글과 투표를 한 번에 보고, 진행 중인 투표는 맨 위에 떠요. 구인글은 없어졌어요' },
     { title:'계절학기 셔틀', text:'셔틀버스 탭에 "정규 시간표 | 방학 (계절학기)" 전환이 생겼어요. 겨울·여름 계절학기 기간에는 방학 시간표(월~목, 일요일)로 카운트다운이 돌아가고, 기간은 학사일정에 맞춰 해마다 자동으로 잡혀요' },
     { title:'새 학기 자동 전환', text:'새 학기가 시작되면(1학기 1/25, 2학기 7/25부터) 시간표 탭이 새 학기로 한 번 넘어가요. 새 시간표를 아직 안 만들었어도 지난 학기가 아니라 새 학기 화면이 보여요' },
     { title:'학식 알림 · 방학', text:'알림 설정 > 학식에 "방학 중에도 받기"가 생겼어요. 꺼 두면(기본) 방학 중에는 학식 알림이 오지 않아요. 방학은 학사일정의 방학 시작 · 개강 날짜로 판단해요' },
@@ -3235,7 +3242,7 @@ const BUILDINGS = ['가속기ICT융합관','과학기술1관','과학기술2관'
 
 const state = {
   user: null, authMode: 'login', signupRole: 'student',
-  view: 'home', infoTab: 'calendar', councilTab: 'notice',
+  view: 'home', infoTab: 'calendar', councilTab: 'map',
   mealDate: null, calendarMonth: null, selectedExamDate: null,
   showCouncilEvents: true,
   showAcademicEvents: true,
@@ -5793,14 +5800,14 @@ function tabPreviewHtml(view, key){
   const prop = view === 'info' ? 'infoTab' : 'councilTab';
   const prev = state[prop];
   try{
-    state[prop] = key;
+    state[prop] = key; state.__tabPreview = true;
     const d = document.createElement('div');
     d.innerHTML = view === 'info' ? renderInfo() : renderCouncil();
     const bar = d.querySelector('.subtabs'); if(bar) bar.remove();
     d.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));   // 진짜 화면과 id가 겹치지 않게
     return d.innerHTML;
   }catch(e){ return ''; }
-  finally{ state[prop] = prev; }
+  finally{ state[prop] = prev; state.__tabPreview = false; }
 }
 if(!window.__tabSwipeBound){
   window.__tabSwipeBound = true;
@@ -6258,8 +6265,8 @@ function routeNotificationTap(category, data){
   if(['notice','poll','recruit'].includes(category)){ invalidateDailyShared(); refreshShared(true).then(()=>renderMain()).catch(()=>{}); }
   if(category==='link'){ openSharedLink(data); return; }
   if(category==='notice'){ state.view='council'; state.councilTab='notice'; renderShell(); }
-  else if(category==='poll'){ state.view='council'; state.councilTab='poll'; renderShell(); }
-  else if(category==='recruit'){ state.view='council'; state.councilTab='recruitment'; renderShell(); }
+  else if(category==='poll'){ state.view='council'; state.councilTab='notice'; renderShell(); }
+  else if(category==='recruit'){ state.view='council'; state.councilTab='notice'; renderShell(); }
   else if(category==='meal'){ state.view='info'; state.infoTab='meal'; renderShell(); }
   else if(category==='timetable'){ state.view='timetable'; renderShell(); }
   else if(category==='chat'){ openSocialTab(); }
@@ -7753,7 +7760,8 @@ function closeWebPatchPopup(){
 }
 // 같은 버전 안에서 패치노트를 크게 고쳐 다시 보여 주고 싶을 때 이 숫자를 올린다(버전은 그대로 두고 한 번 더 뜬다).
 // 2: 0.6.4 노트를 밤새 고쳐 쓴 뒤, 일찍 받은 사람에게도 완성본과 인사 카드 ? 안내를 다시 보여 줌(2026-12-06).
-const PATCH_NOTES_REV = 2;
+const PATCH_NOTES_REV = 3;
+// 3: 0.7.0을 낸 뒤 같은 날 밥집 지도 · 학생사회 개편을 더해 노트를 다시 보여 줌(2026-12-21).
 function maybeShowWebPatchNotes(){
   // 설치형 앱(APK)도 이제 새 화면을 자동으로 받아(OTA) 조용히 바뀌므로, 웹과 똑같이 새 버전으로 처음 들어왔을 때 한 번 띄운다
   if(patchPopupShownThisLoad) return;
@@ -8105,7 +8113,9 @@ function renderMain(){
   // 20~21시 사이거나 그 이상이면 여백이 거의 없어서 넣으면 넘칠 수 있으니 뺀다.
   const showTtFooter = state.view==='timetable' && timetableVisibleEnd() <= 19*60;
   const inFriendDetail = state.view==='council' && state.councilTab==='social' && state.friendsUI && state.friendsUI.screen==='detail';
-  const skipFooter = state.view==='mypage' || inFriendDetail || (state.view==='timetable' && (!showTtFooter || isWideUI()));
+  const foodOn = state.view==='council' && state.councilTab==='map';
+  el.classList.toggle('food-on', foodOn);
+  const skipFooter = foodOn || state.view==='mypage' || inFriendDetail || (state.view==='timetable' && (!showTtFooter || isWideUI()));
   {
     const order = ['home','timetable','info','council','mypage'];
     const prev = el.dataset.view, cur = state.view;
@@ -11870,29 +11880,59 @@ function renderLikeUI(item, itemType, shareKind){
 }
 
 /* ===== 학생사회 ===== */
+// 0.7.x 개편: 학생사회는 [지도 | 공지사항] 두 개. 지도가 맨 앞(기본)이고, 공지사항에 게시판(모든 글·검색·글쓰기)과 투표를 합쳤다.
+// 구인글은 화면에서 뺐다(데이터는 그대로 둔다). 예전 탭 이름(board/poll/recruitment)으로 들어오면 공지사항으로 보낸다.
+const COUNCIL_TABS = [['map','지도'],['notice','공지사항']];
 function renderCouncil(){
-  // 게시판은 누구나 읽지만 글쓰기는 학생회만 — 학생 글쓰기는 실명 노출·욕설 등 문제로 없앴다.
-  const tabs = [['notice','공지사항'],['board','게시판'],['poll','투표'],['recruitment','구인글']];
-  const valid = tabs.some(([k])=>k===state.councilTab);
-  if(!valid) state.councilTab='notice';
+  const tabs = COUNCIL_TABS;
+  if(!tabs.some(([k])=>k===state.councilTab)) state.councilTab = (state.councilTab==='board'||state.councilTab==='poll'||state.councilTab==='recruitment') ? 'notice' : 'map';
   const labels = tabs.map(([k,l])=>`<div class="subtab ${state.councilTab===k?'active':''}" data-action="council-tab" data-tab="${k}">${l}</div>`).join('');
+  const t = state.councilTab;
   if(isWideUI()){
-    const t = state.councilTab;
     const wtabs = tabs.map(([k,l])=>({ key:k, label:l, action:'council-tab', on:t===k }));
-    if(t==='notice'){
-      // 진행 중인 투표가 있으면 공지 오른쪽에 붙여서 같이 보여준다. 없으면 공지만.
-      const hasPoll = live(state.polls).some(p=>!isPollEnded(p));
-      return hasPoll ? wideSplitHtml(wtabs, t, `<div class="wide-col">${renderNoticeTab({ noPolls:true })}</div><div class="wide-col">${renderPollTab()}</div>`, 'dual')
-                     : wideSplitHtml(wtabs, t, renderNoticeTab(), 'single');
-    }
-    return wideSplitHtml(wtabs, t, t==='board' ? renderBoardTab() : (t==='poll' ? renderPollTab() : renderRecruitmentTab()), t==='board' ? 'single center' : 'single');
+    if(t==='map') return wideSplitHtml(wtabs, t, renderFoodMapTab(), 'single');
+    // 진행 중인 투표가 있으면 게시글 오른쪽에 투표를 붙여서 같이 보여준다.
+    const hasPoll = live(state.polls).some(p=>!isPollEnded(p));
+    return hasPoll ? wideSplitHtml(wtabs, t, `<div class="wide-col">${renderBoardTab()}</div><div class="wide-col">${renderPollTab()}</div>`, 'dual')
+                   : wideSplitHtml(wtabs, t, renderMergedNoticeTab(), 'single center');
   }
-  let body='';
-  if(state.councilTab==='notice') body=renderNoticeTab();
-  else if(state.councilTab==='board') body=renderBoardTab();
-  else if(state.councilTab==='poll') body=renderPollTab();
-  else if(state.councilTab==='recruitment') body=renderRecruitmentTab();
+  const body = t==='map' ? renderFoodMapTab() : renderMergedNoticeTab();
   return `<div class="subtabs">${labels}</div>${body}`;
+}
+// 공지사항(합친 화면): 진행 중인 투표가 있으면 맨 위에, 그 아래 게시글(검색·분류·글쓰기), 지난 투표·투표 만들기는 맨 아래.
+function renderMergedNoticeTab(){
+  const active = live(state.polls).some(p=>!isPollEnded(p));
+  const anyPoll = live(state.polls).length > 0;
+  const pollSec = `<div class="section-title" id="merged-polls">투표</div>${renderPollTab()}`;
+  return `${active ? pollSec + '<div style="height:14px;"></div>' : ''}
+    <div class="section-title">게시글</div>
+    ${renderBoardTab()}
+    ${(!active && (anyPoll || canPoll())) ? '<div style="height:14px;"></div>' + pollSec : ''}`;
+}
+// 밥집 지도: 따로 만든 지도 화면(food/index.html)을 그대로 띄운다. 지도는 손가락 움직임·그리기를 많이 해서
+// 앱 화면과 섞지 않고 칸(iframe) 안에서 돌린다. 높이는 위쪽 탭 아래부터 하단 메뉴 위까지 꽉 채운다(fitFoodFrame).
+function renderFoodMapTab(){
+  if(state.__tabPreview) return `<div class="food-wrap"><div class="food-frame food-ph">지도</div></div>`;   // 옆으로 끌 때 보이는 미리보기에는 지도를 띄우지 않는다
+  setTimeout(fitFoodFrame, 0);
+  return `<div class="food-wrap"><iframe class="food-frame" id="food-frame" src="food/index.html" title="밥집 지도" allow="geolocation" loading="eager"></iframe></div>`;
+}
+function fitFoodFrame(){
+  const f = document.getElementById('food-frame');
+  if(!f) return;
+  const vv = window.visualViewport;
+  const vh = vv ? vv.height : window.innerHeight;
+  const nav = document.querySelector('.bottomnav');
+  const floating = document.documentElement.classList.contains('tab-ui');   // 태블릿: 하단 메뉴가 떠 있는 알약이라 지도는 바닥까지
+  const navTop = (nav && !floating) ? nav.getBoundingClientRect().top : vh;
+  const top = f.getBoundingClientRect().top;
+  // 본문(main)에 글자 크기 배율(zoom)이 걸려 있어 화면에서 잰 길이를 배율로 나눠야 실제 높이가 맞는다
+  const m = f.closest('main'); const z = (m && parseFloat(getComputedStyle(m).zoom)) || 1;
+  f.style.height = Math.max(240, Math.floor((Math.min(navTop, vh) - top) / z)) + 'px';
+}
+if(!window.__foodFitBound){
+  window.__foodFitBound = true;
+  window.addEventListener('resize', ()=>setTimeout(fitFoodFrame, 50));
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', ()=>setTimeout(fitFoodFrame, 50));
 }
 
 // 공지 사진은 여러 장(최대 3장)을 지원한다. 예전 공지는 imageUrl(단일) 필드로 저장돼 있어서
@@ -17547,7 +17587,7 @@ async function openSharedLink(data){
   const find = ()=> data.kind === 'poll' ? live(state.polls).find(p=>p.id===data.id) : (data.kind === 'recruitment' ? live(state.recruitmentPosts).find(r=>r.id===data.id) : visibleNotices().find(n=>n.id===data.id));
   if(!find()){ invalidateDailyShared(); await refreshShared(true).catch(()=>{}); }
   if(!find()){ toast('삭제되었거나 볼 수 없는 글이에요'); return; }
-  state.view = 'council'; state.councilTab = data.kind === 'poll' ? 'poll' : (data.kind === 'recruitment' ? 'recruitment' : 'board');
+  state.view = 'council'; state.councilTab = 'notice';
   renderShell();
   setTimeout(()=>{
     const el = document.getElementById((data.kind === 'poll' ? 'poll-' : (data.kind === 'recruitment' ? 'rec-' : 'post-')) + data.id);
@@ -17865,7 +17905,7 @@ document.addEventListener('click', async (e)=>{
       // 이미 그 탭에 있는 채로 하단 탭을 또 누르면 첫 번째 하위 탭(학사일정 / 공지사항)으로 돌아간다.
       // 다른 탭에서 넘어올 때는 보고 있던 하위 탭을 그대로 유지한다.
       if(retap && state.view === 'info') state.infoTab = 'calendar';
-      if(retap && state.view === 'council') state.councilTab = 'notice';
+      if(retap && state.view === 'council') state.councilTab = 'map';
       document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
       renderMain();
       // 서버에서 새로 받은 문서가 있을 때만 다시 그린다(바뀐 게 없는데 매번 다시 그리면 화면이 깜빡이고 스크롤이 튄다)
@@ -17903,7 +17943,7 @@ document.addEventListener('click', async (e)=>{
       if(state.councilTab === 'social'){ await refreshFriendsData(); setupFriendsModalListeners(); }
       else { teardownSocialTab(); }
     }
-    else if(a === 'go-poll-page'){ state.view = 'council'; state.councilTab = 'poll'; renderShell(); }
+    else if(a === 'go-poll-page'){ state.view = 'council'; state.councilTab = 'notice'; renderShell(); setTimeout(()=>{ const m = document.getElementById('merged-polls'); if(m) m.scrollIntoView({ block:'start', behavior:'smooth' }); }, 80); }
     else if(a === 'seg-pick'){
       const wrap = el.closest('.seg-picker');
       if(wrap){
@@ -17971,7 +18011,7 @@ document.addEventListener('click', async (e)=>{
         }
       }
     }
-    else if(a === 'go-recruitment-tab'){ state.view = 'council'; state.councilTab = 'recruitment'; renderShell(); }
+    else if(a === 'go-recruitment-tab'){ state.view = 'council'; state.councilTab = 'notice'; renderShell(); }
     else if(a === 'go-notice-tab'){ state.view = 'council'; state.councilTab = 'notice'; renderShell(); }
     else if(a === 'go-my-tab'){ state.view = 'mypage'; renderShell(); }
     else if(a === 'rail-me'){ if(state.view !== 'mypage'){ state.view = 'mypage'; renderShell(); } openAvatarEditor(); }
@@ -18825,7 +18865,7 @@ document.addEventListener('click', async (e)=>{
     else if(a === 'link-insert-apply'){ applyLinkInsert(); }
     else if(a === 'toggle-post-pick'){ const pn = document.getElementById('poll-post-panel'); if(pn) pn.classList.toggle('open'); const bt = document.getElementById('poll-post-btn'); if(bt) bt.classList.toggle('open'); }
     else if(a === 'pick-post'){ pickLinkedPost(el.dataset.id || ''); }
-    else if(a === 'go-board-tab'){ state.view = 'council'; state.councilTab = 'board'; renderShell(); }
+    else if(a === 'go-board-tab'){ state.view = 'council'; state.councilTab = 'notice'; renderShell(); }
     else if(a === 'add-poll'){ openModal(pollModal()); updatePollOptionUI(); }
     else if(a === 'add-poll-option'){
       const wrap = document.getElementById('poll-options-wrap');
