@@ -9305,7 +9305,10 @@ function renderSlotHtml(slot, index, total){
     <div class="slot-item-card" data-idx="${index}" style="background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px; margin-bottom:8px;">
       <div class="row-between" style="margin-bottom:6px;">
         <span style="font-size:11.5px; font-weight:800; color:var(--teal);">시간대 ${index+1}</span>
-        ${total>1 ? `<button type="button" class="btn btn-danger btn-sm" data-action="del-slot" data-idx="${index}" style="width:auto; padding:2px 6px; font-size:12px;">삭제</button>` : ''}
+        <span style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-ghost btn-sm" data-action="copy-slot" data-idx="${index}" style="width:auto; padding:2px 6px; font-size:12px;">복사</button>
+          ${total>1 ? `<button type="button" class="btn btn-danger btn-sm" data-action="del-slot" data-idx="${index}" style="width:auto; padding:2px 6px; font-size:12px;">삭제</button>` : ''}
+        </span>
       </div>
       <div class="field" style="margin-bottom:8px;">
         <label>요일 · 수업 시간 (시작 ~ 종료)</label>
@@ -9424,7 +9427,6 @@ function classModal(cls){
       </div>
       <div id="slots-container">${slots.map((s, i) => renderSlotHtml(s, i, slots.length)).join('')}</div>
       <div class="modal-actions">
-        ${isEdit ? `<button type="button" class="btn btn-ghost" data-action="copy-class-group" data-group-id="${escapeHtml(groupId)}">복사</button>` : ''}
         ${isEdit ? `<button type="button" class="btn btn-danger" data-action="delete-class-group" data-group-id="${escapeHtml(groupId)}">강의 삭제</button>` : ''}
         <button type="submit" class="btn btn-primary">${isEdit ? '수정 내용 저장' : '시간표 등록'}</button>
       </div>
@@ -16729,19 +16731,6 @@ async function handleClassSubmit(fd){
   saveResultToast(ok, '시간표가 저장되었습니다');
 }
 
-// 같은 시간표 안에 이 강의를 그대로 하나 더 만든다(시간대 전부). 복사본의 수정 화면을 바로 열어 고칠 수 있게 한다.
-async function copyClassGroup(groupId){
-  const src = (state.timetable || []).filter(c => (c.groupId ? c.groupId === groupId : c.id === groupId));
-  if(!src.length){ toast('복사할 강의를 찾지 못했어요'); return; }
-  const newGroup = 'grp_' + uid();
-  const copies = src.map(c => ({ ...c, id: uid(), groupId: newGroup }));
-  const next = [...state.timetable, ...copies];
-  const ok = await saveTimetable(state.user.uid, next);
-  state.timetable = next;
-  renderMain();
-  saveResultToast(ok, '강의를 복사했어요');
-  if(ok) openClassEditor(copies[0].id);
-}
 async function deleteClassGroup(groupId){
   if(!await showConfirm('이 강의의 모든 시간대를 삭제할까요?')) return;
   const next = state.timetable.filter(c => c.groupId !== groupId && c.id !== groupId);
@@ -18371,7 +18360,6 @@ document.addEventListener('click', async (e)=>{
     else if(a === 'add-class'){ setTtFab(false); openModal(classModal(null)); setupClassModalListeners(); }
     else if(a === 'edit-class'){ openClassEditor(el.dataset.id); }
     else if(a === 'delete-class-group'){ await deleteClassGroup(el.dataset.groupId); }
-    else if(a === 'copy-class-group'){ await copyClassGroup(el.dataset.groupId); }
     else if(a === 'tt-import'){ setTtFab(false); openModal(importChooserModal()); }
     else if(a === 'preview-tt-theme'){
       const theme = TT_THEMES.find(t => t.id === el.dataset.theme);
@@ -18516,6 +18504,18 @@ document.addEventListener('click', async (e)=>{
       el.classList.add('selected'); el.innerHTML = '✓';
       const inp = document.getElementById('class-text-color-input');
       if(inp) inp.value = el.dataset.color;
+    }
+    else if(a==='copy-slot'){
+      // 이 시간대(요일·시간·강의실)를 그대로 하나 더 만들어 바로 아래에 끼운다. 요일이나 시간만 바꿔 쓰면 된다.
+      const idx=parseInt(el.dataset.idx,10);
+      const c=document.getElementById('slots-container');
+      if(!c) return;
+      const slots=readCurrentFormSlots();
+      if(!slots[idx]) return;
+      slots.splice(idx+1, 0, { ...slots[idx] });
+      c.innerHTML = slots.map((s,i)=>renderSlotHtml(s,i,slots.length)).join('');
+      const cards = c.querySelectorAll('.slot-item-card');
+      if(cards[idx+1]){ popInEl(cards[idx+1]); try{ cards[idx+1].scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(_){} }
     }
     else if(a==='del-slot'){
       const idx=parseInt(el.dataset.idx,10);
