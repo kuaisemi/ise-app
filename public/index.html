@@ -10591,15 +10591,13 @@ function shuttleRestRunEnd(dateStr){
   }
   return end;
 }
-// 계절학기(방학) 셔틀 — 학생생활지원팀 안내문(2026학년도 겨울 계절학기)을 그대로 옮겼다. 기간 안에서는 정규 시간표 대신 이 표로 돈다.
-// 다음 계절학기 안내가 나오면 이 목록에 한 항목을 더하면 된다(from~to 기간, 평일 운행 요일, 일요일 운행 날짜, 회차 표).
-const SHUTTLE_SEASONAL = [
+// 계절학기(방학) 셔틀 — 학생생활지원팀 안내문(2026학년도 겨울 계절학기)의 회차표. 시간표는 매년 같아서 틀로 두고,
+// 기간만 해마다 계산한다: 시작 = 학사일정의 "겨울 계절수업 개강"(없으면 12/20 이후 첫 월요일), 끝 = 시작 + 24일(4주 차 목요일).
+// 일요일 운행일 = 시작 전날부터 7일 간격 4번. 평일은 월~목만 돈다.
+const SHUTTLE_SEASON_TEMPLATES = [
   {
-    id: '2026-winter',
-    label: '2026학년도 겨울 계절학기',
-    from: '2026-12-21', to: '2027-01-14',              // 안내문의 운행 기간(월 ~ 목)
+    key: 'winter', name: '겨울 계절학기',
     weekdayDows: [1, 2, 3, 4],                         // 월~목
-    sundayDates: ['2026-12-20', '2026-12-27', '2027-01-03', '2027-01-10'],
     weekday: [
       { no:'1', school:'',      jochiwon:'',      osong:'08:30 (조치원역 경유)' },
       { no:'2', school:'',      jochiwon:'08:45', osong:'' },
@@ -10615,11 +10613,38 @@ const SHUTTLE_SEASONAL = [
       { no:'4', school:'20:40', station:'20:50' },
     ],
     notes: ['08:30 오송역 출발은 오송역 6번 출구에서 타고 조치원역을 경유해요.', '17:10 학교 출발은 조치원역을 경유해 오송역이 종점이에요.', '교통 상황에 따라 출·도착 시간이 바뀌거나 배차·운행편이 조절될 수 있어요. 문의 010-5492-8122 (영전관리)'],
+    // 그 해(12월이 속한 해 Y)의 시작일: 학사일정에서 찾고, 없으면 12/20 이후 첫 월요일.
+    startFor(Y){
+      const ev = live(state.calendar).find(e => {
+        const t = String(e.title||'').replace(/\s+/g,'');
+        return /겨울/.test(t) && /계절/.test(t) && /개강/.test(t) && e.startDate >= `${Y}-12-01` && e.startDate <= `${Y+1}-01-20`;
+      });
+      if(ev) return ev.startDate;
+      const d = new Date(Y, 11, 20); d.setDate(d.getDate() + ((8 - d.getDay()) % 7));
+      return fmtDateStr(d);
+    },
   },
 ];
-// 날짜(YYYY-MM-DD)가 속한 계절학기 셔틀 기간. 일요일 운행일이 기간 시작보다 앞서 있으면(12/20) 그날부터 본다.
+// 해당 연도(Y학년도: Y년 12월 시작)의 계절학기 셔틀 기간 하나를 만든다.
+function buildShuttleSeason(tpl, Y){
+  const from = tpl.startFor(Y);
+  const to = shiftDateStr(from, 24);
+  return {
+    id: `${Y}-${tpl.key}`, label: `${Y}학년도 ${tpl.name}`, from, to,
+    weekdayDows: tpl.weekdayDows, weekday: tpl.weekday, sunday: tpl.sunday, notes: tpl.notes,
+    sundayDates: [0,1,2,3].map(k => shiftDateStr(from, -1 + 7*k)),
+  };
+}
+// 오늘 앞뒤 해의 계절학기 기간들(날짜순).
+function shuttleSeasons(){
+  const y = new Date().getFullYear();
+  const out = [];
+  for(const Y of [y-1, y, y+1]) SHUTTLE_SEASON_TEMPLATES.forEach(t => out.push(buildShuttleSeason(t, Y)));
+  return out.sort((a,b)=> a.from < b.from ? -1 : 1);
+}
+// 날짜(YYYY-MM-DD)가 속한 계절학기 셔틀 기간. 일요일 운행일이 기간 시작보다 앞서 있으면(시작 전날) 그날부터 본다.
 function shuttleSeasonFor(dateStr){
-  return SHUTTLE_SEASONAL.find(ss => {
+  return shuttleSeasons().find(ss => {
     const first = [ss.from, ...ss.sundayDates].sort()[0];
     return dateStr >= first && dateStr <= ss.to;
   }) || null;
@@ -10991,12 +11016,10 @@ function shuttleSeasonListHtml(ss, hi){
   const wd = ss.weekday, sun = ss.sunday;
   const osong = shuttleOsongEntries(wd);
   const dueSoon = active ? shuttleOsongDueSoonTime(osong) : null;
-  const dows = ss.weekdayDows.map(d=>DAYS_KO_SHORT[d]).join('~').replace(/^(.)~.*~(.)$/, '$1~$2');
-  const sunDates = ss.sundayDates.map(x=>{ const d = parseDateStr(x); return `${d.getMonth()+1}/${d.getDate()}`; }).join(', ');
   return `
     <div class="card" style="margin-top:8px;">
-      <p style="font-size:12.5px; font-weight:800; margin:0 0 2px; color:var(--text);">${escapeHtml(ss.label)}</p>
-      <p style="font-size:11px; color:var(--text-faint); margin:0 0 12px; line-height:1.6;">운행 기간 ${fmtSeasonDate(ss.from)} ~ ${fmtSeasonDate(ss.to)}<br>운행 요일 ${dows}요일(주 ${ss.weekdayDows.length}일), 일요일은 ${sunDates}</p>
+      <p style="font-size:12.5px; font-weight:800; margin:0; color:var(--text);">${escapeHtml(ss.label)}</p>
+      <div style="height:10px;"></div>
       <p style="font-size:12px; font-weight:700; margin:0 0 4px; color:var(--teal);">월~목 · 학교 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(wd,'school'), hi && hi.school && !hi.school.isSunday ? hi.school.time : null)}
       <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--amber);">월~목 · 조치원역 뒤 출발</p>
@@ -11024,11 +11047,11 @@ function shuttleViewToggleHtml(view){
 function shuttleFullListHtml(){
   const todaySeason = shuttleSeasonFor(fmtDateStr(new Date()));
   const view = state.shuttleView || (todaySeason ? 'season' : 'regular');
-  if(!SHUTTLE_SEASONAL.length) return shuttleRegularListHtml();
   if(view === 'season'){
     // 보고 있는 계절학기: 오늘 기간이면 그것, 아니면 가장 최근(또는 다가오는) 계절학기
     const today = fmtDateStr(new Date());
-    const ss = todaySeason || SHUTTLE_SEASONAL.slice().sort((a,b)=>a.from<b.from?1:-1).find(x=>x.to>=today) || SHUTTLE_SEASONAL[SHUTTLE_SEASONAL.length-1];
+    const all = shuttleSeasons();
+    const ss = todaySeason || all.find(x=>x.to>=today) || all[all.length-1];
     return shuttleViewToggleHtml('season') + shuttleSeasonListHtml(ss, todaySeason ? shuttleNextHighlights() : null);
   }
   return shuttleViewToggleHtml('regular') + shuttleRegularListHtml(!!todaySeason);
