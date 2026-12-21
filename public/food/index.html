@@ -321,7 +321,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261221h'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261221i'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -789,6 +789,12 @@ const up=e=>{ const had=ptrs.delete(e.pointerId); if(!had||ptrs.size) return;
   const rec=trail.filter(v=>n-v.t<90); if(rec.length>1){ const dt=Math.max(16,n-rec[0].t), vx=rec.reduce((a,v)=>a+v.dx,0)/dt, vy=rec.reduce((a,v)=>a+v.dy,0)/dt;
     if(Math.hypot(vx,vy)>0.25){ fling={vx,vy,t:n}; scheduleDraw() } } };
 stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId); two=null; dz=null});
+// 손가락 기록(ptrs)이 실제 손가락 수와 어긋나면(웹뷰에서 손을 뗀 신호가 빠진 경우) 바로잡는다. 어긋난 채로 두면 다음 터치가
+// "두 손가락"이나 "끌기 중"으로 잘못 읽혀 끌기·확대가 안 먹혔다. 터치 이벤트의 손가락 수가 기준이다.
+const syncTouches=e=>{ const n=e.touches?e.touches.length:0; if(!n){ ptrs.clear(); two=null; dz=null; return }
+  while(ptrs.size>n){ const k=ptrs.keys().next().value; ptrs.delete(k); two=null; dz=null } };
+['touchstart','touchmove','touchend','touchcancel'].forEach(t=>stage.addEventListener(t,syncTouches,{passive:true,capture:true}));
+window.addEventListener('blur',()=>{ ptrs.clear(); two=null; dz=null });
 stage.addEventListener('lostpointercapture',e=>{ if(ptrs.has(e.pointerId)) up(e) });   // 뗀 신호 없이 캡처가 풀리면 뗀 것으로 처리
 let wheelAcc=0, wheelT=0;
 stage.addEventListener('wheel',e=>{ e.preventDefault(); const rc=stage.getBoundingClientRect(), n=performance.now(); if(n-wheelT>250) wheelAcc=0; wheelT=n;

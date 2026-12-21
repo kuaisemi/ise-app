@@ -8117,6 +8117,12 @@ function renderMain(){
   const showTtFooter = state.view==='timetable' && timetableVisibleEnd() <= 19*60;
   const inFriendDetail = state.view==='council' && state.councilTab==='social' && state.friendsUI && state.friendsUI.screen==='detail';
   const foodOn = state.view==='council' && state.councilTab==='map';
+  // 지도는 화면을 다시 그릴 때(새 글 확인·알림·테마 등) 칸(iframe)이 새로 만들어져 지도가 처음부터 다시 열리고, 그때 만지던 손가락이 먹히지 않는다.
+  // 이미 지도가 떠 있고 테마가 같으면 지도 칸은 그대로 두고 크기만 다시 맞춘다.
+  if(foodOn){
+    const oldFr = el.querySelector('#food-frame');
+    if(oldFr && el.dataset.view === 'council' && oldFr.dataset.theme === (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark')){ fitFoodFrame(); return; }
+  }
   el.classList.toggle('food-on', foodOn);
   const skipFooter = foodOn || state.view==='mypage' || inFriendDetail || (state.view==='timetable' && (!showTtFooter || isWideUI()));
   {
@@ -11916,7 +11922,7 @@ function renderFoodMapTab(){
   if(state.__tabPreview) return `<div class="food-wrap"><div class="food-frame food-ph">지도</div></div>`;   // 옆으로 끌 때 보이는 미리보기에는 지도를 띄우지 않는다
   setTimeout(fitFoodFrame, 0);
   const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';   // 앱 테마를 지도에 넘긴다
-  return `<div class="food-wrap"><iframe class="food-frame" id="food-frame" src="food/index.html?theme=${theme}" title="밥집 지도" allow="geolocation" loading="eager"></iframe></div>`;
+  return `<div class="food-wrap"><iframe class="food-frame" id="food-frame" data-theme="${theme}" src="food/index.html?theme=${theme}" title="밥집 지도" allow="geolocation" loading="eager"></iframe></div>`;
 }
 function fitFoodFrame(){
   const f = document.getElementById('food-frame');
