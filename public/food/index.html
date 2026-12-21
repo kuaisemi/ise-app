@@ -298,6 +298,9 @@ html.dark .ac li:hover{background:var(--f-surface2)}
 #ibL li.hidh{background:transparent;border:0;padding:8px 2px 0;color:var(--f-dim)}
 #ibL li.hidi{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #ibL li.hidi button{border:1px solid var(--f-border);background:var(--f-surface);color:var(--f-text);border-radius:9px;padding:4px 9px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;flex:none}
+
+html,body{overscroll-behavior:none}
+#topbar .chips{touch-action:pan-x}
 </style>
 </head>
 <body>
@@ -367,7 +370,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261221s'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261221u'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -823,9 +826,12 @@ function zoomAt(f,cx,cy){ anim=null; fling=null;
   view.tx=cx-(cx-view.tx)*r; view.ty=cy-(cy-view.ty)*r; view.s=ns; apply();
 }
 // 포인터: 드래그(관성)/핀치(이동 포함)/탭/두 번 탭/두 번 탭 후 끌기/두 손가락 탭
+let chipDown=false, chipDecided=false;
 const ptrs=new Map(); let moved=0,d0=0,s0=1,down=null,mid=null,two=null,lastTap=null,dz=null,trail=[];
 const local=(x,y)=>{const rc=stage.getBoundingClientRect(); return [x-rc.left,y-rc.top]};
-stage.addEventListener('pointerdown',e=>{ if(e.target.closest('#sheet,#zoom,#attr,#results,#topbar,#rstack,#addBtn,#inboxBtn,#placebar,#pickBtn'))return;
+// 위쪽 칩 줄(#chips)은 화면 폭 전체를 차지해서, 오른쪽 위에서 시작한 끌기가 통째로 무시됐다. 이제 실제 버튼(검색·칩·결과)만 제외하고 빈 곳에서 시작한 끌기는 지도가 받는다.
+stage.addEventListener('pointerdown',e=>{ if(e.target.closest('#sheet,#zoom,#attr,#results,#sbox,#rstack,#addBtn,#inboxBtn,#placebar,#pickBtn'))return;
+  chipDown=!!e.target.closest('#topbar .chip'); chipDecided=false;   // 위쪽 칩 위에서 시작한 터치: 세로로 끌면 지도를 움직이고, 가로로 끌면 칩 줄을 넘기고, 짧게 누르면 칩 선택
   anim=null; fling=null;
   // 새 손가락 첫 터치(isPrimary)면 지난 터치 기록을 비운다. 앱 안(웹뷰)에서는 손을 뗀 신호(pointerup)가 가끔 안 와서
   // 지난 손가락이 남아 있으면, 다음 터치가 "두 손가락"으로 잡혀 끌어도 지도가 안 움직였다.
@@ -838,6 +844,8 @@ stage.addEventListener('pointermove',e=>{ const p=ptrs.get(e.pointerId); if(!p)r
   if(ptrs.size==2){ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y), m=[(a.x+b.x)/2,(a.y+b.y)/2];
     two.move+=Math.abs(d-d0*view.s/s0)+Math.hypot(m[0]-mid[0],m[1]-mid[1]);
     view.tx+=m[0]-mid[0]; view.ty+=m[1]-mid[1]; mid=m; const[cx,cy]=local(m[0],m[1]); zoomAt((s0*d/d0)/view.s,cx,cy); moved=99; return }
+  if(chipDown&&!chipDecided&&down){ const ax=Math.abs(e.clientX-down.x), ay=Math.abs(e.clientY-down.y); if(ax+ay<8) return;
+    chipDecided=true; if(ax>ay){ ptrs.delete(e.pointerId); chipDown=false; return } }   // 가로로 끌면 칩 줄 스크롤에 맡긴다
   const dx=e.clientX-p.x,dy=e.clientY-p.y; moved+=Math.abs(dx)+Math.abs(dy); p.x=e.clientX;p.y=e.clientY;
   if(moved<=6) return;
   if(!dz&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<4&&performance.now()-down.t<400) return;   // 떨림만 있으면 아직 끌기가 아니다
@@ -851,6 +859,8 @@ const up=e=>{ const had=ptrs.delete(e.pointerId); if(!had||ptrs.size) return;
   if(dz){ if(!dz.used&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10){ if(!tapAt(e.clientX,e.clientY)) stepLevel(2,dz.p[0],dz.p[1]) } else if(dz.used) snapLevel(dz.p[0],dz.p[1]); dz=null; lastTap=null; return }
   // 탭 판정: 손가락이 조금 떨리는 정도(합계 이동이 아니라 시작점에서 떨어진 거리 10px 미만 + 0.4초 안)면 탭으로 본다.
   // 예전엔 떨림을 모두 더한 값이 6px만 넘어도 끌기로 봐서, 살짝 누른 게 씹히곤 했다.
+  if(chipDown&&!chipDecided){ chipDown=false; return }   // 칩을 누른 것: 칩의 onclick이 처리하므로 지도 탭(핀 선택)은 하지 않는다
+  chipDown=false;
   if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<10&&n-down.t<400){ const hit=tapAt(e.clientX,e.clientY); lastTap=hit?null:{t:n,x:e.clientX,y:e.clientY}; return }
   lastTap=null;
   const rec=trail.filter(v=>n-v.t<90); if(rec.length>1){ const dt=Math.max(16,n-rec[0].t), vx=rec.reduce((a,v)=>a+v.dx,0)/dt, vy=rec.reduce((a,v)=>a+v.dy,0)/dt;
