@@ -9,9 +9,9 @@ export async function sweepFoodSuggestions(db, read = readPlace, gap = 1500) {
   const first = await db.collection('foodSuggestions').limit(200).get();
   if (first.empty) return 0;
   const inboxRef = db.collection('shared').doc('foodInbox');
-  // 가게 추가에 네이버 링크가 붙어 있으면 그 가게 정보를 읽어 함께 넣는다(하루 최대 20개, 사이를 띄워서)
+  // 보통은 학생이 링크를 붙여넣을 때 앱이 바로 채운다(worker의 /naver-place). 그때 못 읽어 링크만 온 것만 여기서 다시 읽는다(하루 최대 20개).
   const found = new Map();
-  for (const d of first.docs.filter((x) => x.data().type === 'add' && /naver/.test(x.data().link || '')).slice(0, 20)) {
+  for (const d of first.docs.filter((x) => x.data().type === 'add' && x.data().lat === undefined && /naver/.test(x.data().link || '')).slice(0, 20)) {
     const f = await read(d.data().link);
     if (f) found.set(`${d.id}_${d.data().createdAt}`, f);
     await new Promise((r) => setTimeout(r, gap));

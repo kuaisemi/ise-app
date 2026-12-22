@@ -12,6 +12,8 @@
 
 // 앱이 실제로 쓰는 모델만 통과시킨다. 이걸 안 막으면 남이 이 주소로 아무 모델이나
 // (비싼 것 포함) 호출할 수 있다.
+import { readPlace } from '../../notify/place-link.mjs';
+
 const ALLOWED_MODELS = new Set([
   'gemini-3.6-flash',
   'gemini-flash-latest',
@@ -176,6 +178,18 @@ async function handleEverytime(request, origin) {
   }, 200, origin);
 }
 
+// 밥집 지도의 "가게 추가": 네이버 지도 링크 하나를 받아 이름·주소·위치·영업시간만 돌려준다.
+// 정해진 네이버 주소만 열고(notify/place-link.mjs), 로그인한 사람만 쓸 수 있다.
+async function handleNaverPlace(request, env, origin) {
+  const auth = request.headers.get('Authorization') || '';
+  const uid = auth.startsWith('Bearer ') ? await verifyIdToken(auth.slice(7).trim(), env.FIREBASE_API_KEY) : null;
+  if (!uid) return json({ error: { code: 'login', message: '로그인이 필요합니다.' } }, 401, origin);
+  const body = await request.json().catch(() => null);
+  const link = String((body && body.link) || '').slice(0, 300);
+  const place = await readPlace(link);
+  return place ? json({ place }, 200, origin) : json({ error: { code: 'not-found', message: '가게 정보를 읽지 못했어요.' } }, 404, origin);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -189,6 +203,12 @@ export default {
         return json({ error: { message: 'POST만 허용됩니다.' } }, 405, origin);
       }
       return handleEverytime(request, origin);
+    }
+    if (pathname === '/naver-place') {
+      if (request.method !== 'POST') {
+        return json({ error: { message: 'POST만 허용됩니다.' } }, 405, origin);
+      }
+      return handleNaverPlace(request, env, origin);
     }
     if (pathname === '/schedule') {
       if (request.method !== 'GET') {

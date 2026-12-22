@@ -410,7 +410,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261222e'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261222f'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -1010,6 +1010,7 @@ addEventListener('message',async e=>{ if(e.source!==window.parent||e.origin!==lo
   if(d.type==='food-sent'){ if(d.ok) sugPut(sugAll().map(v=>v.rid===d.rid?{...v,sent:1}:v));
     toast(d.ok?'제안을 보냈어요. 고마워요!':d.err==='full'?'보낸 제안이 많아요. 내일 다시 보내 주세요':d.err==='login'?'로그인한 뒤에 보낼 수 있어요':'보내지 못했어요. 제안함에서 다시 보낼 수 있어요',2600);
     if($('inbox').classList.contains('show')) openInbox(); return }
+  if(d.type==='food-found'){ onFound(d.rid,d.place); return }
   if(d.type!=='food-data') return;
   COUNCIL=!!d.council; INBOX=d.inbox||[]; updInbox();
   const j=JSON.stringify(d.patch||[]); if(j!==JSON.stringify(PATCH)){ PATCH=d.patch||[]; localStorage.setItem(PATCH_KEY,j); if(csvText){ if(draft||$('sheet').classList.contains('open')) patchLate=true; else await reloadShops() } }
@@ -1025,17 +1026,31 @@ function parseShare(t){ const link=(t.match(LINK_RE)||[''])[0].slice(0,200);
   const name=rest.find((x,i)=>i!==ai&&!/^(\d{2,4}-|세종|주소|전화)/.test(x))||'';
   return {link,name:name.slice(0,60),road:m?m[1]+' '+m[2]:'',floor:m?rest[ai].slice(m.index+m[0].length).replace(/^[\s,]+/,'').slice(0,60):''} }
 const goManual=()=>{ $('addm').classList.add('man'); $('adN').focus() };   // 링크 없이 이름·자리를 직접 적기
-$('adMan').onclick=goManual;
+$('adMan').onclick=()=>{ if(draft) draft.link=''; lookT=''; goManual() };
+// 네이버 링크를 붙여넣으면 앱(서버)이 가게 정보를 읽어 와 칸을 채워 준다. 못 읽으면 링크만 보내도 된다(하루 한 번 다시 읽는다).
+let lookT='', lookTimer=0;
+function lookUp(link){ clearTimeout(lookTimer); if(window.parent===window) return; lookT=link; $('adGot').textContent='가게 정보를 가져오는 중…';
+  lookTimer=setTimeout(()=>{ if(lookT===link) window.parent.postMessage({type:'food-lookup',rid:link,link},location.origin) },350) }
+function onFound(rid,f){ if(rid!==lookT||!draft||!$('addm').classList.contains('show')) return; lookT='';
+  if(!f){ $('adGot').textContent='지금은 정보를 못 가져왔어요. 이대로 보내면 하루 안에 채워져요'; return }
+  if(!(f.lat>B.S&&f.lat<B.N&&f.lon>B.W&&f.lon<B.E)){ $('adGot').textContent=(f.name||'')+' · 지도 범위(조치원) 밖에 있는 가게예요'; draft.link=''; return }
+  const x=(f.lon-B.W)/(B.E-B.W)*MW, y=(B.N-f.lat)/(B.N-B.S)*MH, nn=s=>s.replace(/\s|조치원.*$/g,'');
+  const dup=buildings.flatMap(b=>b.list).find(s=>nn(s.name)===nn(f.name)&&Math.hypot(s.x-x,s.y-y)<40);
+  draft.x=x; draft.y=y; draft.addr=f.addr||''; draft.memo=f.memo||''; tempPin={x,y}; hiPoly=polyAt(x,y);
+  $('adN').value=f.name; if(CATS.includes(f.cat)) $('adC').value=f.cat; $('adA').value=f.addr||''; $('adF').value=f.floor||''; $('adH').value=[f.hours,f.memo].filter(Boolean).join(' · ');
+  $('addm').classList.add('man'); renderPos(); flyTo(x,y,Math.max(view.s,sOf(6)),500);
+  toast(dup?'이미 지도에 있는 가게예요: '+dup.name:'가게 정보를 채웠어요. 확인하고 보내 주세요',2800) }
 $('adP').addEventListener('input',()=>{ if(!draft) return; const p=parseShare($('adP').value); draft.link=p.link;
   $('adN').value=p.name; if(p.floor) $('adF').value=p.floor;
   if(p.road){ $('adA').value=p.road; $('adA').dispatchEvent(new Event('input')); const i=addrIdx.findIndex(a=>a.a===p.road); if(i>=0) $('adL').querySelector(`li[data-i="${i}"]`)?.click() }
-  $('adGot').textContent=/naver/.test(p.link)?(p.name?p.name+' · ':'')+'이름, 주소, 영업시간은 하루 안에 자동으로 채워져요':p.name&&p.road?p.name+' · '+p.road:p.link?'카카오맵 링크는 자동으로 읽을 수 없어요. 네이버 지도 링크를 넣거나 직접 입력해 주세요':'' });
+  if(/naver/.test(p.link)){ if(p.link!==lookT) lookUp(p.link); return } lookT='';
+  $('adGot').textContent=p.name&&p.road?p.name+' · '+p.road:p.link?'카카오맵 링크는 자동으로 읽을 수 없어요. 네이버 지도 링크를 넣거나 직접 입력해 주세요':'' });
 function updInbox(){ const n=COUNCIL?INBOX.length:sugAll().filter(v=>!v.sent).length; $('inboxN').textContent=n||''; $('fabDot').classList.toggle('on',n>0) }
 const toLL=(x,y)=>({lat:+(B.N-y/MH*(B.N-B.S)).toFixed(6),lon:+(B.W+x/MW*(B.E-B.W)).toFixed(6)});
 const polyAt=(x,y)=>{ const i=findPoly(bldPolys,x,y); return i>=0?bldPolys[i]:null };   // 건물 안이거나 윤곽에서 7m 이내
 $('adC').innerHTML=CATS.filter(c=>c!=='프린터'&&c!=='셔틀').map(c=>`<option>${c}</option>`).join('');
 function openAdd(pre){
-  draft={name:'',cat:'한식',addr:'',floor:'',hours:'',x:null,y:null,bx:null,by:null,...pre};
+  lookT=''; draft={name:'',cat:'한식',addr:'',floor:'',hours:'',x:null,y:null,bx:null,by:null,...pre};
   $('adT').textContent=pre&&pre.here?'이 자리에 가게 추가':'가게 추가';
   $('adN').value=draft.name; $('adC').value=draft.cat; $('adA').value=draft.addr; $('adF').value=draft.floor; $('adH').value=draft.hours; $('adL').innerHTML=''; $('adP').value=''; $('adGot').textContent=''; $('addm').classList.remove('man');
   hiPoly=draft.x!=null?polyAt(draft.x,draft.y):null; tempPin=draft.x!=null?{x:draft.x,y:draft.y}:null; renderPos(); $('addm').classList.add('show'); scheduleDraw() }
@@ -1065,7 +1080,7 @@ $('adHere').onclick=async()=>{ const p=await locate(); if(!p) return; const q=po
   tempPin={x:draft.x,y:draft.y}; renderPos(); flyTo(draft.x,draft.y,Math.max(view.s,sOf(6)),500); toast(q?'지금 있는 건물에 핀을 꽂았어요':'지금 있는 자리에 핀을 꽂았어요') };
 $('pbOk').onclick=()=>{ if(!tempPin){ toast('건물을 눌러 핀을 꽂아 주세요'); return } draft.x=tempPin.x; draft.y=tempPin.y; placing=false; document.body.classList.remove('placing'); $('placebar').classList.remove('show'); renderPos(); $('addm').classList.add('show') };
 $('pbNo').onclick=()=>{ placing=false; document.body.classList.remove('placing'); $('placebar').classList.remove('show'); tempPin=draft.x!=null?{x:draft.x,y:draft.y}:null; $('addm').classList.add('show'); scheduleDraw() };
-$('adOk').onclick=()=>{ const man=$('addm').classList.contains('man'); if(man) draft.link='';
+$('adOk').onclick=()=>{ const man=$('addm').classList.contains('man');
   if(!man&&!/naver/.test(draft.link||'')&&!($('adN').value.trim()&&(draft.x??draft.bx)!=null)){ if($('adP').value.trim()) goManual(); toast($('adP').value.trim()?'가게 이름과 자리를 직접 적어 주세요':'링크를 붙여넣거나 직접 입력을 눌러 주세요',2400); return }
   draft.name=$('adN').value.trim(); draft.cat=$('adC').value; draft.floor=$('adF').value.trim(); draft.hours=$('adH').value.trim();
   const auto=/naver/.test(draft.link||'');   // 네이버 링크가 있으면 서버가 이름·자리를 채운다

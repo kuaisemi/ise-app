@@ -12229,6 +12229,14 @@ async function foodSuggest(v){
   }
   return { ok:false, err:'full' };
 }
+// 네이버 지도 링크 → 가게 정보. 에브리타임 링크와 같은 서버(worker/src/index.js의 /naver-place)가 대신 읽어 준다.
+async function foodLookup(link){
+  try{
+    const token = await auth.currentUser.getIdToken();
+    const res = await fetch('https://ku-ise-ocr.kuaisemi.workers.dev/naver-place', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+token }, body:JSON.stringify({ link }), signal:AbortSignal.timeout(15000) });
+    return res.ok ? (await res.json()).place || null : null;
+  }catch(e){ return null; }
+}
 async function foodDecide(m){
   if(!isCouncil()) return false;
   if(m.act === 'undo') return !!(await mutateSharedList('foodPatch','list', l=>l.filter(x=>x.id !== m.id)));
@@ -12249,6 +12257,7 @@ if(!window.__foodFitBound){
     if(!f || e.source !== f.contentWindow || e.origin !== location.origin || !e.data) return;
     if(e.data.type === 'food-ready'){ f.classList.add('ready'); foodSendData(f); return; }
     if(e.data.type === 'food-suggest'){ const r = await foodSuggest(e.data.v); if(f.contentWindow) f.contentWindow.postMessage({ type:'food-sent', rid:e.data.rid, ...r }, location.origin); return; }
+    if(e.data.type === 'food-lookup'){ const place = await foodLookup(String(e.data.link||'')); if(f.contentWindow) f.contentWindow.postMessage({ type:'food-found', rid:e.data.rid, place }, location.origin); return; }
     if(e.data.type === 'food-decide'){ const ok = await foodDecide(e.data); foodSendData(f, { decided:ok }); return; }
     if(e.data.type !== 'food-open-shuttle') return;
     if(!state.user) return;
