@@ -515,12 +515,9 @@ service cloud.firestore {
     // 그래서 위에서 roster·usersList·bugReports·auditLog를 아무리 좁혀놔도, 이 와일드카드
     // 하나 때문에 로그인한 학생이면 전부 읽을 수 있었다. 명단 보호가 사실상 없던 셈이라
     // 와일드카드를 없애고 공개해도 되는 문서만 하나씩 나열한다.
-    // calendarEvents 쓰기가 예전엔 isCouncil()이었는데, 학사일정 탭의 "+ 일정 추가"·"+ 시험 추가"
-    // 버튼은 일반 학생에게도 보인다(클라이언트 councilOnly 가드에도 없음). 그래서 학생이 개인
-    // 일정을 저장하면 조용히 permission-denied로 실패하고 있었다. 공지·건의사항·투표와 같은
-    // 수준(isSignedIn)으로 맞춘다 — 학사일정 추가·삭제 같은 관리 동작은 클라이언트 쪽
-    // councilOnly 가드가 계속 막는다.
-    match /shared/calendarEvents { allow read: if isSignedIn(); allow write: if isSignedIn(); }
+    // calendarEvents: 개인 일정은 personalEvents/{uid}로 분리됐으므로 학사·학생회 일정만 남고, 쓰기는 학생회만.
+    // 예전에 섞여 들어간 개인 일정은 서버(notify/personal-events.mjs)가 옮긴다.
+    match /shared/calendarEvents { allow read: if isSignedIn(); allow write: if isCouncil(); }
     match /shared/deptNotices    { allow read: if isSignedIn(); allow write: if isCouncil(); }
     // 공휴일 목록 — 서버(fetch-sources)가 공공데이터포털에서 받아 채운다. 앱은 읽기만 한다.
     match /shared/holidays       { allow read: if isSignedIn(); allow write: if isCouncil(); }

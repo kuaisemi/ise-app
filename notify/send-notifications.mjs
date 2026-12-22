@@ -27,6 +27,7 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { getAuth } from 'firebase-admin/auth';
 import { isVacationOn } from './vacation.mjs';
+import { movePersonalEvents } from './personal-events.mjs';
 import { MEAL_TOPIC_NAMES, desiredMealTopics, diffMealTopics } from './meal-topics.mjs';
 
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -374,7 +375,25 @@ async function purgeOldChatMessages() {
   console.log(`[chatPurge] 7일 지난 메시지 ${docs.length}건 삭제`);
 }
 
+// 계정은 로그인 이메일(학번@ise.local, 예전 계정은 @ies.local)로 찾는다. users 문서의 학번은 본인이 고칠 수 있어 근거로 쓰지 않는다.
+async function uidOfStudent(sid) {
+  for (const domain of ['ise.local', 'ies.local']) {
+    try {
+      return (await getAuth().getUserByEmail(`${sid}@${domain}`)).uid;
+    } catch (e) {
+      if (!e || (e.code !== 'auth/user-not-found' && e.code !== 'auth/invalid-email')) throw e;
+    }
+  }
+  return null;
+}
+
 async function main() {
+  try {
+    const r = await movePersonalEvents(db, uidOfStudent);
+    console.log(`[personalEvents] 옮김 ${r.moved}건 · 주인 없는 일정 ${r.left}건`);
+  } catch (e) {
+    console.warn('[personalEvents] 이동 실패:', (e && e.code) || (e && e.message));
+  }
   // friendLinks·councilChatNotice는 예전엔 여기서 매번 통째로 읽었는데(친구요청/학생회 공지
   // 감지용), 그 감지 로직 자체가 Worker로 옮겨가면서 더 이상 안 쓰여서 읽기를 아예 없앴다.
   const [noticesSnap, pollsSnap, mealsSnap, bugReportsSnap, recruitmentsSnap, stateSnap, workerMealSnap, pollVotesSnap] = await Promise.all([

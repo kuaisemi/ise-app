@@ -2480,7 +2480,7 @@ const PATCH_NOTES = [
     { title:'홈에서 학과 공지 보기', text:'환경설정 > 화면 > 홈 화면 보기 설정에서 "학과 공지"를 켜면 최근 공지 2개가 홈에 떠요' },
     { title:'글쓰기가 간단해졌어요', text:'사진 · 투표 · 꾸미기 버튼 한 줄로 모으고, 자주 안 쓰는 설정은 필요할 때만 보이게 했어요' },
     { title:'탭 · 선택 버튼이 더 빨라졌어요', text:'누르자마자 바로 바뀌어요' },
-    { title:'글 · 투표 보안 강화', text:'글과 투표는 학생회만 고칠 수 있고, 좋아요와 투표는 본인 것만 바꿀 수 있게 서버에서 막았어요' },
+    { title:'글 · 투표 보안 강화', text:'글 · 투표 · 학사일정은 학생회만 고칠 수 있고, 좋아요와 투표는 본인 것만 바꿀 수 있게 서버에서 막았어요' },
     { title:'제보가 사라지던 문제 수정', text:'새 버그 제보나 제안을 보내면 앞서 보낸 제보가 지워질 수 있던 문제를 고쳤어요' },
     { title:'다른 기기에서 알림 설정이 꺼지던 문제 수정', text:'태블릿이나 새 폰으로 로그인하면 켜 둔 학식 알림 등이 꺼지던 문제를 고쳤어요' },
     { title:'지도만 밝게 · 어둡게', text:'캠퍼스맵 오른쪽 아래 해/달 버튼을 누르면 앱은 그대로 두고 지도만 바꿀 수 있어요' },
@@ -4474,24 +4474,8 @@ async function mutateMyEvents(fn){
 function upsertMyEvent(obj){
   return mutateMyEvents(cur => cur.some(x=>x.id===obj.id) ? cur.map(x=>x.id===obj.id ? { ...x, ...obj } : x) : [...cur, obj]);
 }
-// 예전 방식으로 공용 문서에 들어가 있던 내 개인 일정을 내 문서로 옮긴다. 내 문서 저장이 성공한
-// 뒤에만 공용 쪽에서 지운다 — 중간에 실패해도 일정이 사라지지 않는다. 구버전 앱이 공용 문서에
-// 새로 적은 것도 다음 접속 때 여기서 같이 옮겨진다.
-async function migrateLegacyPersonalEvents(){
-  if(!state.user) return;
-  const legacy = live(state.sharedCalendar).filter(ev=>isPersonalEvent(ev) && isMyEvent(ev));
-  if(!legacy.length) return;
-  const ok = await mutateMyEvents(cur=>{
-    const have = new Set(cur.map(e=>e.id));
-    const add = legacy.filter(e=>!have.has(e.id));
-    return add.length ? [...cur, ...add] : null;
-  });
-  if(!ok) return;
-  const ids = new Set(legacy.map(e=>e.id));
-  const latest = await loadCalendar();
-  const next = latest.filter(e=>!ids.has(e.id));
-  if(next.length !== latest.length && await saveCalendar(next)) setSharedCalendar(next);
-}
+// 예전 방식으로 공용 문서에 남아 있던 개인 일정은 서버(notify/personal-events.mjs)가 매시간 본인 문서로 옮긴다.
+// 공용 문서는 학생회만 쓸 수 있다.
 
 /* ===== 일정 알림 예약 (notifyQueue) ===== */
 // 일정에 "알림 받기"를 켜면 여기 문서가 하나 생기고, Cloudflare Worker가 매분 "발송 시각이 된"
@@ -7588,7 +7572,6 @@ async function loadAllData(preloadedUsers){
     state.shuttle = shuttle || {weekday:[],sunday:[],fridayOffNos:[]};
     state.holidays = holidays || {byYear:{},updatedAt:0};
     state.sentReminders = sentReminders || [];
-    migrateLegacyPersonalEvents().catch(e=>console.warn('[myev migrate]', e));
   }catch(e){}
 }
 
