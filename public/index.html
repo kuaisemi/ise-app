@@ -1131,7 +1131,10 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 /* 캠퍼스맵 탭: 지도 칸이 탭 아래부터 하단 메뉴 위까지 꽉 찬다(높이는 fitFoodFrame이 맞춤) */
 main.food-on{padding-top:0 !important; padding-bottom:0 !important; overflow:hidden;}
 .food-wrap{margin:0 -16px; overflow:hidden;}
-.food-frame{display:block; width:100%; height:70vh; border:0; background:#f4f5f7;}
+/* 지도로 넘어갈 때 깜빡이지 않게: 칸 배경을 지도 바탕색과 맞추고, 지도가 첫 그림을 그릴 때까지 감췄다가 부드럽게 보인다 */
+.food-wrap{background:var(--food-bg, #f3f1ec);}
+.food-frame{display:block; width:100%; height:70vh; border:0; background:transparent; opacity:0; transition:opacity .16s ease-out;}
+.food-frame.ready, .food-frame.food-ph{opacity:1;}
 .food-ph{display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:13px; background:var(--surface-2);}
 .bldg-pop{position:absolute; left:0; top:calc(100% + 4px); z-index:30; width:max-content; min-width:58%; max-width:100%; max-height:300px; overflow-y:auto; padding:4px; border-radius:14px; background:var(--surface); border:1px solid var(--border-light, var(--border)); box-shadow:0 10px 28px rgba(0,0,0,.4);}
 .bldg-opt{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 12px; border:none; border-radius:10px; background:transparent; color:var(--text); font-size:13px; font-weight:600; font-family:var(--font-display); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent;}
@@ -1981,7 +1984,7 @@ html.tab-wide main[data-view="council"] .wide-body{height:100%; min-height:0; ov
 .meal-block{margin-bottom:12px;}
 .meal-block:last-child{margin-bottom:0;}
 /* 홈 식단 카드: 다른 홈 카드(padding:8px 14px)와 좌우를 맞추고, 맨 위·맨 아래 여백만 줄인다. 아래는 마지막 줄의 줄간격 여백이 더해지므로 더 작게. */
-.home-meal{padding:18px 14px 14px !important;}
+.home-meal{padding:13px 14px 11px !important;}
 .home-meal .meal-block .m-label{margin-bottom:3px;}
 /* 구분선 위 간격(앞 블록 아래 여백 + 구분선 위)이 겹쳐서 너무 벌어지던 것을 줄인다 */
 .home-meal .meal-block:not(:last-child){margin-bottom:8px;}
@@ -2271,13 +2274,13 @@ html.st-line:not(.tab-wide) main[data-view="info"], html.st-line:not(.tab-wide) 
 [data-theme="dark"] .card, [data-theme="dark"] .hero-greet{border-color:var(--hairline); box-shadow:none;}
 /* 간격과 글자: 한눈에 많이 보이도록 일부러 얇게 맞춘 간격이 기준이다 — 넓히지 말 것.
    글자는 세 단계로만 구분한다: 칸 제목(section-title) > 줄 제목(--fs-row) > 보조 정보(--fs-sub, 흐린 색) */
-:root{--fs-row:13px; --fs-sub:11px; --row-y:6px;}
-html.tab-ui{--fs-row:14px; --fs-sub:12px;}
+:root{--fs-row:13px; --fs-sub:11px; --row-y:6px; --lh-row:18px; --lh-sub:15px;}   /* 줄 높이는 정수로 — 소수면 줄마다 반올림이 달라 글자가 떠 보인다 */
+html.tab-ui{--fs-row:14px; --fs-sub:12px; --lh-row:19px; --lh-sub:16px;}
 .list-card{padding:8px 14px;}
 .list-card .list-item, .list-card .class-mini, .list-card .upcoming-row, .list-card .home-notice, .list-card .dept-notice-row{padding:var(--row-y) 0; border-bottom:1px solid var(--hairline);}
 .list-card > :last-child{border-bottom:none;}
-.list-card b.one-line, .list-card .class-mini .info b, .list-card .upcoming-row b.one-line, .dept-notice-row .dept-notice-title{font-size:var(--fs-row); font-weight:600; letter-spacing:-.015em; line-height:1.35;}
-.list-card .meta, .list-card .class-mini .info span, .list-card .row-date, .list-card .upcoming-row > .row-date, .dept-notice-row .dept-notice-date{font-size:var(--fs-sub) !important; color:var(--text-dim); line-height:1.35;}
+.list-card b.one-line, .list-card .class-mini .info b, .list-card .upcoming-row b.one-line, .dept-notice-row .dept-notice-title{font-size:var(--fs-row); font-weight:600; letter-spacing:-.015em; line-height:var(--lh-row);}
+.list-card .meta, .list-card .class-mini .info span, .list-card .row-date, .list-card .upcoming-row > .row-date, .dept-notice-row .dept-notice-date{font-size:var(--fs-sub) !important; color:var(--text-dim); line-height:var(--lh-sub);}
 .row-date{flex-shrink:0;}
 .dept-notice-row{padding:7px 0;}
 .list-item .meta{font-size:var(--fs-sub);}
@@ -2303,6 +2306,13 @@ html.tab-ui .shop-who{font-size:12px;}
 .cal-item-body b{font-size:var(--fs-row); font-weight:600; line-height:1.35;}
 .cal-item-body .meta{margin-top:0; font-size:var(--fs-sub);}
 html:not(.tab-ui) main[data-view="info"] .card:not(.list-card):not(.shop-card):not(.notice-card):not([style*="padding"]){padding:14px 16px;}
+/* 두 줄짜리 항목은 두 글줄을 줄상자로 만들어 위아래 여백이 똑같게 한다(안쪽 span이 부모 줄높이를 따라가 글자가 위로 떠 보였다) */
+.list-card .class-mini .info b, .list-card .class-mini .info span{display:block;}
+/* 제목 두 단계: 화면·창의 큰 제목 15.5/700, 카드 안·묶음의 작은 제목 13/700 */
+.modal-title, .set-title, .meal-date, .tt-switcher-name{font-weight:700;}
+html:not(.tab-ui) .meal-date, html:not(.tab-ui) .set-title{font-size:15.5px;}
+.st-cap, .set-label, .fp-sec, .dev-card-title, .tt-list-sem-title, .dp-head{font-weight:700;}
+html:not(.tab-ui) :is(.st-cap, .set-label, .fp-sec, .dev-card-title, .tt-list-sem-title, .dp-head, main .card .section-title){font-size:13px;}
 /* 공지·투표 카드 */
 html:not(.tab-ui) .notice-card{padding:12px 14px;}
 .notice-card .list-item .title-line{margin-bottom:2px;}
@@ -2507,6 +2517,7 @@ const PATCH_NOTES = [
     { title:'탭 · 선택 버튼이 더 빨라졌어요', text:'누르자마자 바로 바뀌어요' },
     { title:'글 · 투표 보안 강화', text:'글 · 투표 · 학사일정은 학생회만 고칠 수 있고, 좋아요와 투표는 본인 것만 바꿀 수 있게 서버에서 막았어요' },
     { title:'제보가 사라지던 문제 수정', text:'새 버그 제보나 제안을 보내면 앞서 보낸 제보가 지워질 수 있던 문제를 고쳤어요' },
+    { title:'캠퍼스맵 돌리기', text:'두 손가락으로 비틀면 지도가 돌아가요. 나침반 버튼을 누르면 원래대로 돌아와요. 내 위치를 누르면 점이 따라 움직이고 바라보는 방향도 보여요' },
     { title:'진리관 방학 미운영 표시', text:'방학 기간에는 진리관 식단과 알림이 나오지 않고, 미래관만 보여요' },
     { title:'구시아푸드 방학 운영 시간', text:'1월 15일까지 평일 11:00~15:00만 열고 주말 · 공휴일은 쉬어요. 1월 4일까지는 비비고고, 1월 5일부터는 바비든든이에요' },
     { title:'지도에서 셔틀 시간표로 바로 가기', text:'캠퍼스맵에서 셔틀 정류장을 누르고 "시간표"를 누르면 셔틀버스 시간표가 열려요' },
@@ -12175,9 +12186,11 @@ function renderMergedNoticeTab(){
 // 앱 화면과 섞지 않고 칸(iframe) 안에서 돌린다. 높이는 위쪽 탭 아래부터 하단 메뉴 위까지 꽉 채운다(fitFoodFrame).
 function renderFoodMapTab(){
   if(state.__tabPreview) return `<div class="food-wrap"><div class="food-frame food-ph">지도</div></div>`;   // 옆으로 끌 때 보이는 미리보기에는 지도를 띄우지 않는다
-  setTimeout(fitFoodFrame, 0);
+  queueMicrotask(fitFoodFrame);   // 그려지기 전에 높이를 맞춘다(70vh로 한 번 보였다가 커지지 않게)
+  setTimeout(()=>{ const f = document.getElementById('food-frame'); if(f) f.classList.add('ready'); }, 2500);   // 신호를 못 받아도 결국 보이게
   const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';   // 앱 테마를 지도에 넘긴다
-  return `<div class="food-wrap"><iframe class="food-frame" id="food-frame" data-theme="${theme}" src="food/index.html?theme=${theme}" title="밥집 지도" allow="geolocation" loading="eager"></iframe></div>`;
+  let mapTheme = theme; try{ const m = localStorage.getItem('food-map-theme'); if(m==='light' || m==='dark') mapTheme = m; }catch(_){}   // 지도만 따로 밝게/어둡게 한 경우
+  return `<div class="food-wrap" style="--food-bg:${mapTheme==='dark' ? '#17171c' : '#f3f1ec'}; color-scheme:${mapTheme};"><iframe class="food-frame" id="food-frame" data-theme="${theme}" src="food/index.html?theme=${theme}" title="밥집 지도" allow="geolocation; accelerometer; gyroscope; magnetometer" loading="eager"></iframe></div>`;
 }
 function fitFoodFrame(){
   const f = document.getElementById('food-frame');
@@ -12195,7 +12208,9 @@ function fitFoodFrame(){
 if(!window.__foodFitBound){
   window.addEventListener('message', (e)=>{
     const f = document.getElementById('food-frame');
-    if(!f || e.source !== f.contentWindow || e.origin !== location.origin || !e.data || e.data.type !== 'food-open-shuttle') return;
+    if(!f || e.source !== f.contentWindow || e.origin !== location.origin || !e.data) return;
+    if(e.data.type === 'food-ready'){ f.classList.add('ready'); return; }
+    if(e.data.type !== 'food-open-shuttle') return;
     if(!state.user) return;
     state.view = 'info'; state.infoTab = 'shuttle'; renderShell(); window.scrollTo(0, 0);
   });
