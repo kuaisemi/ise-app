@@ -22,7 +22,7 @@ npx wrangler deploy         # 배포되면 https://ku-ise-ocr.<계정>.workers.d
 
 # 비밀값 등록 (붙여넣기 후 엔터)
 npx wrangler secret put GEMINI_API_KEYS    # 키 여러 개면 쉼표로 구분: AQ.xxx,AQ.yyy
-npx wrangler secret put FIREBASE_API_KEY   # public/index.html의 firebaseConfig.apiKey
+# FIREBASE_API_KEY는 공개되는 웹 키라 wrangler.toml의 [vars]에 적혀 있다(따로 넣지 않는다)
 ```
 
 배포 후 나온 주소를 `public/index.html`의 `GEMINI_PROXY_URL`에 넣으면 됩니다.

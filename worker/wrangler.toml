@@ -5,4 +5,7 @@ compatibility_date = "2026-09-06"
 # 비밀값은 이 파일에 적지 않는다(이 파일은 git에 올라간다).
 # 배포 후 아래 명령으로 따로 넣는다:
 #   npx wrangler secret put GEMINI_API_KEYS   ← 키 여러 개는 쉼표로 구분해 한 줄로
-#   npx wrangler secret put FIREBASE_API_KEY  ← Firebase 웹 API 키(원래 공개되는 값)
+
+# Firebase 웹 API 키 — 앱(public/index.html)에 원래 공개되는 값이라 비밀값이 아니다. 로그인 확인(verifyIdToken)에 쓴다.
+[vars]
+FIREBASE_API_KEY = "AIzaSyDskfhLLU_CsMnhlbsuHgNgDNRinx-BRXY"

@@ -71,8 +71,8 @@ header h1 small{font-weight:400;color:var(--f-faint);margin-left:6px}
 .chip.off{opacity:.45}
 .chip.off i{background:#ced4da}
 .chips.sub{padding-top:4px}
-#topbar .chips.sub{margin-left:49px;padding-top:2px}   /* 검색 버튼 폭만큼 들여서 교내·밥집 칩 바로 아래에 온다 */
-#topbar.searching .chips.sub{margin-left:-2px}
+#topbar .chips.sub{margin-left:49px;padding-top:2px;margin-top:-11px}   /* 검색 버튼 폭만큼 들여서 교내·밥집 칩 바로 아래에 온다 */
+#topbar.searching .chips.sub{margin-left:-2px;margin-top:-4px}
 .chips.sub:empty{display:none}
 .chips.sub .chip{font-size:12px;padding:3px 9px 3px 7px;background:var(--f-surface2)}
 .chip em{font-style:normal;color:var(--f-faint);font-size:11.5px}
@@ -147,6 +147,8 @@ body.shown #map{visibility:visible}
 #addm .row svg{width:17px;height:17px;margin-right:4px;flex:none}
 #shL li.addhere button{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
 #shL li.addhere svg{width:17px;height:17px}
+#adGot .dupb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#adGot .dupb button{min-height:40px;border:1px solid var(--f-border);border-radius:12px;background:var(--f-surface2);color:var(--f-text);font:inherit}
 #addm .manual{display:none;flex-direction:column;gap:10px}
 #addm.man .manual{display:flex}
 #addm.man .lk,#addm.man #adGot,#addm.man #adMan,#addm:not(.man) #adHere,#addm:not(.man) #adPin,#adGot:empty{display:none}
@@ -212,8 +214,13 @@ html.dark #scale{border-color:var(--f-faint)}
   #sheet{left:auto;top:0;right:0;bottom:0;width:380px;max-height:none;border-radius:16px 0 0 16px;box-shadow:-4px 0 20px rgba(0,0,0,.14);transform:translateX(105%)}
   #sheet.open{transform:none}
 }
-#sheet .hd{padding:9px 14px 6px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--f-border)}
+#sheet .hd{padding:7px 10px 5px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--f-border)}
 #sheet .hd b{font-size:15px;flex:1}
+/* 가게가 하나뿐이면 제목이 곧 가게 이름이라 아래에서 이름·종류를 되풀이하지 않는다 */
+#sheet.one .hd{border-bottom:0;padding-bottom:0}
+#sheet.one .hd b{font-size:16px}
+#sheet.one li .n,#sheet.one li .cat{display:none}
+#sheet.one li:first-child{padding-top:0}
 #sheet .hd span{color:var(--f-faint);font-size:12.5px}
 #sheet .hd button{border:0;background:var(--f-surface2);border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer}
 #sheet ul{list-style:none;margin:0;padding:0 14px 10px;overflow:auto}
@@ -410,7 +417,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261222f'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261222h'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -971,7 +978,8 @@ function seePin(b,s1,dur){ const wide=isTabletWide(), top=wide?stage.clientHeigh
   flyTo(b.x+ox/(k*sv),b.y+oy/(k*sv),sv,dur||260) }
 function openSheet(b){ document.body.classList.add('sheeton'); rstack.classList.remove('open'); sheetB=b; sheetOne=b.list.filter(x=>visible.has(x.cat)).length===1;
   const vl=b.list.filter(x=>visible.has(x.cat));
-  document.getElementById('shT').textContent=vl.length>1?`이 건물 ${vl.length}곳`:vl[0].short;
+  $('sheet').classList.toggle('one',vl.length===1);
+  document.getElementById('shT').textContent=vl.length>1?`이 건물 ${vl.length}곳`:vl[0].name;
   document.getElementById('shS').textContent=CATS.filter(c=>vl.some(x=>x.cat===c)).join(' · ');
   document.getElementById('shL').innerHTML=b.list.filter(x=>visible.has(x.cat)).sort((a,c)=>CATS.indexOf(a.cat)-CATS.indexOf(c.cat)).map(s=>
     `<li style="--c:${COL[s.cat]}"><div class="bd"><div class="hd2"><span class="n">${esc(s.name)}</span><span class="cat" style="color:${TXT[s.cat]||'var(--f-dim)'};background:${COL[s.cat]}1f">${PK_LABEL[s.cat]||s.cat}</span>${rvBadge(s.id)}</div>
@@ -1010,7 +1018,7 @@ addEventListener('message',async e=>{ if(e.source!==window.parent||e.origin!==lo
   if(d.type==='food-sent'){ if(d.ok) sugPut(sugAll().map(v=>v.rid===d.rid?{...v,sent:1}:v));
     toast(d.ok?'제안을 보냈어요. 고마워요!':d.err==='full'?'보낸 제안이 많아요. 내일 다시 보내 주세요':d.err==='login'?'로그인한 뒤에 보낼 수 있어요':'보내지 못했어요. 제안함에서 다시 보낼 수 있어요',2600);
     if($('inbox').classList.contains('show')) openInbox(); return }
-  if(d.type==='food-found'){ onFound(d.rid,d.place); return }
+  if(d.type==='food-found'){ onFound(d.rid,d.place,d.err); return }
   if(d.type!=='food-data') return;
   COUNCIL=!!d.council; INBOX=d.inbox||[]; updInbox();
   const j=JSON.stringify(d.patch||[]); if(j!==JSON.stringify(PATCH)){ PATCH=d.patch||[]; localStorage.setItem(PATCH_KEY,j); if(csvText){ if(draft||$('sheet').classList.contains('open')) patchLate=true; else await reloadShops() } }
@@ -1031,16 +1039,21 @@ $('adMan').onclick=()=>{ if(draft) draft.link=''; lookT=''; goManual() };
 let lookT='', lookTimer=0;
 function lookUp(link){ clearTimeout(lookTimer); if(window.parent===window) return; lookT=link; $('adGot').textContent='가게 정보를 가져오는 중…';
   lookTimer=setTimeout(()=>{ if(lookT===link) window.parent.postMessage({type:'food-lookup',rid:link,link},location.origin) },350) }
-function onFound(rid,f){ if(rid!==lookT||!draft||!$('addm').classList.contains('show')) return; lookT='';
-  if(!f){ $('adGot').textContent='지금은 정보를 못 가져왔어요. 이대로 보내면 하루 안에 채워져요'; return }
-  if(!(f.lat>B.S&&f.lat<B.N&&f.lon>B.W&&f.lon<B.E)){ $('adGot').textContent=(f.name||'')+' · 지도 범위(조치원) 밖에 있는 가게예요'; draft.link=''; return }
-  const x=(f.lon-B.W)/(B.E-B.W)*MW, y=(B.N-f.lat)/(B.N-B.S)*MH, nn=s=>s.replace(/\s|조치원.*$/g,'');
+function onFound(rid,f,err){ if(rid!==lookT||!draft||!$('addm').classList.contains('show')) return; lookT=''; const G=$('adGot');
+  if(!f){ // 못 읽었으면 공유한 글에 적힌 이름·주소라도 쓴다
+    if(err==='bad-link'){ G.textContent='가게 링크가 아니에요. 네이버 지도에서 가게를 열고 공유해 주세요'; draft.link=''; return }
+    if($('adN').value&&draft.bx!=null){ goManual(); toast('영업시간은 못 가져왔어요. 이름과 주소를 확인하고 보내 주세요',2800); return }
+    G.textContent=err==='busy'?'네이버가 잠시 막아서 지금은 못 가져왔어요. 이대로 보내면 하루 안에 다시 채워요':'지금은 정보를 못 가져왔어요. 이대로 보내면 하루 안에 다시 채워요'; return }
+  if(!(f.lat>B.S&&f.lat<B.N&&f.lon>B.W&&f.lon<B.E)){ draft.link=''; draft.stop='지도에 없는 지역이라 추가할 수 없어요'; G.textContent=(f.name?f.name+' · ':'')+'지도 범위(조치원) 밖이라 추가할 수 없어요'; return }
+  const x=(f.lon-B.W)/(B.E-B.W)*MW, y=(B.N-f.lat)/(B.N-B.S)*MH, nn=s=>s.replace(/\s|조치원.*$/g,''), hours=[f.hours,f.memo].filter(Boolean).join(' · ');
   const dup=buildings.flatMap(b=>b.list).find(s=>nn(s.name)===nn(f.name)&&Math.hypot(s.x-x,s.y-y)<40);
-  draft.x=x; draft.y=y; draft.addr=f.addr||''; draft.memo=f.memo||''; tempPin={x,y}; hiPoly=polyAt(x,y);
-  $('adN').value=f.name; if(CATS.includes(f.cat)) $('adC').value=f.cat; $('adA').value=f.addr||''; $('adF').value=f.floor||''; $('adH').value=[f.hours,f.memo].filter(Boolean).join(' · ');
-  $('addm').classList.add('man'); renderPos(); flyTo(x,y,Math.max(view.s,sOf(6)),500);
-  toast(dup?'이미 지도에 있는 가게예요: '+dup.name:'가게 정보를 채웠어요. 확인하고 보내 주세요',2800) }
-$('adP').addEventListener('input',()=>{ if(!draft) return; const p=parseShare($('adP').value); draft.link=p.link;
+  if(dup){ draft.link=''; draft.stop='이미 지도에 있는 가게예요'; G.innerHTML=`이미 지도에 있는 가게예요: ${esc(dup.name)}<span class="dupb"><button type="button" data-g="see">지도에서 보기</button><button type="button" data-g="fix">정보 수정 제안</button></span>`;
+    G.onclick=e=>{ const t=e.target.closest('button'); if(!t) return; closeAdd(); if(t.dataset.g==='fix'){ openSugFor(dup); if(f.hours){ $('sgH').value=f.hours; $('sgC').value=f.memo||'' } return }
+      const b=buildings.find(b=>b.list.includes(dup)); if(!visible.has(dup.cat)) visible.add(dup.cat); flyTo(b.x??dup.x,b.y??dup.y,Math.max(view.s,sOf(6)),500); setTimeout(()=>{ select(b); seePin(b) },520) }; return }
+  draft.x=x; draft.y=y; draft.addr=f.addr||''; tempPin={x,y}; hiPoly=polyAt(x,y);
+  $('adN').value=f.name; if(CATS.includes(f.cat)) $('adC').value=f.cat; $('adA').value=f.addr||''; $('adF').value=f.floor||''; $('adH').value=hours;
+  $('addm').classList.add('man'); renderPos(); flyTo(x,y,Math.max(view.s,sOf(6)),500); toast('가게 정보를 채웠어요. 확인하고 보내 주세요',2800) }
+$('adP').addEventListener('input',()=>{ if(!draft) return; const p=parseShare($('adP').value); draft.link=p.link; draft.stop='';
   $('adN').value=p.name; if(p.floor) $('adF').value=p.floor;
   if(p.road){ $('adA').value=p.road; $('adA').dispatchEvent(new Event('input')); const i=addrIdx.findIndex(a=>a.a===p.road); if(i>=0) $('adL').querySelector(`li[data-i="${i}"]`)?.click() }
   if(/naver/.test(p.link)){ if(p.link!==lookT) lookUp(p.link); return } lookT='';
@@ -1081,6 +1094,7 @@ $('adHere').onclick=async()=>{ const p=await locate(); if(!p) return; const q=po
 $('pbOk').onclick=()=>{ if(!tempPin){ toast('건물을 눌러 핀을 꽂아 주세요'); return } draft.x=tempPin.x; draft.y=tempPin.y; placing=false; document.body.classList.remove('placing'); $('placebar').classList.remove('show'); renderPos(); $('addm').classList.add('show') };
 $('pbNo').onclick=()=>{ placing=false; document.body.classList.remove('placing'); $('placebar').classList.remove('show'); tempPin=draft.x!=null?{x:draft.x,y:draft.y}:null; $('addm').classList.add('show'); scheduleDraw() };
 $('adOk').onclick=()=>{ const man=$('addm').classList.contains('man');
+  if(!man&&draft.stop){ toast(draft.stop); return }
   if(!man&&!/naver/.test(draft.link||'')&&!($('adN').value.trim()&&(draft.x??draft.bx)!=null)){ if($('adP').value.trim()) goManual(); toast($('adP').value.trim()?'가게 이름과 자리를 직접 적어 주세요':'링크를 붙여넣거나 직접 입력을 눌러 주세요',2400); return }
   draft.name=$('adN').value.trim(); draft.cat=$('adC').value; draft.floor=$('adF').value.trim(); draft.hours=$('adH').value.trim();
   const auto=/naver/.test(draft.link||'');   // 네이버 링크가 있으면 서버가 이름·자리를 채운다

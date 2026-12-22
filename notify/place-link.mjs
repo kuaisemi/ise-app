@@ -60,10 +60,11 @@ export function formatHours(rows) {
 const CAT = [[/편의점/, '편의점'], [/카페|커피|베이커리|디저트|제과|도넛|빙수/, '카페'], [/술집|호프|포차|이자카야|맥주|요리주점|바\(BAR\)|와인/, '술집'], [/중식|중국|마라|양꼬치/, '중식'],
   [/일식|초밥|돈가스|라멘|우동|일본/, '일식'], [/양식|이탈리|스파게티|파스타|스테이크|피자|햄버거|브런치/, '양식'], [/분식|떡볶이|김밥|토스트/, '분식'], [/한식|국밥|고기|구이|찌개|탕|국수|냉면|백반|족발|보쌈|치킨|닭|해물|생선|곱창|순대|죽/, '한식']];
 
-export async function readPlace(link) {
+// onFail(이유): 'bad-link' 링크가 가게가 아님, 'busy' 네이버가 잠시 막음(429 등), 'format' 페이지 형식이 바뀜, 'error' 그 밖
+export async function readPlace(link, onFail = () => {}) {
   try {
     const id = await findId(link);
-    if (!id) return null;
+    if (!id) { onFail('bad-link'); return null; }
     let u = new URL(`https://m.place.naver.com/place/${id}/home`), res;
     for (let i = 0; i < 4; i++) {
       if (!okUrl(u)) return null;
@@ -72,19 +73,22 @@ export async function readPlace(link) {
       if (!loc) break;
       u = new URL(loc, u);
     }
-    if (!res.ok) return null;
+    if (!res.ok) { console.warn('네이버 응답', res.status); onFail(res.status === 404 ? 'bad-link' : 'busy'); return null; }
     const a = apollo(await res.text());
     const base = a && a[Object.keys(a).find((k) => k.startsWith('PlaceDetailBase'))];
-    if (!base || !base.name) return null;
+    if (!base || !base.name) { onFail('format'); return null; }
     const root = a.ROOT_QUERY || {}, det = root[Object.keys(root).find((k) => k.startsWith('placeDetail('))] || {};
     const nb = (det.newBusinessHours || []).find((x) => x && x.businessHours);
     const m = (base.roadAddress || '').match(/([가-힣]+[가-힣0-9]*(?:로|길))\s*(\d+(?:-\d+)?)(.*)$/);
     const lat = Number(base.coordinate && base.coordinate.y), lon = Number(base.coordinate && base.coordinate.x);
     const cat = (CAT.find(([re]) => re.test(base.category || '')) || [])[1];
-    return { name: String(base.name).slice(0, 60), addr: m ? `${m[1]} ${m[2]}` : '', floor: m ? m[3].trim().slice(0, 60) : '',
+    const bare = (t) => String(t).replace(/\s/g, '');
+    const rest = m ? m[3].trim().slice(0, 60) : '', floor = bare(rest) === bare(base.name) ? '' : rest;   // 주소 뒤에 가게 이름만 적힌 경우는 뺀다
+    return { name: String(base.name).slice(0, 60), addr: m ? `${m[1]} ${m[2]}` : '', floor,
       ...(lat && lon ? { lat, lon } : {}), ...(cat ? { cat } : {}), ...formatHours(nb && nb.businessHours) };
   } catch (e) {
     console.warn('링크 읽기 실패:', e.message);
+    onFail('error');
     return null;
   }
 }

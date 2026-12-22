@@ -186,8 +186,9 @@ async function handleNaverPlace(request, env, origin) {
   if (!uid) return json({ error: { code: 'login', message: '로그인이 필요합니다.' } }, 401, origin);
   const body = await request.json().catch(() => null);
   const link = String((body && body.link) || '').slice(0, 300);
-  const place = await readPlace(link);
-  return place ? json({ place }, 200, origin) : json({ error: { code: 'not-found', message: '가게 정보를 읽지 못했어요.' } }, 404, origin);
+  let why = 'error';
+  const place = await readPlace(link, (w) => { why = w; });
+  return place ? json({ place }, 200, origin) : json({ error: { code: why, message: '가게 정보를 읽지 못했어요.' } }, 404, origin);
 }
 
 export default {
