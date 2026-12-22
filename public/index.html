@@ -10804,7 +10804,8 @@ function eventModal(ev, reminder){
 }
 
 // 구시아푸드 운영 시간. 방학에는 계절학기 4주 동안 두 업체가 2주씩 번갈아 연다(여름·겨울 모두).
-// 매장 안내문이 나온 방학은 GUSIA_BREAKS의 날짜를 그대로 쓰고, 없으면 계절학기 시작일부터 2주씩 계산해 "예상"으로 보여 준다.
+// 매장 안내문이 나온 방학은 GUSIA_BREAKS의 날짜와 업체를 그대로 쓴다. 없으면 계절학기 시작일부터 2주씩 계산하고, 업체 이름은 매번 다를 수 있어
+// "2주마다 바뀐다"고만 적는다 — 해마다 손대지 않아도 계속 맞는다.
 // 방학인데 그 4주가 지났으면 학기 중 시간을 보여 주지 않고 확인하라고 알린다.
 const GUSIA_BREAKS = [
   { from:'2026-12-21', to:'2027-01-15', time:'11:00~15:00', who:[['비비고고','2026-12-21','2027-01-04'],['바비든든','2027-01-05','2027-01-15']] },
@@ -10815,7 +10816,7 @@ function gusiaBreakFor(ds){
   const ss = shuttleSeasonFor(ds);
   if(!ss || ds < ss.from || GUSIA_BREAKS.some(x=>x.from <= ss.to && ss.from <= x.to)) return null;
   const mid = shiftDateStr(ss.from, 14);
-  return { from:ss.from, to:ss.to, time:'11:00~15:00', guess:true, who:[['비비고고', ss.from, mid],['바비든든', shiftDateStr(mid, 1), ss.to]] };
+  return { from:ss.from, to:ss.to, time:'11:00~15:00', guess:true, who:[['', ss.from, mid],['', shiftDateStr(mid, 1), ss.to]] };
 }
 function gusiaHours(ds){
   const b = gusiaBreakFor(ds);
@@ -10823,10 +10824,17 @@ function gusiaHours(ds){
     const md = d => `${Number(d.slice(5,7))}.${Number(d.slice(8,10))}`;
     const cur = b.who.find(w=>w[1] <= ds && ds <= w[2]);
     const next = b.who.filter(w=>w[1] > ds).map(w=>`${w[0]} ${md(w[1])}~${md(w[2])}`);
-    return { rows:[['평일', b.time, b.guess ? '방학 · 예상' : '방학 운영'],['토·일','휴점','공휴일 휴점']], note:[cur ? `지금은 ${cur[0]} (~${md(cur[2])})` : '', ...next].filter(Boolean).join(' · ') };
+    return { rows:[['평일', b.time, b.guess ? '방학 · 예상' : '방학 운영'],['토·일','휴점','공휴일 휴점']], note: b.guess ? '2주마다 운영업체가 바뀌어요' + (next.length ? ` (다음 ${md(b.who[1][1])})` : '') : [cur ? `지금은 ${cur[0]} (~${md(cur[2])})` : '', ...next].filter(Boolean).join(' · ') };
   }
   if(isVacationDate(ds)) return { rows:[['방학','운영 시간 확인 필요','']], note:'' };
   return { rows:[['평일','10:00~19:30','라스트오더 19:00'],['토·일','11:00~15:00','라스트오더 14:40']], note:'' };
+}
+// 지도(food/)의 구시아푸드에 보여 줄 오늘 기준 영업시간. 학식 탭과 같은 계산을 쓴다.
+function gusiaForMap(){
+  const b = gusiaBreakFor(todayStr()), g = gusiaHours(todayStr());
+  if(b) return { hours:`평일 ${b.time} / 토·일 휴점`, memo:`방학 운영${b.guess ? '(예상)' : ''} · 공휴일 휴점 · ${g.note}` };
+  if(g.rows.length < 2) return { hours:'', memo:'계절학기가 끝난 방학이라 운영 시간 확인이 필요해요' };
+  return { hours:g.rows.map(r=>r[0]+' '+r[1]).join(' / '), memo:g.rows.map(r=>r[0]+' '+r[2]).join(' · ') };
 }
 // 가로 화면: 구시아푸드 · 휴김밥 · bbq를 나란히 놓는 3칸 카드.
 function shopTilesHtml(){
@@ -12257,7 +12265,7 @@ async function foodSendData(f, extra){
   if(!state.user || !f.contentWindow) return;
   const council = isCouncil();
   const [patch, inbox] = await Promise.all([ loadShared('foodPatch', {list:[]}), council ? loadShared('foodInbox', {list:[]}) : null ]);
-  if(f.contentWindow) f.contentWindow.postMessage({ type:'food-data', council, patch:(patch && patch.list) || [], inbox:(inbox && inbox.list) || [], ...(extra||{}) }, location.origin);
+  if(f.contentWindow) f.contentWindow.postMessage({ type:'food-data', live:{ 'campus-gusia':gusiaForMap() }, council, patch:(patch && patch.list) || [], inbox:(inbox && inbox.list) || [], ...(extra||{}) }, location.origin);
 }
 async function foodSuggest(v){
   const me = auth.currentUser;
