@@ -32,7 +32,6 @@ try{ if(!((window.matchMedia && matchMedia('(display-mode: standalone)').matches
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 /* 첫 화면(불러오는 중)부터 앱에서 고른 테마를 쓰도록, 본문이 그려지기 전에 먼저 정한다 */
 (function(){ try{
@@ -54,15 +53,15 @@ try{ if(!((window.matchMedia && matchMedia('(display-mode: standalone)').matches
   --teal:#E0AC55; --teal-ink:#1A0F14; --gold-light:#EFCB86;
   --teal-glow:rgba(224,172,85,.14); --teal-glow-2:rgba(224,172,85,.18); --teal-glow-3:rgba(224,172,85,.06); --teal-glow-4:rgba(224,172,85,.22); --teal-glow-5:rgba(224,172,85,.04);
   --danger-rgb:255,107,107; --amber-rgb:255,180,84; --blue-rgb:111,163,245; --purple-rgb:185,140,255; --crimson-rgb:167,42,58;
-  --surface-rgb:28,28,28; --grid-b-rgb:0,0,0; --hairline:rgba(255,255,255,0.08);
+  --surface-rgb:27,27,33; --grid-b-rgb:0,0,0; --hairline:rgba(255,255,255,0.08);
   --amber:#FFB454; --blue:#6FA3F5; --purple:#B98CFF; --danger:#FF6B6B; --danger-text:#FF9A9A;
   --crimson-text:#FF8D9A;
   --grid-a:#050405; --grid-b:#000000;
-  --bg-rgb:0,0,0;
+  --bg-rgb:16,16,20;
   --capture-bg:#000000; --capture-border:#FFFFFF;
   --radius-lg:22px; --radius:18px; --radius-sm:14px;
   --font-display:'IBM Plex Sans KR','Pretendard Variable','Pretendard',sans-serif;
-  --font-mono:'JetBrains Mono',monospace;
+  --font-mono:'Pretendard Variable','Pretendard','IBM Plex Sans KR',sans-serif;
   --safe-bottom:env(safe-area-inset-bottom,0px);
   --safe-top:env(safe-area-inset-top,0px);
 }
@@ -80,11 +79,11 @@ try{ if(!((window.matchMedia && matchMedia('(display-mode: standalone)').matches
   --amber:#C9791F; --blue:#3C6FD1; --purple:#8452C9; --danger:#D14848; --danger-text:#B03434;
   --crimson-text:#B5303F;
   --grid-a:#FFFFFF; --grid-b:#EEDFC7;
-  --bg-rgb:250,245,239;
+  --bg-rgb:242,244,246;
   --capture-bg:#FFFFFF; --capture-border:#191F28;
   --radius-lg:22px; --radius:18px; --radius-sm:14px;
   --font-display:'IBM Plex Sans KR','Pretendard Variable','Pretendard',sans-serif;
-  --font-mono:'JetBrains Mono',monospace;
+  --font-mono:'Pretendard Variable','Pretendard','IBM Plex Sans KR',sans-serif;
   --safe-bottom:env(safe-area-inset-bottom,0px);
   --safe-top:env(safe-area-inset-top,0px);
 }
@@ -95,7 +94,7 @@ body{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
 input, textarea, [contenteditable="true"]{-webkit-user-select:text; user-select:text; -webkit-touch-callout:default;}
 #main-content[data-sel="ok"]{-webkit-user-select:text; user-select:text; -webkit-touch-callout:default;}
 html,body{height:100%;}
-body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font-display); font-size:12.5px; letter-spacing:-0.01em; -webkit-font-smoothing:antialiased; overscroll-behavior-y:none; word-break:keep-all;}
+body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font-display); font-size:12.5px; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; -webkit-font-smoothing:antialiased; overscroll-behavior-y:none; word-break:keep-all;}
 button,input,select,textarea{font-family:inherit; color:inherit;}
 a{color:inherit;}
 ::selection{background:var(--crimson-glow);}
@@ -435,7 +434,7 @@ html.tab-ui .statusbar-bg{height:calc(var(--tab-top, var(--safe-top)) + 18px); b
 .notice-card > .list-item{padding:0; border-bottom:none;}
 .list-item .title-line.big-title b{font-size:13px; letter-spacing:-0.01em;}
 .list-item .title-line b{font-size:11.5px; font-weight:700; line-height:1.4; word-break:keep-all; overflow-wrap:break-word;}
-.list-item .meta{font-size:11.5px; color:var(--text-faint); font-family:var(--font-mono);}
+.list-item .meta{font-size:11.5px; color:var(--text-dim); font-family:var(--font-mono);}
 /* 일정 목록 줄의 수정·삭제 — 펼치지 않아도 바로 누르도록 제목 줄에 작은 동그라미로 둔다. */
 .ev-circle-btn{width:26px; height:26px; border-radius:50%; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; background:var(--surface-2); border:1px solid var(--border); color:var(--text-dim); cursor:pointer; padding:0;}
 .ev-circle-btn-danger{color:var(--danger); border-color:rgba(var(--danger-rgb),0.35);}
@@ -2255,6 +2254,69 @@ html.st-line:not(.tab-wide) main[data-view="info"], html.st-line:not(.tab-wide) 
 .av-emo-cats button.on{border-color:var(--teal); background:var(--teal-glow);}
 .av-scroll.emoji{max-height:calc(4 * (100cqw - 28px) / 8 + 40px);}
 .av-scroll.emoji .av-cat{position:sticky; top:0; z-index:1; background:var(--surface); padding:4px 0 3px; margin-top:4px;}
+
+/* ===== 0.7.1 UI 통일 =====
+   규칙: 한 화면에서 꽉 찬 색 버튼은 "가장 중요한 동작"(크림슨) 하나만. 나머지는 옅은 색 바탕(톤) 버튼,
+   지우기 계열은 테두리 없이 옅은 빨강. 선택된 것(하단 메뉴·탭·날짜)은 모두 포인트 색 하나로 표시한다. */
+.btn-teal{background:var(--teal-glow-2); color:var(--teal); font-weight:700;}
+.btn-blue{background:rgba(var(--blue-rgb),.13); color:var(--blue); font-weight:700;}
+.btn-danger{background:rgba(var(--danger-rgb),.1); color:var(--danger-text); border:none;}
+.btn-sm{padding-top:10px; padding-bottom:10px; border-radius:12px;}
+.navbtn{transition:color .18s;}
+.navbtn.active{color:var(--crimson-text);}
+.navbtn svg{transition:transform .22s cubic-bezier(.3,1.5,.5,1);}
+.navbtn:active svg{transform:scale(.88);}
+/* 카드: 밝은 화면은 테두리 대신 아주 옅은 그림자, 어두운 화면은 바탕색 차이로만 */
+.card, .hero-greet{border-color:transparent; box-shadow:0 1px 2px rgba(0,0,0,.03), 0 4px 16px rgba(20,28,40,.035);}
+[data-theme="dark"] .card, [data-theme="dark"] .hero-greet{border-color:var(--hairline); box-shadow:none;}
+.section-title{margin:24px 4px 10px;}
+/* 목록 카드: 홈의 투표·시간표·일정·공지가 모두 같은 여백·글자 크기를 쓴다 */
+.list-card{padding:6px 16px;}
+.list-card .list-item, .list-card .class-mini, .list-card .upcoming-row, .list-card .home-notice, .list-card .dept-notice-row{padding:11px 0; border-bottom:1px solid var(--hairline);}
+.list-card > :last-child{border-bottom:none;}
+.list-card > p{padding:8px 0;}
+.list-card b.one-line, .list-card .class-mini .info b, .list-card .upcoming-row b.one-line, .list-card .dept-notice-title{font-size:13px; font-weight:600; letter-spacing:-.015em;}
+.list-card .meta{margin-top:3px; font-size:11.5px;}
+.row-date, .list-card .dept-notice-date{flex-shrink:0; font-size:11.5px; color:var(--text-dim);}
+.list-card .upcoming-row > .row-date{font-size:11.5px !important;}
+.sec-head{margin:24px 0 10px;}
+.sec-head > .section-title{margin:0 4px;}
+.sec-more{display:flex; align-items:center; gap:2px; margin-right:4px; font-size:11.5px; font-weight:600; color:var(--text-dim); cursor:pointer;}
+.link-row-label .lr-ic{display:inline-flex;}
+.link-row .link-row-label{font-weight:500;}
+/* 글쓰기: 분류 · 제목 · 내용 · 도구 한 줄 */
+.nw-tight{margin-bottom:8px;}
+.nw-tools{display:flex; gap:6px;}
+.nw-tool{flex:1; min-width:0; height:40px; margin:0; display:flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:12px; background:var(--surface-2); color:var(--text-dim); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; position:relative; transition:background .15s, color .15s;}
+.nw-tool svg{width:16px; height:16px; flex:none;}
+.nw-tool.on{background:rgba(var(--crimson-rgb, 160,20,40), .12); color:var(--crimson-text);}
+.nw-tool input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;}
+.nw-tool:focus-within{outline:2px solid rgba(var(--crimson-rgb, 160,20,40), .35); outline-offset:1px;}
+.nw-fmt{display:flex; align-items:center; gap:9px; padding:10px 2px 2px;}
+.nw-fmt .fmt-dot{width:26px; height:26px; border:0; padding:0;}
+.nw-mini{width:34px; height:34px; flex:none; display:grid; place-items:center; border:0; border-radius:10px; background:var(--surface-2); color:var(--text); font:inherit; font-size:14px; cursor:pointer;}
+.nw-mini svg{width:16px; height:16px;}
+#notice-poll-panel.open{margin-top:12px;}
+.nw-opts{margin-top:14px; padding-top:6px; border-top:1px solid var(--border);}
+.nw-row{gap:10px; min-height:42px;}
+.nw-row > span:first-child, .nw-row > label:first-child{margin:0; display:flex; align-items:center; gap:6px; color:var(--text); font-size:12.5px; font-weight:600; white-space:nowrap;}
+.nw-more > summary{list-style:none; display:flex; align-items:center; gap:4px; min-height:38px; color:var(--text-dim); font-size:12px; font-weight:600; cursor:pointer;}
+.nw-more > summary::-webkit-details-marker{display:none;}
+.nw-more > summary svg{width:14px; height:14px; transition:transform .2s;}
+.nw-more[open] > summary svg{transform:rotate(180deg);}
+/* 글에 붙은 투표 */
+.post-poll{margin-top:12px; padding:14px; border-radius:var(--radius-sm); background:var(--surface-2);}
+.post-poll .list-item, .post-poll .list-item:first-child, .post-poll .list-item:last-child{padding:0;}
+.post-poll .list-item + .list-item{margin-top:14px; padding-top:14px; border-top:1px solid var(--border);}
+.post-poll .btn-ghost{background:var(--surface-3);}
+.post-poll .poll-check .box{background:var(--surface);}
+/* 셔틀: 두 카운트다운 카드 높이를 맞춘다 */
+.shuttle-now{display:flex; gap:8px; margin-bottom:10px;}
+.shuttle-now > div > .card{height:100%; box-sizing:border-box;}
+/* 환경설정 카드도 다른 화면과 같은 흰 카드 */
+#settings-page .card{background:var(--surface);}
+.shuttle-osong > .tag{display:flex; align-items:center; justify-content:center; min-height:26px; font-size:11px;}
+html.tab-ui .list-card b.one-line, html.tab-ui .list-card .class-mini .info b{font-size:14px;}
 </style>
 </head>
 <body>
@@ -2403,7 +2465,7 @@ const APP = document.getElementById('app');
 // 앱 안쪽(하단·패치노트·업데이트 확인)에 보이는 버전. 화면 패치를 낼 때마다 올린다(Beta 0.4.1, Beta 0.4.2 …).
 // 안드로이드 앱(APK) 자체의 버전 이름(설정 > 앱 정보에 보이는 값)은 android/app/build.gradle의 versionName이고,
 // 그쪽은 'Beta'만 둔다. APK 안에 박혀 있어서 새 APK를 낼 때만 바뀐다.
-const APP_VERSION = 'Beta 0.7.0';
+const APP_VERSION = 'Beta 0.7.1';
 // 패치노트 항목의 version과 APP_VERSION을 계열 이름(Beta/Alpha)을 뗀 숫자로 맞춰 비교한다.
 function patchNotesFor(v){ const num = x => String(x).replace(/^(Beta|Alpha) +/, ''); return PATCH_NOTES.find(p => num(p.version) === num(v)); }
 // android/app/build.gradle의 versionCode와 항상 같이 올려야 한다. GitHub 릴리즈 태그(v160 등)와
@@ -2412,6 +2474,16 @@ const ANDROID_VERSION_CODE = 180;
 // 게시판 글을 "공지로 올리면" 공지사항·홈에 머무는 시간. (함수에서 쓰이므로 top-level const는 파일 위쪽에 둔다 — TDZ 방지)
 const ANNOUNCE_MS = 24*60*60*1000;
 const PATCH_NOTES = [
+  { version:'Beta 0.7.1', date:'2026-12-22', summary:'화면을 깔끔하게 맞추고, 방학 알림을 고쳤어요!', items:[
+    { title:'화면 다듬기', text:'글꼴 · 버튼 · 카드 · 목록 모양을 앱 전체에서 똑같이 맞췄어요. 날짜와 장소 글씨도 더 읽기 편해졌어요' },
+    { title:'방학에는 시간표 알림도 쉬어요', text:'방학 중에는 "오늘의 시간표" 알림이 오지 않아요. 계절학기 시간표를 만들어 두면 계절학기 기간에만 그 시간표로 알려 줘요' },
+    { title:'홈에서 학과 공지 보기', text:'환경설정 > 화면 > 홈 화면 보기 설정에서 "학과 공지"를 켜면 최근 공지 2개가 홈에 떠요' },
+    { title:'글쓰기가 간단해졌어요', text:'사진 · 투표 · 꾸미기 버튼 한 줄로 모으고, 자주 안 쓰는 설정은 필요할 때만 보이게 했어요' },
+    { title:'탭 · 선택 버튼이 더 빨라졌어요', text:'누르자마자 바로 바뀌어요' },
+    { title:'다른 기기에서 알림 설정이 꺼지던 문제 수정', text:'태블릿이나 새 폰으로 로그인하면 켜 둔 학식 알림 등이 꺼지던 문제를 고쳤어요' },
+    { title:'지도만 밝게 · 어둡게', text:'캠퍼스맵 오른쪽 아래 해/달 버튼을 누르면 앱은 그대로 두고 지도만 바꿀 수 있어요' },
+    { title:'다크 모드 지도 글씨 수정', text:'교내 식당 · 술집 이름이 어두워서 안 보이던 문제를 고쳤어요' },
+  ] },
   { version:'Beta 0.7.0', date:'2026-12-21', summary:'밥집 지도가 생기고, 공지사항이 학사정보로 옮겨졌어요!', items:[
     { title:'캠퍼스맵', text:'학생사회 탭이 "캠퍼스맵"(조치원 밥집 지도)으로 바뀌었어요. 밥집 · 카페 · 술집 · 편의점 · 프린터 · 셔틀 정류장을 지도에서 찾고, 검색 · 종류별 보기 · "뭐 먹지?" 뽑기를 쓸 수 있어요. 다크 모드도 지원해요. 리뷰 · 가봤어요 · 제안은 아직 이 기기에만 저장돼요' },
     { title:'공지사항은 학사정보로', text:'공지사항이 학사정보의 학사 달력 옆으로 옮겨졌어요. 게시글과 투표를 한 번에 보고, 진행 중인 투표는 맨 위에 떠요. 구인글은 없어졌어요' },
@@ -3420,7 +3492,7 @@ function fitSlotTimeRows(){
     return true;
   };
   if(!start()) document.addEventListener('DOMContentLoaded', start);
-  document.addEventListener('click', (e)=>{ if(e.target.closest && e.target.closest('[data-action="add-slot"]')) setTimeout(schedule, 0); }, true);
+  document.addEventListener('click', (e)=>{ if(e.target.closest && e.target.closest('#btn-add-slot-row, [data-action="copy-slot"], [data-action="del-slot"]')) setTimeout(schedule, 0); }, true);
 }
 // 날짜 달력 팝업 위치 잡기: 기본은 버튼 왼쪽 아래. 시트 오른쪽을 넘으면 옆으로 밀고, 아래 공간이 모자라고 위가 더 넓으면 위로 펼친다.
 function placeDatePanel(panel){
@@ -4880,6 +4952,8 @@ function boot(){
             udoc = await fetchUserDoc(fbUser.uid);
           }
 
+          const udocFromServer = !!udoc; // 아래에서 udoc이 로컬 캐시로 대체될 수 있다 — 알림 설정 동기화가 이걸 구분해야 한다
+
           const sid = (udoc && udoc.studentId) || (fbUser.email||'').split('@')[0];
           // usersList는 어디까지나 관리자 화면용 캐시일 뿐, 진짜 원본은 users/{uid} 문서(udoc)다.
           // 캐시가 뭔가 다르다고 원본을 되받아쓰기하면 안 되므로 udoc이 있을 땐 절대 손대지 않고,
@@ -4944,8 +5018,7 @@ function boot(){
           setupForegroundMessageListener();
           // 첫 실행 안내(runNotificationOnboarding)를 아직 안 본 기기에서는 여기서 권한창을 띄우지 않는다.
           // 안내 없이 권한창부터 뜨면 거부당하기 쉽고, 한 번 거부되면 되돌리기 어렵기 때문.
-          const np = getNotifyPrefs();
-          syncNotifyPrefsToServer(np);
+          const np = syncNotifyPrefsWithServer(udocFromServer ? (udoc.notifyPrefs || {}) : null);
           if(localGet('notif_onboarded', false) && (np.notice || np.poll || np.mealJinri || np.mealMirae)) ensurePushToken();
           scheduleTimetableReminders();
           pushWidgetData();
@@ -5346,7 +5419,6 @@ const SERVER_NOTIFY_KEYS = ['notice', 'poll', 'mealJinri', 'mealMirae', 'mealBre
 async function setNotifyPref(key, value){
   localSet('notif_'+key, value);
   if(SERVER_NOTIFY_KEYS.includes(key) && state.user){
-    localSet('notif_synced_sig', '');
     try{ await setDoc(doc(db,'users',state.user.uid), { notifyPrefs: { [key]: !!value } }, { merge:true }); }catch(e){}
     if(value) await ensurePushToken();
   }
@@ -5354,18 +5426,24 @@ async function setNotifyPref(key, value){
     scheduleTimetableReminders();
   }
 }
-// getNotifyPrefs()의 기본값(예: chat:true)은 토글을 한 번도 안 건드린 기기에서는 localStorage에만
-// 있고 Firestore(서버가 발송 대상을 판단하는 곳)에는 올라간 적이 없다 — 그래서 "설정은 켜짐인데
-// 실제로는 알림이 안 오는" 문제가 생긴다. 로그인할 때마다 현재 로컬 설정을 그대로 merge해서
-// 서버 쪽 값이 항상 로컬 표시와 일치하도록 맞춘다.
-async function syncNotifyPrefsToServer(np){
-  if(!state.user) return;
-  const prefs = {};
-  SERVER_NOTIFY_KEYS.forEach(k => { prefs[k] = !!np[k]; });
-  // 마지막으로 서버에 맞춘 값과 같으면 쓰지 않는다(앱을 켤 때마다 쓰기 1번이 나가던 것을 줄인다)
-  const sig = state.user.uid + '|' + JSON.stringify(prefs);
-  if(localGet('notif_synced_sig', '') === sig) return;
-  try{ await setDoc(doc(db,'users',state.user.uid), { notifyPrefs: prefs }, { merge:true }); localSet('notif_synced_sig', sig); }catch(e){}
+// 알림 설정은 계정 하나에 하나(서버의 notifyPrefs)인데 화면 표시는 기기마다 localStorage에 있다.
+// 예전엔 로그인할 때마다 "이 기기 로컬 값"을 서버에 통째로 덮어써서, 학식 알림을 안 켠 다른 기기
+// (태블릿·두 번째 폰·새로 깐 앱)를 한 번 열기만 해도 계정의 학식 알림이 꺼져 버렸다.
+// 이제 서버 값이 기준이다: 서버에 있는 항목은 로컬로 가져오고, 서버에 아직 없는 항목(토글을 한 번도
+// 안 건드린 기본값, 예: chat:true)만 올린다 — "설정은 켜짐인데 실제로는 알림이 안 오는" 문제는 그대로 막힌다.
+// serverPrefs가 null이면(서버 문서를 못 읽어 캐시로 로그인) 아무것도 쓰지 않는다.
+function syncNotifyPrefsWithServer(serverPrefs){
+  if(!state.user || !serverPrefs) return getNotifyPrefs();
+  SERVER_NOTIFY_KEYS.forEach(k => {
+    if(typeof serverPrefs[k] === 'boolean') localSet('notif_'+k, serverPrefs[k]);
+  });
+  const np = getNotifyPrefs();
+  const missing = {};
+  SERVER_NOTIFY_KEYS.forEach(k => { if(typeof serverPrefs[k] !== 'boolean') missing[k] = !!np[k]; });
+  if(Object.keys(missing).length){
+    setDoc(doc(db,'users',state.user.uid), { notifyPrefs: missing }, { merge:true }).catch(()=>{});
+  }
+  return np;
 }
 // 홈 화면에 뭘 보여줄지는 순전히 이 기기에서만 보이는 표시 설정이라, 알림 설정과 달리
 // 서버(Firestore)에 동기화할 필요가 없어 localStorage에만 저장한다.
@@ -5386,7 +5464,6 @@ function getHomePrefs(){
     hideTodayMeal: localGet('home_hideTodayMeal', false),
     hideUpcomingCalendar: localGet('home_hideUpcomingCalendar', false),
     hideUpcomingMine: localGet('home_hideUpcomingMine', false),
-    hideRecruits: localGet('home_hideRecruits', false),
     hideShuttle: localGet('home_hideShuttle', true), // 셔틀버스는 새 항목이라 기본은 숨김
     hideDeptNotice: localGet('home_hideDeptNotice', true), // 학과 공지도 새 항목이라 기본은 숨김(설정에서 켜기)
     order,
@@ -7305,6 +7382,43 @@ const TT_REMINDER_LEGACY_IDS = [901, 902, 903, 904, 905];
 const TT_REMINDER_ID_BASE = 9100;
 const TT_REMINDER_IDS = Array.from({length: TT_REMINDER_DAYS}, (_, i) => TT_REMINDER_ID_BASE + i);
 let nativeLocalNotifListenerBound = false;
+// 오늘이 방학인지 — notify/vacation.mjs(학식 푸시)와 같은 규칙이다. 한쪽을 고치면 다른 쪽도 고친다.
+// 학사일정에는 방학이 "방학 시작 · 개강" 같은 하루짜리 표시로 들어 있어, 그날까지의 마지막 표시로 판단한다.
+// 표시가 없거나 너무 오래됐으면(120일) 내장 규칙(12/20·6/20 이후 첫 월요일 ~ 3/2·9/1 개강 전날)을 쓴다.
+function vacationMarks(){
+  const norm = t => String(t).normalize('NFKC').replace(/\s+/g, '');
+  const ranges = [], marks = [];
+  for(const e of live(state.sharedCalendar || state.calendar || [])){
+    if(!e || !e.startDate || !e.title) continue;
+    const t = norm(e.title), end = e.endDate || e.startDate;
+    if(e.category === 'vacation' && end > e.startDate) ranges.push([e.startDate, end]);
+    if(/방학/.test(t)) marks.push({ d:e.startDate, start: !/종료|끝|마감|종강/.test(t) });
+    else if(/개강|개학/.test(t) && !/계절/.test(t)) marks.push({ d:e.startDate, start:false });
+  }
+  marks.sort((a,b)=> a.d < b.d ? -1 : a.d > b.d ? 1 : (a.start?1:0) - (b.start?1:0));
+  return { ranges, marks };
+}
+function isVacationDate(dateStr, vm){
+  const { ranges, marks } = vm || vacationMarks();
+  if(ranges.some(([a,b])=> a <= dateStr && dateStr <= b)) return true;
+  let last = null;
+  for(const m of marks){ if(m.d > dateStr) break; last = m; }
+  if(last && (parseDateStr(dateStr) - parseDateStr(last.d)) / 86400000 <= 120) return last.start;
+  const y = Number(dateStr.slice(0,4));
+  const open = (Y,M,D)=>{ const d = new Date(Y, M-1, D); for(let i=0; i<10 && !isSchoolWeekday(d); i++) d.setDate(d.getDate()+1); return fmtDateStr(d); };
+  return [
+    [shuttleDayOnOrAfter(y-1, 12, 20, 1), open(y, 3, 2)],
+    [shuttleDayOnOrAfter(y, 6, 20, 1), open(y, 9, 1)],
+    [shuttleDayOnOrAfter(y, 12, 20, 1), open(y+1, 3, 2)],
+  ].some(([a,b])=> dateStr >= a && dateStr < b);
+}
+// 오늘 화면에 떠 있는 시간표의 수업이 없는 방학 날인가. 계절학기 시간표를 보고 있으면 계절학기 기간에는 수업이 있는 날로 본다.
+function isClassBreakToday(){
+  const ds = todayStr();
+  if(!isVacationDate(ds)) return false;
+  const ss = shuttleSeasonFor(ds);
+  return !(ss && ds >= ss.from && /-(여름|겨울)$/.test(state.activeSemester || ''));
+}
 async function scheduleTimetableReminders(list){
   if(typeof Capacitor === 'undefined' || !Capacitor.isNativePlatform || !Capacitor.isNativePlatform()) return;
   const LN = Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
@@ -7324,13 +7438,20 @@ async function scheduleTimetableReminders(list){
       perm = await LN.requestPermissions();
       if(perm.display !== 'granted') return;
     }
-    // 요일별 수업 목록은 날짜마다 다시 만들 필요가 없으니 한 번만 만들어 재사용한다.
-    const bodyByDay = {};
-    for(let day=0; day<5; day++){
-      const classes = source.filter(c=>c.day===day).sort((a,b)=>a.start-b.start);
-      if(classes.length) bodyByDay[day] = classes.map(c=>`${minutesToLabel24(c.start)} ${c.subject}`).join(', ');
-    }
-    if(!Object.keys(bodyByDay).length) return;
+    // 요일별 수업 목록은 날짜마다 다시 만들 필요가 없으니 학기마다 한 번만 만들어 재사용한다.
+    const bodiesOf = (slots)=>{
+      const out = {};
+      for(let day=0; day<5; day++){
+        const classes = (slots||[]).filter(c=>c.day===day).sort((a,b)=>a.start-b.start);
+        if(classes.length) out[day] = classes.map(c=>`${minutesToLabel24(c.start)} ${c.subject}`).join(', ');
+      }
+      return out;
+    };
+    const semBodies = {};
+    const bodiesForSem = (key)=> semBodies[key] || (semBodies[key] = bodiesOf((semesterVariants(key)[key === state.activeSemester ? state.activeVariant : 0] || semesterVariants(key)[0] || {}).slots));
+    const activeBodies = bodiesOf(source);
+    const vm = vacationMarks();
+    let sawVacation = false;
 
     const notifications = [];
     const now = new Date();
@@ -7341,7 +7462,20 @@ async function scheduleTimetableReminders(list){
       // ★ 공휴일(대체공휴일 포함)이면 건너뛴다 — 이게 이번에 고친 버그.
       if(!isSchoolWeekday(d)) continue;
       const day = d.getDay() - 1; // 월=0 ... 금=4 (isSchoolWeekday가 주말을 이미 걸렀다)
-      const body = bodyByDay[day];
+      // 방학에는 울리지 않는다. 단, 계절학기 기간이고 그 계절학기 시간표를 만들어 둔 사람에게는 그 시간표로 알린다.
+      // 방학을 지나 다음 학기로 넘어간 날짜는 지난 학기가 아니라 새 학기 시간표를 쓴다(안 만들었으면 예약하지 않는다).
+      const ds = fmtDateStr(d);
+      let bodies = activeBodies;
+      if(isVacationDate(ds, vm)){
+        sawVacation = true;
+        const ss = shuttleSeasonFor(ds);
+        if(!ss || ds < ss.from) continue;
+        const [sy, sk] = ss.id.split('-');
+        bodies = bodiesForSem(`${sy}-${sk === 'winter' ? '겨울' : '여름'}`);
+      } else if(sawVacation){
+        bodies = bodiesForSem(`${d.getFullYear()}-${d.getMonth() < 6 ? '봄' : '가을'}`);
+      }
+      const body = bodies[day];
       if(!body) continue;
       notifications.push({
         id: TT_REMINDER_ID_BASE + i,
@@ -7409,7 +7543,6 @@ async function refreshShared(force){
         loadPolls(), loadRecruitments()
       ]);
       setSharedCalendar(cal); state.meals=meals; state.notices=notices;
-    sharedFetchedAt = Date.now(); usersFetchedAt = Date.now();
       state.polls=polls;
       state.recruitmentPosts=recruits;
       sharedFetchedAt = Date.now();
@@ -7417,8 +7550,6 @@ async function refreshShared(force){
     }catch(e){ sharedDirty = true; }
   }
   return sharedDirty || !!force;
-  if(force || t - usersFetchedAt > 10 * 60 * 1000){
-  }
 }
 
 function checkWeeklyAutoMealFetch(){
@@ -7528,7 +7659,7 @@ const ICON = {
 
 // 홈 화면 항목 순서 조정에 쓰는 기본 순서. "진행 중인 투표"는 항상 맨 위에 고정이라 여기 포함하지 않고,
 // "학생회 공지"는 표시 여부를 직접 고를 수 없는(등록된 공지가 있을 때만 자동으로 뜨는) 항목이라 순서 조정 대상에서 뺐다.
-const DEFAULT_HOME_ORDER = ['timetable','recruits','meal','shuttle','calendar','mine','deptNotice'];
+const DEFAULT_HOME_ORDER = ['timetable','meal','shuttle','calendar','mine','deptNotice'];
 
 /* ===== 렌더 ===== */
 // 시작 화면 마무리: 앱이 처음 그려지기 직전에 시작 화면을 #app 밖(맨 위 덮개)으로 옮겨 두고, 칩을 제자리에 세워
@@ -8267,7 +8398,8 @@ function setupTimetableResizeListener(){
 function renderHome(){
   const di = todayDayIndex();
   const holName = todayHolidayName();
-  const todays = di>=0 ? state.timetable.filter(c=>c.day===di).sort((a,b)=>a.start-b.start) : [];
+  const onBreak = isClassBreakToday();
+  const todays = (di>=0 && !onBreak) ? state.timetable.filter(c=>c.day===di).sort((a,b)=>a.start-b.start) : [];
   // 홈 학식 카드: 밤 12시(00:00)를 기준으로 날짜가 바뀌어 그날의 식단을 보여준다. 중간에 "운영 종료"로
   // 사라지는 구간이 없고(석식은 홈에서 뺐다), 진리관·미래관 모두 같은 날짜 기준이다.
   const mealDate = todayStr();
@@ -8301,39 +8433,17 @@ function renderHome(){
 
   const hp = getHomePrefs();
 
-  const validRecruits = live(state.recruitmentPosts).filter(r=>{
-    if(r.closed) return false;
-    if(r.expireHours && r.expireHours>0 && (now() - (r.createdAt||0)) > r.expireHours*3600000) return false;
-    return true;
-  }).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0)).slice(0,2);
-
   // 순서를 바꿀 수 있는 각 항목의 렌더 결과를 미리 만들어두고, 마지막에 hp.order 순서대로 이어붙인다.
   // "진행 중인 투표"와 "학생회 공지"는 순서 조정 대상이 아니라 각각 맨 위/맨 아래에 고정으로 붙는다.
   const sectionHtml = {
     timetable: !hp.hideTodayTimetable ? `
     <div class="section-title">오늘의 시간표</div>
-    <div class="card" style="padding:8px 14px;">
+    <div class="card list-card">
       ${todays.length ? todays.map(c=>`
         <div class="class-mini">
           <div class="bar" style="background:${c.color||COLORS[0].hex}"></div>
           <div class="info"><b>${escapeHtml(c.subject)}</b><span>${minutesToLabel(c.start)}–${minutesToLabel(c.end)} · ${escapeHtml(c.room||'-')}</span></div>
-        </div>`).join('') : `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">${di>=0?'등록된 수업이 없습니다.':'주말에는 수업 정보가 표시되지 않아요.'}</p>`}
-    </div>` : '',
-
-    recruits: (!hp.hideRecruits && validRecruits.length) ? `
-    <div class="section-title">구인글</div>
-    <div class="card" style="padding:10px 14px;">
-      ${validRecruits.map(r=>`
-        <div class="list-item" data-action="go-recruitment-tab" style="cursor:pointer; padding:8px 0;">
-          <div class="row-between" style="gap:8px;">
-            <div style="display:flex; align-items:center; gap:5px; min-width:0;">
-              <b class="one-line" style="font-size:12px;">${escapeHtml(r.title)}</b>
-              ${r.poll && r.poll.enabled ? `<span class="tag tag-teal" style="font-size:9px; flex-shrink:0;">투표 있음</span>` : ''}
-            </div>
-            <span style="color:var(--text-faint); flex-shrink:0;">${ICON.chevR}</span>
-          </div>
-          <div class="meta" style="margin-top:2px;">${fmtAuthorBadge(r.authorName, r.authorId, r.authorRole, true)} · ${fmtDateShort(r.date)}</div>
-        </div>`).join('')}
+        </div>`).join('') : `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">${di>=0?(onBreak?'방학이라 수업이 없어요.':'등록된 수업이 없습니다.'):'주말에는 수업 정보가 표시되지 않아요.'}</p>`}
     </div>` : '',
 
     meal: hp.hideTodayMeal ? '' : (()=>{
@@ -8381,11 +8491,11 @@ function renderHome(){
     ${shuttleHomeMiniCard()}` : '',
 
     deptNotice: (!hp.hideDeptNotice && (state.deptNotices||[]).length) ? `
-    <div class="row-between" style="margin:18px 0 10px;">
-      <div class="section-title" style="margin:0;">학과 공지</div>
-      <span data-action="go-dept-notice" style="cursor:pointer; font-size:11px; color:var(--teal); font-weight:700; display:flex; align-items:center; gap:2px;">더보기 ${ICON.chevR}</span>
+    <div class="row-between sec-head">
+      <div class="section-title">학과 공지</div>
+      <span class="sec-more" data-action="go-dept-notice">더보기 ${ICON.chevR}</span>
     </div>
-    <div class="card" style="padding:4px 14px;">
+    <div class="card list-card">
       ${state.deptNotices.slice(0,2).map(n=>`
         <a href="${escapeHtml(n.href)}" target="_blank" rel="noopener" class="dept-notice-row">
           <span class="dept-notice-title">${escapeHtml(n.title)}</span>
@@ -8396,27 +8506,27 @@ function renderHome(){
     // "다가오는 학사일정"(calendar)과 "다가오는 내 일정"(mine)은 숨김도 순서도 각각 따로다.
     calendar: (!hp.hideUpcomingCalendar ? `
     <div class="section-title">다가오는 학사일정</div>
-    <div class="card" style="padding:8px 14px;">
+    <div class="card list-card">
       ${upcoming.length ? upcoming.map(ev=>`
-        <div class="row-between upcoming-row" style="padding:6px 0; gap:8px; min-width:0;">
+        <div class="row-between upcoming-row" style="gap:8px; min-width:0;">
           <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; flex-wrap:nowrap;">
             <span class="tag ${catTag(ev.category)}">${catLabel(ev.category)}</span>
-            <b class="one-line" style="font-size:12px;">${escapeHtml(ev.title)}</b>
+            <b class="one-line">${escapeHtml(ev.title)}</b>
           </div>
-          <span style="font-size:11.5px; color:var(--text-dim); font-family:var(--font-mono); flex-shrink:0;">${fmtDateShort(ev.startDate)}${ev.endDate!==ev.startDate?'~'+fmtDateShort(ev.endDate):''}</span>
+          <span class="row-date">${fmtDateShort(ev.startDate)}${ev.endDate!==ev.startDate?'~'+fmtDateShort(ev.endDate):''}</span>
         </div>`).join('') : `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">등록된 일정이 없습니다.</p>`}
     </div>` : ''),
 
     mine: ((!hp.hideUpcomingMine && upcomingMine.length) ? `
     <div class="section-title">다가오는 내 일정</div>
-    <div class="card" style="padding:8px 14px;">
+    <div class="card list-card">
       ${upcomingMine.map(ev=>`
-        <div class="row-between upcoming-row" data-action="go-my-event" data-date="${ev.startDate > todayStr() ? ev.startDate : todayStr()}" style="padding:6px 0; gap:8px; min-width:0; cursor:pointer;">
+        <div class="row-between upcoming-row" data-action="go-my-event" data-date="${ev.startDate > todayStr() ? ev.startDate : todayStr()}" style="gap:8px; min-width:0; cursor:pointer;">
           <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1; flex-wrap:nowrap;">
             <span style="width:9px; height:9px; border-radius:50%; background:${ev.color||'var(--blue)'}; display:inline-block; flex-shrink:0;"></span>
-            <b class="one-line" style="font-size:12px;">${escapeHtml(ev.title)}</b>
+            <b class="one-line">${escapeHtml(ev.title)}</b>
           </div>
-          <span style="font-size:11.5px; color:var(--text-dim); font-family:var(--font-mono); flex-shrink:0;">${fmtDateShort(ev.startDate)}${ev.endDate!==ev.startDate?'~'+fmtDateShort(ev.endDate):''}</span>
+          <span class="row-date">${fmtDateShort(ev.startDate)}${ev.endDate!==ev.startDate?'~'+fmtDateShort(ev.endDate):''}</span>
         </div>`).join('')}
     </div>` : ''),
   };
@@ -8425,16 +8535,16 @@ function renderHome(){
     <div class="hero-greet">
       ${heroArtHtml()}${heroArtTipHtml()}
       <p class="greet-name"><span data-action="go-my-tab" style="cursor:pointer;">${escapeHtml(getNickname() || state.user.name)}</span>님, 안녕하세요</p>
-      <p class="greet-sub">${holName !== null ? (holName ? `오늘은 ${escapeHtml(holName)}이에요, 즐겁고 편안한 하루 보내세요` : '오늘은 공휴일이에요, 즐겁고 편안한 하루 보내세요') : di>=0 ? `오늘은 ${DAYS[di]}요일, 수업 ${classStats(todays).classes}개가 있어요` : '오늘은 주말이에요, 편안한 하루 보내세요'}</p>
+      <p class="greet-sub">${holName !== null ? (holName ? `오늘은 ${escapeHtml(holName)}이에요, 즐겁고 편안한 하루 보내세요` : '오늘은 공휴일이에요, 즐겁고 편안한 하루 보내세요') : (di>=0 && onBreak) ? `오늘은 ${DAYS[di]}요일, 즐거운 방학 보내세요` : di>=0 ? `오늘은 ${DAYS[di]}요일, 수업 ${classStats(todays).classes}개가 있어요` : '오늘은 주말이에요, 편안한 하루 보내세요'}</p>
     </div>
 
     ${(openPolls.length && !(hp.hideVotedPolls && unvoted.length===0)) ? `
     <div class="section-title">진행 중인 투표 <span class="count">총 ${openPolls.length}개</span></div>
-    <div class="card" style="padding:10px 14px;">
+    <div class="card list-card">
       ${unvoted.length ? unvoted.map(p=>`
-        <div class="list-item" data-action="go-poll-page" style="cursor:pointer; padding:8px 0;">
+        <div class="list-item" data-action="go-poll-page" data-id="${escapeHtml(p.id)}" style="cursor:pointer;">
           <div class="row-between" style="gap:8px;">
-            <b class="one-line" style="font-size:11.5px;">${escapeHtml(p.question)}</b>
+            <b class="one-line">${escapeHtml(p.question)}</b>
             <span style="color:var(--text-faint); flex-shrink:0;">${ICON.chevR}</span>
           </div>
           <div class="meta" style="margin-top:2px;">${fmtPollDeadline(p)}</div>
@@ -8446,14 +8556,14 @@ function renderHome(){
 
     ${recentNotices.length ? `
     <div class="section-title">공지사항</div>
-    <div class="card">
+    <div class="card list-card">
       ${recentNotices.map(n=>`
-        <div class="row-between home-notice" data-action="go-notice-tab" style="padding:4px 0; gap:8px; min-width:0;">
+        <div class="row-between home-notice" data-action="go-notice-tab" style="gap:8px; min-width:0;">
           <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1; flex-wrap:nowrap;">
             ${n.pinned?`<span style="color:var(--amber); flex-shrink:0;">${ICON.thumbtack}</span>`:''}
-            <b class="one-line" style="font-size:12.5px; font-weight:700;">${escapeHtml(n.title)}</b>
+            <b class="one-line">${escapeHtml(n.title)}</b>
           </div>
-          <span style="font-size:11px; color:var(--text-dim); font-family:var(--font-mono); flex-shrink:0;">${fmtDateTime(n.announceAt || n.createdAt || n.date)}</span>
+          <span class="row-date">${fmtDateTime(n.announceAt || n.createdAt || n.date)}</span>
         </div>`).join('')}
     </div>` : ''}
   `;
@@ -11119,7 +11229,7 @@ function renderShuttleTab(){
   }
   return `
     ${shuttleSeasonBanner()}${shuttleHolidayBanner()}
-    <div style="display:flex; gap:8px; margin-bottom:10px;">
+    <div class="shuttle-now">
       <div style="flex:1;">${shuttleCountdownCard('school', '학교')}</div>
       <div style="flex:1;">${shuttleCountdownCard('mid', '조치원역')}</div>
     </div>
@@ -11143,7 +11253,7 @@ function shuttleTimeListHtml(list, highlight){
       const isLong = short.length > 5;
       // "(2대)"가 붙어 글자 수가 긴 회차는 글자 크기만 줄이고 끝내면 알약 높이도 같이 줄어서
       // 옆 칸(짧은 시각)보다 위아래로 얇아 보인다 — 높이·정렬을 고정해서 둘 다 똑같은 크기 알약이 되게 한다.
-      return `<span class="tag ${isNext?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; height:14px; padding:0 4px; box-sizing:border-box; font-size:${isLong?'8.5px':'10.5px'}; ${isNext?'background:var(--crimson); color:#fff; font-weight:800;':''}">${escapeHtml(short)}</span>`;
+      return `<span class="tag ${isNext?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; height:26px; padding:0 4px; box-sizing:border-box; font-size:${isLong?'9.5px':'12px'}; ${isNext?'background:var(--crimson); color:var(--on-crimson,#fff); font-weight:800;':''}">${escapeHtml(short)}</span>`;
     }).join('')}
   </div>`;
 }
@@ -11163,8 +11273,8 @@ function shuttleSeasonListHtml(ss, hi){
       <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--amber);">월~목 · 조치원역 뒤 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(wd,'jochiwon'), hi && hi.mid && !hi.mid.isSunday ? hi.mid.time : null)}
       ${osong.length ? `<p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--purple);">월~목 · 오송역</p>` : ''}
-      <div style="display:${osong.length ? 'grid' : 'none'}; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
-        ${osong.map(x=>{ const soon = dueSoon && x.time===dueSoon; return `<span class="tag ${soon?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:normal; line-height:1.3; ${soon?'background:var(--crimson); color:#fff; font-weight:800;':''}">${escapeHtml(x.time)} <small>${escapeHtml(x.label)}</small></span>`; }).join('') || `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">정보가 없습니다.</p>`}
+      <div class="shuttle-osong" style="display:${osong.length ? 'grid' : 'none'}; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
+        ${osong.map(x=>{ const soon = dueSoon && x.time===dueSoon; return `<span class="tag ${soon?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:normal; line-height:1.3; ${soon?'background:var(--crimson); color:var(--on-crimson,#fff); font-weight:800;':''}">${escapeHtml(x.time)} <small>${escapeHtml(x.label)}</small></span>`; }).join('') || `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">정보가 없습니다.</p>`}
       </div>
       <div style="border-top:1px solid var(--border); margin:16px 0;"></div>
       <p style="font-size:12px; font-weight:700; margin:0 0 4px; color:var(--teal);">일요일 · 학교 출발</p>
@@ -11204,13 +11314,13 @@ function shuttleRegularListHtml(seasonNow){
       <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--amber);">평일 · 조치원역 뒤 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(weekdayRows,'jochiwon'), hi.mid && !hi.mid.isSunday ? hi.mid.time : null)}
       <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--purple);">평일 · 오송역</p>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
+      <div class="shuttle-osong" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
         ${(()=>{
           const osongEntries = shuttleOsongEntries(weekdayRows);
           const dueSoon = shuttleOsongDueSoonTime(osongEntries);
           return osongEntries.map(x=>{
             const soon = dueSoon && x.time===dueSoon;
-            return `<span class="tag ${soon?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:normal; line-height:1.3; ${soon?'background:var(--crimson); color:#fff; font-weight:800;':''}">${escapeHtml(x.time)} ${escapeHtml(x.label)}</span>`;
+            return `<span class="tag ${soon?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:normal; line-height:1.3; ${soon?'background:var(--crimson); color:var(--on-crimson,#fff); font-weight:800;':''}">${escapeHtml(x.time)} ${escapeHtml(x.label)}</span>`;
           }).join('') || `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">정보가 없습니다.</p>`;
         })()}
       </div>
@@ -12133,7 +12243,7 @@ function linkedPollsHtml(n){
   const ps = live(state.polls).filter(p=>p.postId===n.id).sort((a,b)=>(isPollEnded(a)?1:0)-(isPollEnded(b)?1:0));
   if(!ps.length) return '';
   // 글에 붙은 투표는 글 안에서 바로 투표하고 결과를 본다.
-  return `<div class="post-poll" style="margin-top:10px; padding:2px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2);">${ps.map(p=>renderPollItem(p)).join('')}</div>`;
+  return `<div class="post-poll">${ps.map(p=>renderPollItem(p, true)).join('')}</div>`;
 }
 function linkedPostLabelHtml(p){
   if(!p.postId) return '';
@@ -12262,9 +12372,9 @@ function announceSegHtml(n){
   const cur = announceDurOf(n);
   const idx = Math.max(0, keys.findIndex(k=>k[0]===cur));
   return `
-      <div style="margin:8px 0 0;">
-        <div class="row-between" style="gap:10px;">
-          <span style="color:var(--text); font-size:11.5px; display:flex; align-items:center; gap:5px;">${ICON.megaphone} 공지로 올리기</span>
+      <div>
+        <div class="row-between nw-row">
+          <span>${ICON.megaphone} 공지로 올리기</span>
           <input type="hidden" name="announceDur" value="${cur}">
           <input type="hidden" name="announceDurInit" value="${cur}">
           <div class="seg-group sm notice-author-seg"><span class="seg-thumb" style="--n:4; --i:${idx};"></span>
@@ -12347,24 +12457,22 @@ function noticeModal(n){
     <form id="notice-form">
       <input type="hidden" name="itemId" value="${n ? n.id : ''}">
       <input type="hidden" name="imageUrls" id="notice-imgs-hidden" value='${escapeHtml(JSON.stringify(existingImgs))}'>
-      <div class="field"><label>제목</label><input type="text" name="title" maxlength="60" style="font-family:var(--font-display)" value="${escapeHtml(v.title)}" required placeholder="제목"></div>
-      <div class="field"><label>분류</label>${renderSegPicker('category', BOARD_CATS, boardCatOf(v), true, '', true)}</div>
-      <div class="field"><label>내용</label><textarea name="content" maxlength="${isCouncil() ? 5000 : 1500}" style="min-height:120px" required placeholder="내용을 입력하세요">${escapeHtml(v.content)}</textarea></div>
-      <div class="field" style="margin-top:-6px;">
-        <div class="fmt-bar">
-          <button type="button" class="btn btn-ghost btn-sm" id="link-ins-toggle" data-action="toggle-link-insert">${SHARE_ICON} 링크 넣기</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="fmt-bold" title="선택한 글자를 굵게"><b style="font-size:13px;">B</b> 굵게</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="toggle-fmt-color" title="선택한 글자에 색깔">${PALETTE_ICON} 색깔</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-action="toggle-notice-preview" title="완성된 모습 미리 보기">${ICON.eye} 미리보기</button>
+      <div class="field nw-tight">${renderSegPicker('category', BOARD_CATS, boardCatOf(v), true, '', true)}</div>
+      <div class="field nw-tight"><input type="text" name="title" maxlength="60" style="font-family:var(--font-display)" value="${escapeHtml(v.title)}" required placeholder="제목" aria-label="제목"></div>
+      <div class="field nw-tight"><textarea name="content" maxlength="${isCouncil() ? 5000 : 1500}" style="min-height:150px" required placeholder="내용을 입력하세요" aria-label="내용">${escapeHtml(v.content)}</textarea></div>
+      <div class="nw-tools">
+        ${!isCouncil() ? '' : `<button type="button" class="nw-tool" id="btn-pick-notice-img">${ICON.camera}<span>사진</span></button>`}
+        ${(!isEdit && canPoll()) ? `<label class="nw-tool" id="notice-poll-tool"><input type="checkbox" name="withPoll" id="notice-poll-check" data-action="toggle-notice-poll">${ICON.ballot}<span>투표</span></label>` : ''}
+        <button type="button" class="nw-tool" id="fmt-tool" data-action="toggle-fmt-color" aria-expanded="false">${PALETTE_ICON}<span>꾸미기</span></button>
+      </div>
+      <div class="opt-collapse" id="fmt-color-panel"><div class="opt-collapse-in">
+        <div class="nw-fmt">
+          <button type="button" class="nw-mini" data-action="fmt-bold" title="선택한 글자를 굵게" aria-label="굵게"><b>B</b></button>
+          ${[['r','#e5484d','빨강'],['o','#f08c00','주황'],['g','#2f9e44','초록'],['b','#3b82f6','파랑'],['p','#8b5cf6','보라']].map(([k,c,l],i)=>`<button type="button" class="fmt-dot" style="--c:${c}; --i:${i};" data-action="fmt-color" data-c="${k}" aria-label="${l}" title="${l}"></button>`).join('')}
+          <span style="flex:1;"></span>
+          <button type="button" class="nw-mini" id="link-ins-toggle" data-action="toggle-link-insert" title="링크 넣기" aria-label="링크 넣기">${SHARE_ICON}</button>
+          <button type="button" class="nw-mini" data-action="toggle-notice-preview" title="미리보기" aria-label="미리보기">${ICON.eye}</button>
         </div>
-        <div class="opt-collapse" id="fmt-color-panel"><div class="opt-collapse-in">
-          <div class="fmt-colors">
-            ${[['r','#e5484d','빨강'],['o','#f08c00','주황'],['g','#2f9e44','초록'],['b','#3b82f6','파랑'],['p','#8b5cf6','보라']].map(([k,c,l],i)=>`<button type="button" class="fmt-dot" style="--c:${c}; --i:${i};" data-action="fmt-color" data-c="${k}" aria-label="${l}" title="${l}"></button>`).join('')}
-          </div>
-        </div></div>
-        <div class="opt-collapse" id="notice-preview-panel"><div class="opt-collapse-in">
-          <div class="post-preview"><b class="pv-title" id="notice-preview-title"></b><div class="body" id="notice-preview-body"></div></div>
-        </div></div>
         <div class="opt-collapse" id="link-ins-panel"><div class="opt-collapse-in">
           <div style="display:flex; flex-direction:column; gap:6px; padding-top:8px;">
             <input type="text" id="link-ins-text" form="__none" maxlength="40" placeholder="보여줄 글자 (예: 투표하러 가기)" autocomplete="off">
@@ -12373,49 +12481,38 @@ function noticeModal(n){
             <button type="button" class="btn btn-primary btn-sm" data-action="link-insert-apply">본문에 넣기</button>
           </div>
         </div></div>
-      </div>
-      ${!isCouncil() ? '' : `<div class="field">
-        <label>사진 첨부 (선택, 최대 3장)</label>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-pick-notice-img" style="width:100%;">${ICON.camera} 이미지 추가</button>
-        <input type="file" id="notice-file-input" accept="image/*" multiple style="display:none;">
-        <div id="notice-img-preview-box" style="margin-top:8px; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; ${existingImgs.length?'':'display:none;'}">${noticeImgThumbsHtml(existingImgs)}</div>
-      </div>`}
-      ${isDeveloper() ? `
-      <div style="margin:8px 0 0;">
-        <div class="row-between" style="gap:10px;">
-          <label for="notice-android-check" style="margin:0; cursor:pointer; color:var(--text); font-size:11.5px; display:flex; align-items:center; gap:5px;">${ICON.android} 안드로이드 사용자에게만 보이기</label>
-          <label class="switch"><input type="checkbox" name="androidOnly" id="notice-android-check" ${v.androidOnly ? 'checked' : ''}><span class="slider"></span></label>
-        </div>
-      </div>` : ''}
-      ${isEdit || !isCouncil() ? '' : `
-
-      <div style="margin:8px 0 0;">
-        <div class="row-between" style="gap:10px;">
-          <label for="notice-push-check" style="margin:0; cursor:pointer; color:var(--text); font-size:11.5px; display:flex; align-items:center; gap:5px;">${ICON.bell} 알림 발송 (공지로 올릴 때)</label>
-          <label class="switch"><input type="checkbox" name="sendPush" id="notice-push-check"><span class="slider"></span></label>
-        </div>
-      </div>
-      ${isDeveloper() ? `
-      <div style="margin:8px 0 0;">
-        <div class="row-between" style="gap:10px;">
-          <span style="color:var(--text); font-size:11.5px; display:flex; align-items:center; gap:5px;">${ICON.eyeOff} 작성자 표시</span>
-          <input type="hidden" name="displayAs" value="council">
-        <div class="seg-group sm notice-author-seg"><span class="seg-thumb" style="--n:4; --i:0;"></span>
-          <button type="button" class="on" data-action="notice-display-as" data-val="council">학생회</button>
-          <button type="button" data-action="notice-display-as" data-val="developer">개발자</button>
-          <button type="button" data-action="notice-display-as" data-val="real">실명</button>
-          <button type="button" data-action="notice-display-as" data-val="none">끄기</button>
-        </div>
-        </div>
-      </div>` : isCouncil() ? `
-      <div style="margin:8px 0 0;">
-        <div class="row-between" style="gap:10px;">
-          <label for="notice-anon-check" style="margin:0; cursor:pointer; color:var(--text); font-size:11.5px; display:flex; align-items:center; gap:5px;">${ICON.eyeOff} 이름 비공개로 올리기</label>
-          <label class="switch"><input type="checkbox" name="anonymous" id="notice-anon-check"><span class="slider"></span></label>
-        </div>
-      </div>` : ''}`}
+        <div class="opt-collapse" id="notice-preview-panel"><div class="opt-collapse-in">
+          <div class="post-preview"><b class="pv-title" id="notice-preview-title"></b><div class="body" id="notice-preview-body"></div></div>
+        </div></div>
+      </div></div>
+      ${!isCouncil() ? '' : `
+      <input type="file" id="notice-file-input" accept="image/*" multiple style="display:none;">
+      <div id="notice-img-preview-box" style="margin-top:8px; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; ${existingImgs.length?'':'display:none;'}">${noticeImgThumbsHtml(existingImgs)}</div>`}
       ${(!isEdit && canPoll()) ? noticePollBoxHtml() : ''}
-      ${isCouncil() ? announceSegHtml(n) : ''}
+      ${!isCouncil() ? '' : `<div class="nw-opts">
+        ${announceSegHtml(n)}
+        ${isEdit ? '' : `
+        <div class="opt-collapse${announceDurOf(n) !== 'none' ? ' open' : ''}" id="notice-push-row"><div class="opt-collapse-in">
+          <div class="row-between nw-row"><label for="notice-push-check">${ICON.bell} 알림도 보내기</label>
+            <label class="switch"><input type="checkbox" name="sendPush" id="notice-push-check"><span class="slider"></span></label></div>
+        </div></div>`}
+        ${isEdit && !isDeveloper() ? '' : isDeveloper() ? `
+        <details class="nw-more"${v.androidOnly ? ' open' : ''}><summary>개발자 설정 ${ICON.chevDown}</summary>
+          ${isEdit ? '' : `
+          <div class="row-between nw-row"><span>${ICON.eyeOff} 작성자 표시</span>
+            <input type="hidden" name="displayAs" value="council">
+            <div class="seg-group sm notice-author-seg"><span class="seg-thumb" style="--n:4; --i:0;"></span>
+              <button type="button" class="on" data-action="notice-display-as" data-val="council">학생회</button>
+              <button type="button" data-action="notice-display-as" data-val="developer">개발자</button>
+              <button type="button" data-action="notice-display-as" data-val="real">실명</button>
+              <button type="button" data-action="notice-display-as" data-val="none">끄기</button>
+            </div></div>`}
+          <div class="row-between nw-row"><label for="notice-android-check">${ICON.android} 안드로이드에서만 보이기</label>
+            <label class="switch"><input type="checkbox" name="androidOnly" id="notice-android-check" ${v.androidOnly ? 'checked' : ''}><span class="slider"></span></label></div>
+        </details>` : `
+        <div class="row-between nw-row"><label for="notice-anon-check">${ICON.eyeOff} 이름 숨기기</label>
+          <label class="switch"><input type="checkbox" name="anonymous" id="notice-anon-check"><span class="slider"></span></label></div>`}
+      </div>`}
       <div class="modal-actions"><button type="submit" class="btn btn-primary">${isEdit?'수정 저장':'등록'}</button></div>
     </form>`;
 }
@@ -12698,21 +12795,22 @@ function renderPollTab(opts){
     return true;
   }).sort((a,b)=>pollDeadlineSortValue(a)-pollDeadlineSortValue(b));
 
+  const canClear = canClearAll && live(state.polls).some(isPollEnded);
   return `
-    <div style="display:flex; gap:6px; margin-bottom:12px;">
+    <div style="display:${((canPoll() && !noCreate) || canClear) ? 'flex' : 'none'}; gap:6px; margin-bottom:12px;">
       ${(canPoll() && !noCreate) ? `<button class="btn btn-primary btn-sm" data-action="add-poll" style="flex:1;">${ICON.plus} 투표 만들기</button>` : ''}
-      ${canClearAll ? `<button class="btn btn-danger btn-sm" data-action="clear-all-board" data-type="poll" style="width:auto;">종료된 투표 삭제</button>` : ''}
+      ${canClear ? `<button class="btn btn-danger btn-sm" data-action="clear-all-board" data-type="poll" style="width:auto;">종료된 투표 삭제</button>` : ''}
     </div>
     <div class="card">
       ${sorted.length ? sorted.map(p=>renderPollItem(p)).join('') : `<div class="empty"><p>등록된 투표가 없습니다.</p></div>`}
     </div>`;
 }
 
-function renderPollItem(p){
-  const __html = renderPollItemInner(p);
+function renderPollItem(p, inPost){
+  const __html = renderPollItemInner(p, inPost);
   return __html.replace('<div class="list-item">', `<div class="list-item" id="poll-${escapeHtml(p.id)}">`);
 }
-function renderPollItemInner(p){
+function renderPollItemInner(p, inPost){
   const manage = canPoll();
   const isDirectorOrHigher = myLevel() >= 2;
   const votes = p.votes || {};
@@ -12801,14 +12899,12 @@ function renderPollItemInner(p){
         ${ended ? `<span class="tag tag-dim">마감</span>` : `<span class="tag tag-teal">진행중</span>`}
       </div>
       <div class="meta">${p.multi?'복수선택 · ':''}${fmtPollDeadline(p)} · ${fmtAuthorBadge(p.createdBy||'학생회', p.createdById, p.authorRole)}</div>
-      ${linkedPostLabelHtml(p)}
+      ${inPost ? '' : linkedPostLabelHtml(p)}
       <div style="margin-top:8px;">${body}</div>
       ${actionBarHtml([
         (showResults && !ended && myVotes) ? `<button class="btn btn-ghost btn-sm" data-action="edit-poll-vote" data-id="${p.id}">${ICON.pencil} 투표 변경</button>` : '',
         (showResults && !ended && myVotes) ? `<button class="btn btn-danger btn-sm" data-action="cancel-poll-vote" data-id="${p.id}">${ICON.close} 투표 취소</button>` : '',
-        manage ? (!ended ? `<button class="btn btn-danger btn-sm" data-action="close-poll" data-id="${p.id}">${ICON.stopCircle} 즉시 종료</button>` : `<button class="btn btn-ghost btn-sm" data-action="reopen-poll" data-id="${p.id}">${ICON.playCircle} 다시 열기</button>`) : ''
-      ].filter(Boolean), 3)}
-      ${actionBarHtml([
+        manage ? (!ended ? `<button class="btn btn-danger btn-sm" data-action="close-poll" data-id="${p.id}">${ICON.stopCircle} 즉시 종료</button>` : `<button class="btn btn-ghost btn-sm" data-action="reopen-poll" data-id="${p.id}">${ICON.playCircle} 다시 열기</button>`) : '',
         (showResults && isDirectorOrHigher && totalVoters>0) ? `<button class="btn btn-ghost btn-sm" data-action="export-poll-csv" data-id="${p.id}">${ICON.doc} 명단 CSV</button>` : '',
         shareBtnHtml('poll', p.id),
         manage ? `<button class="btn btn-danger btn-sm" data-action="delete-poll" data-id="${p.id}">${ICON.trash} 삭제</button>` : ''
@@ -12853,11 +12949,7 @@ function pickLinkedPost(id){
 // 게시글 쓰기 화면 안의 "투표 추가" 칸: 켜면 질문·선택지·마감이 펼쳐지고, 글을 올릴 때 투표도 같이 올라간다(투표를 따로 만들지 않는다).
 function noticePollBoxHtml(){
   return `
-      <div style="margin:12px 0 0;" id="notice-poll-box">
-        <div class="row-between" style="gap:10px;">
-          <label for="notice-poll-check" style="margin:0; cursor:pointer; color:var(--text); font-size:11.5px; display:flex; align-items:center; gap:5px;">${ICON.ballot} 투표 추가</label>
-          <label class="switch"><input type="checkbox" name="withPoll" id="notice-poll-check" data-action="toggle-notice-poll"><span class="slider"></span></label>
-        </div>
+      <div id="notice-poll-box">
         <div class="opt-collapse" id="notice-poll-panel"><div class="opt-collapse-in" style="padding-top:10px;">
           <div class="field"><label>질문</label><input type="text" name="pollQuestion" style="font-family:var(--font-display)" placeholder="예: 축제 부스 콘셉트 선호도 조사"></div>
           <label style="display:block; font-size:11.5px; color:var(--text-dim); margin-bottom:6px; font-weight:600;">선택지</label>
@@ -13760,14 +13852,13 @@ function settingsSectionHtml(tab){
       ${hp.order.map((key,i)=>{
         const meta = {
           timetable: { icon:ICON.grid,     label:'오늘의 시간표', hidden:hp.hideTodayTimetable },
-          recruits:  { icon:ICON.doc,      label:'구인글',       hidden:hp.hideRecruits },
           meal:      { icon:ICON.utensils, label:'오늘의 학식',   hidden:hp.hideTodayMeal },
           shuttle:   { icon:ICON.bus,      label:'셔틀버스',      hidden:hp.hideShuttle },
           calendar:  { icon:ICON.calendar, label:'다가오는 학사일정', hidden:hp.hideUpcomingCalendar },
           mine:      { icon:ICON.calendarMy, label:'다가오는 내 일정', sub:'내가 만든 개인 일정만', hidden:hp.hideUpcomingMine },
           deptNotice: { icon:ICON.doc,     label:'학과 공지',     sub:'최근 2개, 더보기로 전체 보기', hidden:hp.hideDeptNotice },
         }[key];
-        const hideKey = { timetable:'hideTodayTimetable', recruits:'hideRecruits', meal:'hideTodayMeal', shuttle:'hideShuttle', calendar:'hideUpcomingCalendar', mine:'hideUpcomingMine', deptNotice:'hideDeptNotice' }[key];
+        const hideKey = { timetable:'hideTodayTimetable', meal:'hideTodayMeal', shuttle:'hideShuttle', calendar:'hideUpcomingCalendar', mine:'hideUpcomingMine', deptNotice:'hideDeptNotice' }[key];
         return `
       <div class="notify-row hp-row ${state.homeReorderMode ? 'home-order-row' : ((meta.hidden) ? 'is-off' : '')}" ${state.homeReorderMode ? `data-order-key="${key}"` : ''}>
         <span class="notify-label">${meta.icon}<span class="notify-label-text"><b>${meta.label}</b>${meta.sub ? `<small>${meta.sub}</small>` : ''}</span></span>
@@ -13779,7 +13870,7 @@ function settingsSectionHtml(tab){
         <span class="notify-label">${ICON.clock}<span class="notify-label-text"><b>24시간 표시</b></span></span>
         <button type="button" class="tgl ${is24HourDisplay()?'on':''}" data-action="toggle-time24" role="switch" aria-checked="${is24HourDisplay()}" title="24시간 표시"></button>
       </div>
-      </div><p class="st-cap">탭 모양<span class="fs-hint">학사정보 · 학생사회 위쪽 탭</span></p><div class="card">
+      </div><p class="st-cap">탭 모양<span class="fs-hint">학사정보 · 환경설정 위쪽 탭</span></p><div class="card">
       <div class="notify-row hp-row">
         <span class="notify-label">${ICON.grid}<span class="notify-label-text"><b>위쪽 탭</b></span></span>
         <div class="seg-group sm" style="width:132px; flex:0 0 auto;"><span class="seg-thumb" style="--n:2; --i:${subtabStyle() === 'line' ? 0 : 1};"></span><button type="button" class="${subtabStyle() === 'line' ? 'on' : ''}" data-action="set-subtab-style" data-v="line">밑줄</button><button type="button" class="${subtabStyle() === 'pill' ? 'on' : ''}" data-action="set-subtab-style" data-v="pill">네모</button></div>
@@ -13796,10 +13887,6 @@ function settingsSectionHtml(tab){
         <button type="button" class="tgl ${np.poll?'on':''}" data-action="toggle-notify" data-key="poll" role="switch" aria-checked="${!!np.poll}"></button>
       </div>
       <div class="notify-row">
-        <span class="notify-label">${ICON.doc}<span class="notify-label-text"><b>구인글</b><small>새 구인글이 올라올 때</small></span></span>
-        <button type="button" class="tgl ${np.recruit?'on':''}" data-action="toggle-notify" data-key="recruit" role="switch" aria-checked="${!!np.recruit}"></button>
-      </div>
-      <div class="notify-row">
         <span class="notify-label">${ICON.person}<span class="notify-label-text"><b>친구 요청</b><small>친구 요청이 오거나 수락됐을 때</small></span></span>
         <button type="button" class="tgl ${np.friendRequest!==false?'on':''}" data-action="toggle-notify" data-key="friendRequest" role="switch" aria-checked="${np.friendRequest!==false}"></button>
       </div>
@@ -13808,7 +13895,7 @@ function settingsSectionHtml(tab){
         <span class="notify-label">${ICON.moon}<span class="notify-label-text"><b>야간 알림 (22시~7시)</b></span></span>
         <button type="button" class="tgl ${np.night?'on':''}" data-action="toggle-notify" data-key="night" role="switch" aria-checked="${!!np.night}"></button>
       </div>
-      </div><p class="st-cap">시간표<span class="fs-hint">${!isNativeApp ? '앱(APK)에서만 사용할 수 있어요' : (np.timetable ? `평일 아침 ${np.timetableHour}시에 수업 안내` : '알림 꺼짐')}</span></p><div class="card">
+      </div><p class="st-cap">시간표<span class="fs-hint">${!isNativeApp ? '앱(APK)에서만 사용할 수 있어요' : (np.timetable ? `평일 아침 ${np.timetableHour}시에 수업 안내 · 방학엔 쉬어요` : '알림 꺼짐')}</span></p><div class="card">
       <div class="notify-row tt-alert-row">
         <span class="notify-label">${ICON.calendar}<span class="notify-label-text"><b>오늘의 시간표</b></span></span>
         <div class="seg-group tt-seg ${isNativeApp ? '' : 'disabled'}"><span class="seg-thumb" style="--n:4; --i:${np.timetable ? 1 + Math.max(0, [7,8,9].indexOf(np.timetableHour)) : 0};"></span>
@@ -14001,11 +14088,11 @@ function renderMypage(){
       <p style="font-size:9.5px; font-weight:700; color:var(--text-faint); letter-spacing:.02em; margin:8px 2px 4px;">학생회장 전용</p>
       <div class="link-row" data-action="open-bug-report-inbox"><span class="link-row-label">${ICON.inbox} 제보 · 제안함</span> <span class="sub">${ICON.chevR}</span></div>
       <div class="divider" style="margin:2px 0;"></div>
-      <div class="link-row" data-action="manage-roster"><span class="link-row-label">${ICON.person} 학생 명단(로스터) 관리</span> <span class="sub">${ICON.chevR}</span></div>
+      <div class="link-row" data-action="manage-roster"><span class="link-row-label">${ICON.clipboard} 학생 명단(로스터) 관리</span> <span class="sub">${ICON.chevR}</span></div>
       <div class="divider" style="margin:2px 0;"></div>
-      <div class="link-row" data-action="view-audit-log"><span class="link-row-label">${ICON.clipboard} 삭제 기록 보기</span> <span class="sub">${ICON.chevR}</span></div>
+      <div class="link-row" data-action="view-audit-log"><span class="link-row-label">${ICON.clock} 삭제 기록 보기</span> <span class="sub">${ICON.chevR}</span></div>
       <div class="divider" style="margin:2px 0;"></div>
-      <div class="link-row" data-action="view-users-list"><span class="link-row-label">${ICON.person} 전체 가입자 및 직급 관리</span> <span class="sub">${ICON.chevR}</span></div>` : ''}
+      <div class="link-row" data-action="view-users-list"><span class="link-row-label">${ICON.users} 전체 가입자 및 직급 관리</span> <span class="sub">${ICON.chevR}</span></div>` : ''}
       ${isDeveloper() ? `
       <div style="height:1px; background:var(--border); margin:10px 0 2px;"></div>
       <p style="font-size:9.5px; font-weight:700; color:var(--text-faint); letter-spacing:.02em; margin:8px 2px 4px;">개발자 전용</p>
@@ -14016,13 +14103,13 @@ function renderMypage(){
 
     <div class="section-title">개인정보</div>
     <div class="card" style="padding-top:8px; padding-bottom:8px;">
-      <div class="link-row" data-legal="terms"><span class="link-row-label">이용약관</span> <span class="sub">${ICON.chevR}</span></div>
+      <div class="link-row" data-legal="terms"><span class="link-row-label"><span class="lr-ic">${ICON.doc}</span> 이용약관</span> <span class="sub">${ICON.chevR}</span></div>
       <div class="divider" style="margin:2px 0;"></div>
-      <div class="link-row" data-legal="privacy"><span class="link-row-label">개인정보처리방침</span> <span class="sub">${ICON.chevR}</span></div>
+      <div class="link-row" data-legal="privacy"><span class="link-row-label"><span class="lr-ic">${ICON.lock}</span> 개인정보처리방침</span> <span class="sub">${ICON.chevR}</span></div>
       <div class="divider" style="margin:2px 0;"></div>
-      <div class="link-row" data-legal="cookies"><span class="link-row-label">쿠키·저장소 정책</span> <span class="sub">${ICON.chevR}</span></div>
+      <div class="link-row" data-legal="cookies"><span class="link-row-label"><span class="lr-ic">${ICON.inbox}</span> 쿠키·저장소 정책</span> <span class="sub">${ICON.chevR}</span></div>
       <div class="divider" style="margin:2px 0;"></div>
-      ${myRole()==='developer' ? '' : `<div class="link-row" data-action="open-graduation"><span class="link-row-label">졸업</span> <span class="sub">${myRole()==='alumni' ? '졸업생 ' : ''}${ICON.chevR}</span></div>
+      ${myRole()==='developer' ? '' : `<div class="link-row" data-action="open-graduation"><span class="link-row-label"><span class="lr-ic">${ICON.capHat}</span> 졸업</span> <span class="sub">${myRole()==='alumni' ? '졸업생 ' : ''}${ICON.chevR}</span></div>
       <div class="divider" style="margin:2px 0;"></div>`}
       <div class="link-row danger" data-action="delete-account"><span class="link-row-label"><span class="lr-ic">${ICON.personOff}</span> 개인정보 삭제 · 회원 탈퇴</span> <span class="sub">${ICON.chevR}</span></div>
     </div>
@@ -17960,6 +18047,7 @@ document.addEventListener('change', async (e)=>{
   if(!t) return;
   if(t.dataset && t.dataset.action === 'toggle-notice-poll'){
     const pn = document.getElementById('notice-poll-panel'); if(pn){ pn.classList.toggle('open', t.checked); if(t.checked) updatePollOptionUI(); }
+    const tl = document.getElementById('notice-poll-tool'); if(tl) tl.classList.toggle('on', t.checked);
   }
   if(t.dataset && t.dataset.action === 'toggle-poll-deadline'){
     const wrap = document.getElementById('poll-deadline-inputs');
@@ -18058,7 +18146,7 @@ document.addEventListener('click', async (e)=>{
       if(state.councilTab === 'social'){ await refreshFriendsData(); setupFriendsModalListeners(); }
       else { teardownSocialTab(); }
     }
-    else if(a === 'go-poll-page'){ goNoticeTab(); renderShell(); setTimeout(()=>{ const m = document.getElementById('merged-polls'); if(m) m.scrollIntoView({ block:'start', behavior:'smooth' }); }, 80); }
+    else if(a === 'go-poll-page'){ const pid = el.dataset.id; goNoticeTab(); state.boardQ = ''; state.boardCat = 'all'; renderShell(); setTimeout(()=>{ const m = (pid && document.getElementById('poll-'+pid)) || document.getElementById('merged-polls'); if(m) m.scrollIntoView({ block:'center', behavior:'smooth' }); }, 80); }
     else if(a === 'seg-pick'){
       const wrap = el.closest('.seg-picker');
       if(wrap){
@@ -18293,11 +18381,13 @@ document.addEventListener('click', async (e)=>{
     else if(a === 'notice-announce-dur'){
       const f = el.closest('form'), inp = f && f.querySelector('input[name="announceDur"]');
       if(inp) inp.value = el.dataset.val;
+      const pr = document.getElementById('notice-push-row');   // 알림은 공지로 올릴 때만 나가므로 그때만 보인다
+      if(pr){ const on = el.dataset.val !== 'none'; pr.classList.toggle('open', on); if(!on){ const c = document.getElementById('notice-push-check'); if(c) c.checked = false; } }
     }
     else if(a === 'fmt-bold'){ wrapNoticeSelection('**', '**', '굵게'); }
     else if(a === 'toggle-notice-preview'){ const pn = document.getElementById('notice-preview-panel'); if(pn){ pn.classList.toggle('open'); updateNoticePreview(); } }
-    else if(a === 'toggle-fmt-color'){ const pn = document.getElementById('fmt-color-panel'); if(pn) pn.classList.toggle('open'); }
-    else if(a === 'fmt-color'){ wrapNoticeSelection('{' + el.dataset.c + '|', '}', '색깔 글자'); const pn = document.getElementById('fmt-color-panel'); if(pn) pn.classList.remove('open'); }
+    else if(a === 'toggle-fmt-color'){ const pn = document.getElementById('fmt-color-panel'); if(pn){ const on = pn.classList.toggle('open'); el.classList.toggle('on', on); el.setAttribute('aria-expanded', String(on)); } }
+    else if(a === 'fmt-color'){ wrapNoticeSelection('{' + el.dataset.c + '|', '}', '색깔 글자'); }
     else if(a === 'notice-display-as'){
       const f = el.closest('form'), inp = f && f.querySelector('input[name="displayAs"]');
       if(inp) inp.value = el.dataset.val;

@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
-<script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=q;if(!t){var v=localStorage.getItem("ku_ise_theme_override");t=v?JSON.parse(v):"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}if(t!=="light")document.documentElement.classList.add("dark");}catch(e){}})();</script>
+<script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=q;if(!t){var v=localStorage.getItem("ku_ise_theme_override");t=v?JSON.parse(v):"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}window.__appTheme=t==="light"?"light":"dark";var m=localStorage.getItem("food-map-theme");if(m==="light"||m==="dark")t=m;if(t!=="light")document.documentElement.classList.add("dark");}catch(e){}})();</script>
 <style>
 :root{--f-bg:#F2F4F6;--f-surface:#fff;--f-surface2:#E9EDF1;--f-text:#191F28;--f-dim:#6B7684;--f-faint:#8B95A1;--f-border:#E5E8EB;--f-accent:#8C1D2B;--f-accent-text:#8C1D2B;color-scheme:light}
 html.dark{--f-bg:#101014;--f-surface:#1B1B21;--f-surface2:#24242C;--f-text:#F9F6F4;--f-dim:#A7A7A7;--f-faint:#8A8A92;--f-border:#2C2C35;--f-accent:#A72A3A;--f-accent-text:#FF8D9A;color-scheme:dark}
@@ -32,12 +32,12 @@ html,body{margin:0;height:100%;font-family:"IBM Plex Sans KR","Pretendard Variab
 #sbox.open #q{opacity:1}
 #results{list-style:none;margin:0;padding:0;background:var(--f-surface);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.16);max-height:55vh;overflow:auto;max-width:560px}
 #results:empty{display:none}
-#topbar .chips{flex-wrap:nowrap;overflow-x:auto;padding:3px 4px 5px;margin:-2px -2px;border-radius:22px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%)}
+#topbar .chips{flex-wrap:nowrap;overflow-x:auto;padding:3px 4px 5px;margin:-2px -2px;border-radius:22px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--lf,0px),#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--lf,0px),#000 calc(100% - 14px),transparent 100%)}
 #topbar .chips::-webkit-scrollbar{display:none}
 #topbar .chip{background:var(--f-surface);border:0;box-shadow:0 1px 4px rgba(0,0,0,.16);padding:6px 11px 6px 9px;font-weight:700;color:var(--f-text)}
 #topbar .chip.sel{background:var(--f-accent);color:#fff}
 #topbar .chip.sel svg{color:#fff!important}
-#rstack{position:absolute;right:10px;bottom:150px;z-index:9;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#rstack{position:absolute;right:10px;bottom:194px;z-index:9;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #dial{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #dial .di{display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(14px) scale(.9);pointer-events:none;transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
 #rstack.open #dial .di{opacity:1;transform:none;pointer-events:auto}
@@ -309,6 +309,8 @@ html,body{overscroll-behavior:none}
 #dial .di .rb,#dial .di .dl{pointer-events:inherit}
 #zoom{pointer-events:none}
 #zoom button{pointer-events:auto}
+#themeBtn{display:grid;place-items:center;padding:0;color:var(--f-text)}
+#themeBtn svg{width:19px;height:19px}
 
 /* 펼쳐지는 세 버튼(제안함·가게 추가·뭐 먹지)은 검은 바탕 */
 #dial .rb{background:#141418;color:#fff;border:1px solid #2c2c35;box-shadow:0 3px 10px rgba(0,0,0,.45)}
@@ -324,7 +326,7 @@ html,body{overscroll-behavior:none}
     <div id="scale"></div>
     <div id="rstack"><div id="dial"><div class="di"><span class="dl">제안함</span><button id="inboxBtn" class="rb" title="제안함"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/></svg><b id="inboxN"></b></button></div><div class="di"><span class="dl">가게 추가</span><button id="addBtn" class="rb" title="가게 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><path d="M12 6.5v5M9.5 9h5"/></svg></button></div><div class="di"><span class="dl">뭐 먹지?</span><button id="pickBtn" class="rb" title="뭐 먹지?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg></button></div></div><button id="fabMain" class="rb main" aria-label="더보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><i id="fabDot"></i></button></div>
     <div id="placebar">가게가 있는 건물을 눌러 주세요 (건물 가운데에 꽂혀요) <button id="pbOk">이 건물로</button><button id="pbNo">취소</button></div>
-    <div id="zoom"><button id="locBtn" title="내 위치">◎</button><button id="zin">+</button><button id="zout">−</button></div>
+    <div id="zoom"><button id="themeBtn" type="button"></button><button id="locBtn" title="내 위치">◎</button><button id="zin">+</button><button id="zout">−</button></div>
     <div id="attr">지도 © OpenStreetMap contributors</div>
     <div id="sheet"><div class="hd"><b id="shT"></b><span id="shS"></span><button id="shX">×</button></div><ul id="shL"></ul></div>
   </div>
@@ -749,6 +751,8 @@ let marks=[], selShop=null;
 const PRI={'교내':-1,'셔틀':-1,'프린터':9,'한식':0,'중식':1,'일식':2,'양식':3,'분식':4,'카페':5,'술집':6,'기타':7,'편의점':8};
 const PFONT='"IBM Plex Sans KR","Pretendard Variable","Malgun Gothic",sans-serif';
 const DARK={'교내':'#7a1636','프린터':'#0b7285','셔틀':'#2b44a8','한식':'#c2480a','중식':'#b92727','일식':'#1864ab','양식':'#5f3dc4','분식':'#b96800','카페':'#805335','술집':'#a01e4d','편의점':'#237a37','기타':'#5c636a'};
+// 이름표·분류 배지 글자색. 어두운 지도에서는 같은 계열의 밝은 색을 쓴다(핀 색 그대로면 교내·술집처럼 짙은 색이 안 읽힌다).
+const TXT=IS_DARK?{'교내':'#ff9db3','프린터':'#5fd3e6','셔틀':'#9db4ff','한식':'#ff9d5c','중식':'#ff8f8f','일식':'#7cc0ff','양식':'#b9a3ff','분식':'#ffc266','카페':'#e0ab86','술집':'#ff8fb8','편의점':'#74d98a','기타':'#b4bac1'}:DARK;
 const groupBy=b=>b.hits||0;
 let campPolys=null;
 function isCampus(b){ if(b._camp!==undefined) return b._camp; if(!campPolys&&mapLayers) campPolys=mapLayers[0].filter(o=>o.poly&&o.fill==='#f6ebef');
@@ -806,12 +810,12 @@ function drawPins(c){
   c.beginPath(); c.ellipse(m.x,m.y+1,7,3,0,0,6.2832); c.fillStyle='rgba(0,0,0,.25)'; c.fill();
   c.beginPath(); c.arc(m.x,cy,R,2.25,0.89); c.lineTo(m.x,m.y); c.closePath(); c.fillStyle=COL[m.main.cat]; c.fill(); c.lineWidth=2.5; c.strokeStyle='#fff'; c.stroke();
   glyph(c,m.main.cat,m.x,cy,15);
-  if(m.label){ c.textAlign='center'; c.font='800 13px '+PFONT; c.lineWidth=3.5; c.strokeStyle=HALO_S; c.strokeText(m.label,m.x,m.y+13); c.fillStyle=IS_DARK?COL[m.main.cat]:DARK[m.main.cat]; c.fillText(m.label,m.x,m.y+13) }
+  if(m.label){ c.textAlign='center'; c.font='800 13px '+PFONT; c.lineWidth=3.5; c.strokeStyle=HALO_S; c.strokeText(m.label,m.x,m.y+13); c.fillStyle=TXT[m.main.cat]; c.fillText(m.label,m.x,m.y+13) }
   return false;
 }
 function drawQuiet(c){ for(const m of marks){ if(!m.quiet) continue; c.globalAlpha=.85;
   c.beginPath(); c.arc(m.x,m.y,m.r,0,6.2832); c.fillStyle=COL[m.main.cat]; c.fill(); c.lineWidth=1.3; c.strokeStyle='#fff'; c.stroke(); glyph(c,m.main.cat,m.x,m.y,m.r); c.globalAlpha=1 } }
-function pinLabel(c,m){ c.textAlign='left'; c.font='700 12px '+PFONT; c.lineWidth=3.2; c.strokeStyle=HALO; c.strokeText(m.label,m.lx,m.y); c.fillStyle=IS_DARK?COL[m.main.cat]:DARK[m.main.cat]; c.fillText(m.label,m.lx,m.y) }
+function pinLabel(c,m){ c.textAlign='left'; c.font='700 12px '+PFONT; c.lineWidth=3.2; c.strokeStyle=HALO; c.strokeText(m.label,m.lx,m.y); c.fillStyle=TXT[m.main.cat]; c.fillText(m.label,m.lx,m.y) }
 let anim=null;
 const ease=t=>1-Math.pow(1-t,3);
 const targetLevel=()=>lvlOf(anim?anim.s1:view.s);
@@ -902,7 +906,7 @@ function openSheet(b){ document.body.classList.add('sheeton'); rstack.classList.
   document.getElementById('shT').textContent=vl.length>1?`이 건물 ${vl.length}곳`:vl[0].short;
   document.getElementById('shS').textContent=CATS.filter(c=>vl.some(x=>x.cat===c)).join(' · ');
   document.getElementById('shL').innerHTML=b.list.filter(x=>visible.has(x.cat)).sort((a,c)=>CATS.indexOf(a.cat)-CATS.indexOf(c.cat)).map(s=>
-    `<li style="--c:${COL[s.cat]}"><div class="bd"><div class="hd2"><span class="n">${esc(s.name)}</span><span class="cat" style="color:${DARK[s.cat]||'#495057'};background:${COL[s.cat]}1f">${PK_LABEL[s.cat]||s.cat}</span>${rvBadge(s.id)}</div>
+    `<li style="--c:${COL[s.cat]}"><div class="bd"><div class="hd2"><span class="n">${esc(s.name)}</span><span class="cat" style="color:${TXT[s.cat]||'var(--f-dim)'};background:${COL[s.cat]}1f">${PK_LABEL[s.cat]||s.cat}</span>${rvBadge(s.id)}</div>
 <div class="row2 cl">${IC_CLOCK}<span>${s.hours?esc(s.hours):'영업시간 정보 없음'}${s.memo?`<em>${esc(s.memo)}</em>`:''}</span></div>
 ${s.addr&&!CAMPUS_ADDR.test(shortAddr(s.addr))?`<div class="row2 ex">${IC_PIN}<span>${esc(shortAddr(s.addr))}</span></div>`:''}${s.menu?`<div class="row2 cl">${IC_MENU}<span>${esc(s.menu)}</span></div>`:''}${rvText(s.id)}
 <div class="acts">${actsHtml(s)}</div></div></li>`).join('')+'<li class="addhere"><button id="addHere">＋ 이 건물에 가게 추가</button></li>';
@@ -1047,7 +1051,16 @@ async function startAtMe(){
   }catch(_){}
 }
 let userMoved=false; stage.addEventListener('pointerdown',()=>{ userMoved=true },{capture:true,once:true});   // 처음 시작 위치로 옮기기 전에 사용자가 먼저 지도를 만졌다면 그대로 둔다
-setTimeout(startAtMe,600);
+// 지도만 밝게/어둡게. 앱 테마와 같아지면 저장값을 지워서 다시 앱 테마를 따라간다. 색은 시작할 때 정해지므로 지도만 새로 연다(보던 자리는 그대로).
+{ const tb=document.getElementById('themeBtn'), label=IS_DARK?'지도를 밝게':'지도를 어둡게';
+  tb.title=label; tb.setAttribute('aria-label',label);
+  tb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(IS_DARK?'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>':'<path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/>')+'</svg>';
+  tb.onclick=()=>{ const next=IS_DARK?'light':'dark';
+    try{ if(next===window.__appTheme) localStorage.removeItem('food-map-theme'); else localStorage.setItem('food-map-theme',next); sessionStorage.setItem('food-keep-view','1') }catch(_){}
+    location.reload(); };
+}
+{ let keep=false; try{ keep=sessionStorage.getItem('food-keep-view')==='1'; sessionStorage.removeItem('food-keep-view') }catch(_){}
+  if(!keep) setTimeout(startAtMe,600); }
 $('locBtn').onclick=async()=>{ const p=await locate(); if(p) flyTo(p.x,p.y,Math.max(view.s,sOf(5)),500) };
 const MX=(B.E-B.W)/MW*89400, MY=(B.N-B.S)/MH*111000, distM=(a,b)=>Math.hypot((a.x-b.x)*MX,(a.y-b.y)*MY);
 const AREAS={ku:[36.6093,127.2898,380],hongik:[36.6185,127.2885,420],station:[36.6012,127.2988,380],town:[36.6040,127.2935,480]}; // 상권: 가운데 좌표와 반경(m)
@@ -1169,6 +1182,7 @@ function flipMove(els,mutate){ const a=els.map(e=>e.getBoundingClientRect()); mu
   els.forEach((e,i)=>{ const b=e.getBoundingClientRect(), dx=a[i].left-b.left, dy=a[i].top-b.top; if(!dx&&!dy) return;
     e.style.transition='none'; e.style.transform=`translate(${dx}px,${dy}px)`; e.offsetWidth; e.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)'; e.style.transform='' }) }
 const chipRows=()=>[document.getElementById('chips'),document.getElementById('subchips')];
+chipRows().forEach(el=>el&&el.addEventListener('scroll',()=>el.style.setProperty('--lf',el.scrollLeft>2?'10px':'0px'),{passive:true}));   // 왼쪽 흐림은 옆으로 넘겼을 때만
 function openSearch(){ closeSheet(); flipMove(chipRows(),()=>{ document.getElementById('topbar').classList.add('searching'); document.getElementById('sbox').classList.add('open') }); setTimeout(()=>qEl.focus(),180) }
 function closeSearch(){ flipMove(chipRows(),()=>{ document.getElementById('topbar').classList.remove('searching'); document.getElementById('sbox').classList.remove('open'); qEl.value=''; resEl.innerHTML='' }); qEl.blur() }
 document.getElementById('qBtn').onclick=()=>{ document.getElementById('sbox').classList.contains('open')?qEl.focus():openSearch() }; document.getElementById('qBack').onclick=closeSearch;
