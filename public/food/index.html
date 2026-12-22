@@ -411,13 +411,15 @@ html,body{overscroll-behavior:none}
 
 <script>
 const B={S:36.5945,N:36.627,W:127.2825,E:127.3065}, MW=1000, MH=1687;
-const CATS=['교내','한식','중식','일식','양식','분식','카페','술집','편의점','기타','프린터','셔틀'];
-const COL={'교내':'#8b1e3f','프린터':'#0c8599','셔틀':'#3b5bdb','한식':'#e8590c','중식':'#e03131','일식':'#1c7ed6','양식':'#7048e8','분식':'#f08c00','카페':'#a9714b','술집':'#c2255c','편의점':'#2f9e44','기타':'#868e96'};
+const EDGE=560;   // 처음 만든 구역 바깥으로 더 보여 주는 폭(지도 단위, 약 1.2km). map-light-ext.svg가 이만큼을 채운다. 여기까지를 조치원 범위로 본다(가게 추가·내 위치)
+const inArea=(la,lo)=>{ const x=(lo-B.W)/(B.E-B.W)*MW, y=(B.N-la)/(B.N-B.S)*MH; return x>-EDGE&&x<MW+EDGE&&y>-EDGE&&y<MH+EDGE };
+const CATS=['교내','한식','중식','일식','양식','분식','카페','베이커리','술집','편의점','기타','프린터','셔틀'];
+const COL={'교내':'#8b1e3f','프린터':'#0c8599','셔틀':'#3b5bdb','한식':'#e8590c','중식':'#e03131','일식':'#1c7ed6','양식':'#7048e8','분식':'#f08c00','카페':'#a9714b','베이커리':'#c98a1b','술집':'#c2255c','편의점':'#2f9e44','기타':'#868e96'};
 const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261222h'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261222k'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -451,13 +453,18 @@ function parseCSV(t){
 }
 const BAR=/(호프|주점|포차|술집|막걸리|이자카야|펍|맥주|소주|와인|칵테일|\bbar\b|\bpub\b|포장마차|꼬치)/i;
 const CHINESE=/양꼬치|마라|훠궈|딤섬/;
-function normCat(c,name){ if(c==='편의점'||c==='카페'||c==='교내'||c==='프린터'||c==='셔틀') return c; if(CHINESE.test(name)) return '중식'; if(BAR.test(name)) return '술집'; return c; }
+function normCat(c,name){ if(c==='편의점'||c==='카페'||c==='베이커리'||c==='교내'||c==='프린터'||c==='셔틀') return c; if(CHINESE.test(name)) return '중식'; if(BAR.test(name)) return '술집'; return c; }
 
 // 이름만 봐도 뭘 파는지 아는 프랜차이즈·편의점은 메뉴를 보여주지 않는다
 const CHAIN=/맘스터치|bhc|비에이치씨|bbq|비비큐|교촌|굽네|푸라닭|네네치킨|처갓집|60계|페리카나|호식이|노랑통닭|지코바|도미노|피자헛|파파존스|미스터피자|피자알볼로|롯데리아|맥도날드|버거킹|kfc|맘스|프랭크|써브웨이|서브웨이|스타벅스|이디야|메가|컴포즈|빽다방|투썸|할리스|엔제리너스|카페베네|탐앤탐스|파스쿠찌|폴바셋|매머드|더벤티|공차|설빙|배스킨|던킨|파리바게|뚜레쥬르|김밥천국|고봉민|한솔도시락|본죽|본도시락|놀부|홍콩반점|새마을식당|역전할머니|명륜진사갈비|봉구스|오공김밥|바르다김선생|GS25|CU|씨유|세븐일레븐|이마트24|미니스톱|다이소/i;
 const showMenu=(name,cat)=>cat!=='편의점'&&!CHAIN.test(name);
 // 가격은 뺀다 ("된장보리밥 15,000원", "가격 없음")
 const cleanMenu=(m)=>m.replace(/\s*[\(\[]\s*\d+(?:\.\d+)?\s*(?:g|kg|ml|mL|l|L|cc|그램|인분)\s*[\)\]]/g,'').replace(/\s+\d+(?:\.\d+)?\s*(?:g|kg|ml)(?=\s|$)/gi,'').replace(/\s*(변동\s*가격|시가).*$/,'').replace(/\s*[\d,]+\s*원.*$/,'').replace(/\s*가격\s*없음.*$/,'').replace(/\s*~?\s*[\d,]+\s*$/,'').trim();
+// 메뉴는 3개까지, 한 줄 남짓만: 괄호 안 설명과 '메뉴판' 같은 말은 빼고, 같은 이름은 한 번만
+function shortMenu(list){ const out=[]; let n=0;
+  for(const m of list){ const x=m.replace(/[(（\[][^)）\]]*[)）\]]?/g,' ').replace(/\s+/g,' ').trim(); if(!x||/메뉴판|사진상/.test(m)||out.includes(x)) continue;
+    if(out.length&&n+x.length>32) continue; out.push(x.length>26?x.slice(0,25)+'…':x); n+=x.length+3; if(out.length===3) break }
+  return out }
 let csvText='';
 const HID_KEY='food-hidden'; let HID=JSON.parse(localStorage.getItem(HID_KEY)||'{}');   // 내 화면에서만 숨긴 가게 {id:이름}
 // 학생회가 승인한 변경(앱이 shared/foodPatch에서 읽어 넘겨준다). 지난번 것을 기억해 두었다가 처음부터 입혀서 그린다.
@@ -469,7 +476,7 @@ async function load(text){
     if(r['영업 상태']==='폐업'||r['영업 상태']==='숨김') continue;
     const name=r['정식 이름(목록·상세)']||r['이름(핀에 표시)'];
     if(HID[r['OSM 번호']||('no-'+r['번호'])]) continue;
-    shops.push({id:r['OSM 번호']||('no-'+r['번호']), name, short:r['이름(핀에 표시)'], cat:normCat(r['종류'],name), hours:(r['영업시간']&&r['영업시간']!=='없음')?r['영업시간']:'', memo:r['영업시간 메모']||'', menu:showMenu(name,normCat(r['종류'],name))?(r['메뉴']||'').split(' / ').map(cleanMenu).filter(x=>x&&x!=='없음').slice(0,3).join(' · '):'', url:r['출처 URL']||'', addr:r['도로명 주소']||'', pinFix:/핀고정/.test(r['비고']||''), own:/독립핀/.test(r['비고']||''),
+    shops.push({id:r['OSM 번호']||('no-'+r['번호']), name, short:r['이름(핀에 표시)'], cat:normCat(r['종류'],name), hours:(r['영업시간']&&r['영업시간']!=='없음')?r['영업시간']:'', memo:r['영업시간 메모']||'', menu:showMenu(name,normCat(r['종류'],name))?shortMenu((r['메뉴']||'').split(' / ').map(cleanMenu).filter(x=>x&&x!=='없음')).join(' · '):'', url:r['출처 URL']||'', addr:r['도로명 주소']||'', pinFix:/핀고정/.test(r['비고']||''), own:/독립핀/.test(r['비고']||''),
       x:(lon-B.W)/(B.E-B.W)*MW, y:(B.N-lat)/(B.N-B.S)*MH});
   }
   for(let i=shops.length-1;i>=0;i--){ const s=shops[i], p=pm.get(s.id); if(!p) continue;
@@ -477,7 +484,7 @@ async function load(text){
     if(p.name&&p.name!==s.name){ s.name=p.name; s.short=p.name }
     if(CATS.includes(p.cat)) s.cat=p.cat;
     if(p.hours!==undefined) s.hours=p.hours; if(p.memo!==undefined) s.memo=p.memo }
-  for(const p of PATCH){ if(p.op!=='add'||HID[p.id]||!p.name||!CATS.includes(p.cat)||!(p.lat>B.S&&p.lat<B.N&&p.lon>B.W&&p.lon<B.E)) continue;
+  for(const p of PATCH){ if(p.op!=='add'||HID[p.id]||!p.name||!CATS.includes(p.cat)||!inArea(p.lat,p.lon)) continue;
     shops.push({id:p.id,name:p.name,short:p.name,cat:p.cat,hours:p.hours||'',memo:p.memo||'',menu:'',url:p.link||'',addr:p.addr||'',pinFix:false,own:false,x:(p.lon-B.W)/(B.E-B.W)*MW,y:(B.N-p.lat)/(B.N-B.S)*MH}) }
   // 지도의 건물 윤곽(폴리곤) 안에 들어가는 가게끼리 한 건물로 묶는다
   const polys=await loadPolys(); bldPolys=polys;
@@ -713,7 +720,7 @@ async function loadPolys(){
   try{
     const ls=await loadMap(), out=[];
     for(let li=0;li<LAYERS.length;li++) if(/^(fine|mid|main)$/.test(LAYERS[li])) for(const o of ls[li]){
-      if(o.ext||!o.poly||o.fill!==BLD) continue; const pts=o.pts; let a=0;
+      if(!o.poly||o.fill!==BLD) continue; const pts=o.pts; let a=0;
       for(let i=0;i<pts.length;i++){const [x,y]=pts[i],[u,v]=pts[(i+1)%pts.length];a+=x*v-u*y}
       out.push({pts,x0:o.x0,y0:o.y0,x1:o.x1,y1:o.y1,area:Math.abs(a/2),cx:(o.x0+o.x1)/2,cy:(o.y0+o.y1)/2});
     }
@@ -750,15 +757,15 @@ function build(total){
 
 function layerW(){return stage.clientWidth}
 function layerH(){return stage.clientWidth*MH/MW}
-const EDGE=560;   // 가게가 있는 구역 바깥으로 보여 주는 폭(지도 단위, 약 1.2km). map-light-ext.svg가 이만큼을 채운다
 function clamp(){ // 화면 가운데가 갈 수 있는 범위만 막는다. 각도와 상관없는 범위라 돌려도 지도가 밀리지 않는다
   const w=stage.clientWidth,h=stage.clientHeight; view.s=Math.min(MAXZ,Math.max(S0,view.s));
-  const R=Math.max(w,h)/2, lo=Math.max(0,R-EDGE*layerW()/MW*view.s), lim=(v,c,len)=>{ const a=Math.min(lo,len/2); return Math.max(c-len+a,Math.min(c-a,v)) };
+  const R=Math.max(w,h)/2, lo=R-EDGE*layerW()/MW*view.s, lim=(v,c,len)=>{ const a=Math.min(lo,len/2); return Math.max(c-len+a,Math.min(c-a,v)) };
   view.tx=lim(view.tx,w/2,w*view.s); view.ty=lim(view.ty,h/2,layerH()*view.s);
 }
 const CHIP_IC={ // 칩 옆 아이콘 (stroke 색 = 종류 색)
   '교내':'<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c2.8 2.4 8.2 2.4 11 0v-4.2M21.5 9.5v5"/>',
   '밥집':'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16.5 3c-2 1.5-2.5 4-2.5 7h2.5v11"/>',
+  '베이커리':'<path d="M12 5c-5 0-8.5 2-8.5 4.8 0 1.5.8 2.5 2 3V18A1.5 1.5 0 0 0 7 19.500h10a1.5 1.5 0 0 0 1.500-1.500v-5.200c1.200-.5 2-1.500 2-3C20.500 7 17 5 12 5z"/><path d="M9.500 9.500l-1 3M13 9.500l-1 3M16.500 9.500l-1 3"/>',
   '카페':'<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M12 3.5v2.5"/>',
   '술집':'<path d="M6 4h9v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M15 8h2.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H15M6 8h9"/>',
   '편의점':'<path d="M4 8h16l-1.2 12H5.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
@@ -772,15 +779,15 @@ const CHIP_IC={ // 칩 옆 아이콘 (stroke 색 = 종류 색)
   '기타':'<circle cx="5.5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor"/>',
   '_':'<circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/>'};
 const chipIcon=(k,col)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:${col}">${CHIP_IC[k]||CHIP_IC['_']}</svg>`;
-const GROUPS=[['교내',['교내'],'#8b1e3f'],['밥집',['한식','중식','일식','양식','분식','기타'],'#e8590c'],['카페',['카페'],'#a9714b'],['술집',['술집'],'#c2255c'],['편의점',['편의점'],'#2f9e44'],['프린터',['프린터'],'#0c8599'],['셔틀',['셔틀'],'#3b5bdb']];
+const GROUPS=[['교내',['교내'],'#8b1e3f'],['밥집',['한식','중식','일식','양식','분식','기타'],'#e8590c'],['카페',['카페','베이커리'],'#a9714b'],['술집',['술집'],'#c2255c'],['편의점',['편의점'],'#2f9e44'],['프린터',['프린터'],'#0c8599'],['셔틀',['셔틀'],'#3b5bdb']];
 let chipCounts={};
 // 위쪽 종류 칩은 여러 개를 함께 고를 수 있다(교내+카페 등). 하나도 안 고르면 "전체". 밥집을 고르면 아래 줄에 세부 종류가 나오고,
 // 그 줄의 맨 앞 "전체"는 밥집 안의 모든 종류(한식~기타)다.
-let focusSet=new Set(), subSel=new Set(GROUPS[1][1]);
+let focusSet=new Set(), subSel=new Set(CATS);   // subSel: 아래 줄(밥집·카페의 세부 종류)에서 켜 둔 것
 function recomputeVisible(){
   if(!focusSet.size){ visible=ALLV(); return }
   visible=new Set();
-  for(const [g,cats] of GROUPS){ if(!focusSet.has(g)) continue; (g==='밥집'?[...subSel]:cats).forEach(c=>visible.add(c)) }
+  for(const [g,cats] of GROUPS){ if(!focusSet.has(g)) continue; cats.filter(c=>cats.length<2||subSel.has(c)).forEach(c=>visible.add(c)) }
 }
 function renderChips(){
   const top=document.getElementById('chips'), sub=document.getElementById('subchips'); top.innerHTML=''; sub.innerHTML='';
@@ -788,14 +795,16 @@ function renderChips(){
   top.appendChild(mk('전체','',"#212529",focusSet.size===0?'sel':'',()=>{ focusSet.clear(); recomputeVisible(); renderChips(); apply() }));
   for(const [g,cats,col] of GROUPS){ const n=cats.reduce((a,c)=>a+(chipCounts[c]||0),0); if(!n) continue;
     top.appendChild(mk(g,chipIcon(g,col),col,focusSet.has(g)?'sel':'',()=>{
-      if(focusSet.has(g)) focusSet.delete(g); else { focusSet.add(g); if(g==='밥집') subSel=new Set(GROUPS[1][1]) }
+      if(focusSet.has(g)) focusSet.delete(g); else { focusSet.add(g); cats.forEach(c=>subSel.add(c)) }
       recomputeVisible(); renderChips(); apply() })) }
-  if(focusSet.has('밥집')){   // 밥집을 골랐을 때만 세부 종류
-    const kinds=GROUPS[1][1].filter(c=>chipCounts[c]), allOn=kinds.every(c=>subSel.has(c));
-    sub.appendChild(mk('전체','','#e8590c',allOn?'sel':'off',()=>{ subSel=new Set(GROUPS[1][1]); recomputeVisible(); renderChips(); apply() }));
-    for(const c of kinds) sub.appendChild(mk(c,chipIcon(c,COL[c]),COL[c],(allOn||subSel.has(c))?'':'off',()=>{
-      if(allOn) subSel=new Set([c]); else { subSel.has(c)?subSel.delete(c):subSel.add(c); if(!subSel.size) subSel=new Set(GROUPS[1][1]) }
-      recomputeVisible(); renderChips(); apply() })) }
+  // 밥집·카페처럼 세부 종류가 있는 것을 골랐을 때만 아래 줄이 나온다. 둘 다 고르면 이어서 나온다.
+  const subs=GROUPS.filter(([g,cats])=>cats.length>1&&focusSet.has(g)).map(([g,cats,col])=>({kinds:cats.filter(c=>chipCounts[c]),cats,col}));
+  if(subs.length){
+    const done=()=>{ recomputeVisible(); renderChips(); apply() }, full=x=>x.kinds.every(c=>subSel.has(c));
+    sub.appendChild(mk('전체','',subs[0].col,subs.every(full)?'sel':'off',()=>{ subs.forEach(x=>x.cats.forEach(c=>subSel.add(c))); done() }));
+    for(const x of subs) for(const c of x.kinds) sub.appendChild(mk(c,chipIcon(c,COL[c]),COL[c],subSel.has(c)?'':'off',()=>{
+      if(full(x)) x.cats.forEach(d=>{ if(d!==c) subSel.delete(d) }); else { subSel.has(c)?subSel.delete(c):subSel.add(c); if(!x.kinds.some(d=>subSel.has(d))) x.cats.forEach(d=>subSel.add(d)) }
+      done() })) }
 }
 function updateS0(){ S0=Math.max(1,stage.clientHeight/layerH()); MAXZ=S0*Math.pow(2,4.5) }
 function fit(){ updateS0(); layer.style.width=layerW()+'px'; layer.style.height=layerH()+'px';
@@ -813,11 +822,11 @@ function apply(){ clamp(); scheduleDraw(); saveView() }
 function drawScale(){ const mpp=(B.E-B.W)*89400/(layerW()*view.s), steps=[10,20,30,50,100,200,300,500,1000]; let m=steps[0]; for(const v of steps) if(v/mpp<=90) m=v; const el=document.getElementById('scale'), px=Math.round(m/mpp)+'px', t=m>=1000?m/1000+'km':m+'m'; if(el.style.width!==px) el.style.width=px; if(el.textContent!==t) el.textContent=t }
 // 가게 표시는 네이버·카카오 지도처럼: 자리가 있으면 아이콘+이름, 좁으면 아이콘만, 겹치면 작은 점
 let marks=[], selShop=null;
-const PRI={'교내':-1,'셔틀':-1,'프린터':9,'한식':0,'중식':1,'일식':2,'양식':3,'분식':4,'카페':5,'술집':6,'기타':7,'편의점':8};
+const PRI={'교내':-1,'셔틀':-1,'프린터':9,'한식':0,'중식':1,'일식':2,'양식':3,'분식':4,'카페':5,'베이커리':5.5,'술집':6,'기타':7,'편의점':8};
 const PFONT='"IBM Plex Sans KR","Pretendard Variable","Malgun Gothic",sans-serif';
-const DARK={'교내':'#7a1636','프린터':'#0b7285','셔틀':'#2b44a8','한식':'#c2480a','중식':'#b92727','일식':'#1864ab','양식':'#5f3dc4','분식':'#b96800','카페':'#805335','술집':'#a01e4d','편의점':'#237a37','기타':'#5c636a'};
+const DARK={'교내':'#7a1636','프린터':'#0b7285','셔틀':'#2b44a8','한식':'#c2480a','중식':'#b92727','일식':'#1864ab','양식':'#5f3dc4','분식':'#b96800','카페':'#805335','베이커리':'#8a5a00','술집':'#a01e4d','편의점':'#237a37','기타':'#5c636a'};
 // 이름표·분류 배지 글자색. 어두운 지도에서는 같은 계열의 밝은 색을 쓴다(핀 색 그대로면 교내·술집처럼 짙은 색이 안 읽힌다).
-const TXT=IS_DARK?{'교내':'#ff9db3','프린터':'#5fd3e6','셔틀':'#9db4ff','한식':'#ff9d5c','중식':'#ff8f8f','일식':'#7cc0ff','양식':'#b9a3ff','분식':'#ffc266','카페':'#e0ab86','술집':'#ff8fb8','편의점':'#74d98a','기타':'#b4bac1'}:DARK;
+const TXT=IS_DARK?{'교내':'#ff9db3','프린터':'#5fd3e6','셔틀':'#9db4ff','한식':'#ff9d5c','중식':'#ff8f8f','일식':'#7cc0ff','양식':'#b9a3ff','분식':'#ffc266','카페':'#e0ab86','베이커리':'#f0c36a','술집':'#ff8fb8','편의점':'#74d98a','기타':'#b4bac1'}:DARK;
 const groupBy=b=>b.hits||0;
 let campPolys=null;
 function isCampus(b){ if(b._camp!==undefined) return b._camp; if(!campPolys&&mapLayers) campPolys=mapLayers[0].filter(o=>o.poly&&o.fill==='#f6ebef');
@@ -855,6 +864,7 @@ function glyph(c,cat,x,y,r){ // 업종 아이콘 (흰색)
   if(cat==='셔틀'){ c.rect(-5.2,-5.5,10.4,9.5); c.moveTo(-5.2,-1); c.lineTo(5.2,-1); c.moveTo(-3,4); c.lineTo(-3,6.2); c.moveTo(3,4); c.lineTo(3,6.2) }
   else if(cat==='프린터'){ c.rect(-5.5,-1.5,11,5.5); c.moveTo(-3.2,-1.5); c.lineTo(-3.2,-5.5); c.lineTo(3.2,-5.5); c.lineTo(3.2,-1.5); c.moveTo(-3.2,4); c.lineTo(-3.2,6.5); c.lineTo(3.2,6.5); c.lineTo(3.2,4) }
   else if(cat==='교내'){ c.moveTo(-6,-1.5); c.lineTo(0,-4.8); c.lineTo(6,-1.5); c.lineTo(0,1.8); c.closePath(); c.moveTo(-3.6,0); c.lineTo(-3.6,3.4); c.quadraticCurveTo(0,5.6,3.6,3.4); c.lineTo(3.6,0); c.moveTo(6,-1.5); c.lineTo(6,2.6) }
+  else if(cat==='베이커리'){ c.moveTo(0,-5); c.bezierCurveTo(-4,-5,-6.200,-3.600,-6.200,-1.600); c.bezierCurveTo(-6.200,-.4,-5.600,.2,-4.600,.6); c.lineTo(-4.600,5); c.lineTo(4.600,5); c.lineTo(4.600,.6); c.bezierCurveTo(5.600,.2,6.200,-.4,6.200,-1.600); c.bezierCurveTo(6.200,-3.600,4,-5,0,-5); c.moveTo(-1.500,-1.800); c.lineTo(-2.200,.6); c.moveTo(1.800,-1.800); c.lineTo(1.100,.6) }
   else if(cat==='카페'){ c.rect(-4.5,-2.5,7,6.5); c.moveTo(2.5,-1); c.arc(2.8,1,2.1,-1.57,1.57); c.moveTo(-2,-6); c.lineTo(-2,-4.5); c.moveTo(1,-6); c.lineTo(1,-4.5) }
   else if(cat==='술집'){ c.rect(-4.5,-3.5,6.5,9); c.moveTo(2,-1.5); c.lineTo(4.5,-1.5); c.lineTo(4.5,2.5); c.lineTo(2,2.5); c.moveTo(-4.5,-5.5); c.lineTo(2,-5.5) }
   else if(cat==='편의점'){ c.rect(-4.5,-2,9,7); c.moveTo(-2.3,-2); c.arc(0,-3,2.3,3.14,6.28); c.lineTo(2.3,-2) }
@@ -1044,7 +1054,7 @@ function onFound(rid,f,err){ if(rid!==lookT||!draft||!$('addm').classList.contai
     if(err==='bad-link'){ G.textContent='가게 링크가 아니에요. 네이버 지도에서 가게를 열고 공유해 주세요'; draft.link=''; return }
     if($('adN').value&&draft.bx!=null){ goManual(); toast('영업시간은 못 가져왔어요. 이름과 주소를 확인하고 보내 주세요',2800); return }
     G.textContent=err==='busy'?'네이버가 잠시 막아서 지금은 못 가져왔어요. 이대로 보내면 하루 안에 다시 채워요':'지금은 정보를 못 가져왔어요. 이대로 보내면 하루 안에 다시 채워요'; return }
-  if(!(f.lat>B.S&&f.lat<B.N&&f.lon>B.W&&f.lon<B.E)){ draft.link=''; draft.stop='지도에 없는 지역이라 추가할 수 없어요'; G.textContent=(f.name?f.name+' · ':'')+'지도 범위(조치원) 밖이라 추가할 수 없어요'; return }
+  if(!inArea(f.lat,f.lon)){ draft.link=''; draft.stop='지도에 없는 지역이라 추가할 수 없어요'; G.textContent=(f.name?f.name+' · ':'')+'지도 범위(조치원) 밖이라 추가할 수 없어요'; return }
   const x=(f.lon-B.W)/(B.E-B.W)*MW, y=(B.N-f.lat)/(B.N-B.S)*MH, nn=s=>s.replace(/\s|조치원.*$/g,''), hours=[f.hours,f.memo].filter(Boolean).join(' · ');
   const dup=buildings.flatMap(b=>b.list).find(s=>nn(s.name)===nn(f.name)&&Math.hypot(s.x-x,s.y-y)<40);
   if(dup){ draft.link=''; draft.stop='이미 지도에 있는 가게예요'; G.innerHTML=`이미 지도에 있는 가게예요: ${esc(dup.name)}<span class="dupb"><button type="button" data-g="see">지도에서 보기</button><button type="button" data-g="fix">정보 수정 제안</button></span>`;
@@ -1134,7 +1144,7 @@ $('ibL').addEventListener('click',e=>{ const u=e.target.closest('button[data-ud]
   if(r){ const v=sugAll()[+r.dataset.rs]; if(!v) return; r.disabled=true; const a=sugAll(); a[+r.dataset.rs]={...v,type:v.type||'edit',rid:v.rid||'r'+Date.now()}; sugPut(a); sugSend(a[+r.dataset.rs]); return }
   if(u){ u.disabled=true; send({act:'undo',id:u.dataset.ud}); return }
   if(!b) return; const li=b.closest('li'), v0=INBOX.find(x=>x.id===li.dataset.q); if(!v0) return; const v=filled(v0);
-  if(b.dataset.d==='ok'&&v.type==='add'&&!(v.lat>B.S&&v.lat<B.N&&v.lon>B.W&&v.lon<B.E)){ toast(v.lat?'지도 범위 밖에 있는 가게예요':'위치를 알 수 없어요. 가게 추가에서 자리를 정해 다시 보내 주세요',2800); return }
+  if(b.dataset.d==='ok'&&v.type==='add'&&!inArea(v.lat,v.lon)){ toast(v.lat?'지도 범위 밖에 있는 가게예요':'위치를 알 수 없어요. 가게 추가에서 자리를 정해 다시 보내 주세요',2800); return }
   li.querySelectorAll('button').forEach(x=>x.disabled=true);
   if(b.dataset.d==='no'){ send({act:'no',id:v.id}); return }
   const g=k=>{ const i=li.querySelector(`[data-k="${k}"]`); return i?i.value.trim():'' };
@@ -1181,7 +1191,7 @@ function onHead(e){ let a=null; if(typeof e.webkitCompassHeading==='number') a=e
   a=(a+((screen.orientation&&screen.orientation.angle)||0))*Math.PI/180; if(heading!=null&&Math.abs(normA(a-heading))<.05) return; heading=heading==null?a:heading+normA(a-heading)*.35; if(myPos&&!document.hidden&&stage.clientWidth) scheduleDraw() }
 function followMe(){ if(!headOn){ headOn=true; addEventListener('deviceorientationabsolute',onHead); if(typeof DeviceOrientationEvent!=='undefined'&&'webkitCompassHeading' in DeviceOrientationEvent.prototype) addEventListener('deviceorientation',onHead) }
   if(watchId==null&&navigator.geolocation.watchPosition) watchId=navigator.geolocation.watchPosition(p=>{ if(!stage.clientWidth) return stopFollow(); const la=p.coords.latitude, lo=p.coords.longitude;
-    if(la<B.S||la>B.N||lo<B.W||lo>B.E) myPos=null; else myPos={...llU(la,lo),acc:p.coords.accuracy}; scheduleDraw() },()=>{},{enableHighAccuracy:true,maximumAge:5000}) }
+    if(!inArea(la,lo)) myPos=null; else myPos={...llU(la,lo),acc:p.coords.accuracy}; scheduleDraw() },()=>{},{enableHighAccuracy:true,maximumAge:5000}) }
 function stopFollow(){ if(watchId!=null){ navigator.geolocation.clearWatch(watchId); watchId=null } if(headOn){ headOn=false; removeEventListener('deviceorientationabsolute',onHead); removeEventListener('deviceorientation',onHead) } heading=null }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopFollow(); else if(myPos&&followed) followMe() }); addEventListener('pagehide',stopFollow);
 let followed=false;
@@ -1197,7 +1207,7 @@ function locate(){ return new Promise(async res=>{
   if(host&&!host.hasLocation){ toast('위치 기능을 쓰려면 새 앱(APK)을 설치해 주세요. 앱의 "새 버전 있어요" 안내에서 받을 수 있어요',4500); return res(null) }
   if(!navigator.geolocation){ toast('이 기기에서는 위치를 알 수 없어요'); return res(null) }
   navigator.geolocation.getCurrentPosition(p=>{ const la=p.coords.latitude, lo=p.coords.longitude;
-    if(la<B.S||la>B.N||lo<B.W||lo>B.E){ myPos=null; scheduleDraw(); toast('지금 위치가 지도 범위(조치원) 밖이에요'); return res(null) }   // 지도 밖이면 내 위치 표시는 지운다
+    if(!inArea(la,lo)){ myPos=null; scheduleDraw(); toast('지금 위치가 지도 범위(조치원) 밖이에요'); return res(null) }   // 지도 밖이면 내 위치 표시는 지운다
     myPos={...llU(la,lo),acc:p.coords.accuracy}; try{ localStorage.setItem('food-loc-ok','1') }catch(_){} scheduleDraw(); res(myPos) },
     e=>{ toast(e.code===1?(host?'위치 권한이 꺼져 있어요. 설정 > 애플리케이션 > 학과 앱 > 권한에서 위치를 허용해 주세요':'위치 권한이 꺼져 있어요'):'위치를 받지 못했어요'); res(null) },{enableHighAccuracy:true,timeout:8000,maximumAge:60000}) }) }
 // 첫 화면: 위치 권한이 이미 허용돼 있으면 내 위치를 기준으로 시작한다(권한 창은 절대 띄우지 않는다). 허용 안 됐거나 지도 범위 밖이면 학술정보원 그대로.
@@ -1211,7 +1221,7 @@ async function startAtMe(){
     if(!ok) return;
     const host=await hostApp(); if(host&&!host.hasLocation) return;
     navigator.geolocation.getCurrentPosition(p=>{ const la=p.coords.latitude, lo=p.coords.longitude;
-      if(la<B.S||la>B.N||lo<B.W||lo>B.E){ myPos=null; scheduleDraw(); return }
+      if(!inArea(la,lo)){ myPos=null; scheduleDraw(); return }
       myPos={...llU(la,lo),acc:p.coords.accuracy};
       if(!userMoved){ const k=layerW()/MW; view.s=sOf(4); view.tx=stage.clientWidth/2-myPos.x*k*view.s; view.ty=stage.clientHeight/2-myPos.y*k*view.s; clamp(); }
       scheduleDraw() },()=>{},{enableHighAccuracy:false,timeout:6000,maximumAge:120000})
@@ -1234,7 +1244,7 @@ const MX=(B.E-B.W)/MW*89400, MY=(B.N-B.S)/MH*111000, distM=(a,b)=>Math.hypot((a.
 const AREAS={ku:[36.6093,127.2898,380],hongik:[36.6185,127.2885,420],station:[36.6012,127.2988,380],town:[36.6040,127.2935,480]}; // 상권: 가운데 좌표와 반경(m)
 function hoursOpenAt(h,min){ const rs=[...(h||'').matchAll(/(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/g)]; if(!rs.length) return null;
   return rs.some(m=>{ let a=+m[1]*60+ +m[2], b=+m[3]*60+ +m[4]; if(b<=a) b+=1440; return (min>=a&&min<b)||(min+1440>=a&&min+1440<b) }) }
-const PK_CATS=['교내','한식','중식','일식','양식','분식','기타','카페','술집','편의점'], PK_LABEL={'교내':'학식'};
+const PK_CATS=['교내','한식','중식','일식','양식','분식','기타','카페','베이커리','술집','편의점'], PK_LABEL={'교내':'학식'};
 let pkSel=new Set(['교내','한식','중식','일식','양식','분식','기타']), pkWhen='lunch', pkRes=null;
 const FOOD=()=>buildings.flatMap(b=>b.list.map(x=>({s:x,b}))).filter(o=>o.s.cat!=='프린터'&&o.s.cat!=='셔틀');
 function pkRender(){ $('pkCats').innerHTML=PK_CATS.map(c=>`<div class="chip${pkSel.has(c)?'':' off'}" data-c="${c}" style="--c:${COL[c]}">${chipIcon(c,COL[c])}${PK_LABEL[c]||c}</div>`).join('');
