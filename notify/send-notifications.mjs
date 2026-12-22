@@ -377,7 +377,7 @@ async function purgeOldChatMessages() {
 async function main() {
   // friendLinks·councilChatNotice는 예전엔 여기서 매번 통째로 읽었는데(친구요청/학생회 공지
   // 감지용), 그 감지 로직 자체가 Worker로 옮겨가면서 더 이상 안 쓰여서 읽기를 아예 없앴다.
-  const [noticesSnap, pollsSnap, mealsSnap, bugReportsSnap, recruitmentsSnap, stateSnap, workerMealSnap] = await Promise.all([
+  const [noticesSnap, pollsSnap, mealsSnap, bugReportsSnap, recruitmentsSnap, stateSnap, workerMealSnap, pollVotesSnap] = await Promise.all([
     db.collection('shared').doc('notices').get(),
     db.collection('shared').doc('polls').get(),
     db.collection('shared').doc('meals').get(),
@@ -386,7 +386,10 @@ async function main() {
     db.collection('shared').doc('notifyState').get(),
     // Cloudflare Worker가 학식 푸시를 보내고 남기는 기록('날짜_식당_끼니'). 아래 예비 발송이 같은 알림을 또 보내지 않게 한다.
     db.collection('shared').doc('mealSentByWorker').get(),
+    // 표는 사람마다 한 칸({uid: {sid, items:{투표 id: 표 | 0(취소)}}})으로 따로 저장된다. 예전 표는 polls 안에 남아 있다.
+    db.collection('shared').doc('pollVotes').get(),
   ]);
+  const pollVoteEntries = Object.values((pollVotesSnap.exists ? pollVotesSnap.data() : {}) || {});
 
   // 앱은 삭제를 tombstone(deleted:true)으로 처리하므로 반드시 걸러내야 한다.
   const notices = live(noticesSnap.exists ? noticesSnap.data().list : []);
@@ -555,6 +558,10 @@ async function main() {
   // p.votes는 { 학번: 선택값 } 형태라 Object.keys가 곧 "이미 투표한 학번" 목록이다.
   function nonVoterPollTokens(p) {
     const voted = new Set(Object.keys(p.votes || {}));
+    for (const e of pollVoteEntries) {
+      if (!e || !e.sid || !e.items || e.items[p.id] === undefined) continue;
+      if (e.items[p.id]) voted.add(e.sid); else voted.delete(e.sid);
+    }
     const tokens = [];
     for (const [sid, toks] of pollTokensByStudentId) {
       if (!voted.has(sid)) tokens.push(...toks);

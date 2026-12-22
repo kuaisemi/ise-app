@@ -2480,6 +2480,8 @@ const PATCH_NOTES = [
     { title:'홈에서 학과 공지 보기', text:'환경설정 > 화면 > 홈 화면 보기 설정에서 "학과 공지"를 켜면 최근 공지 2개가 홈에 떠요' },
     { title:'글쓰기가 간단해졌어요', text:'사진 · 투표 · 꾸미기 버튼 한 줄로 모으고, 자주 안 쓰는 설정은 필요할 때만 보이게 했어요' },
     { title:'탭 · 선택 버튼이 더 빨라졌어요', text:'누르자마자 바로 바뀌어요' },
+    { title:'글 · 투표 보안 강화', text:'글과 투표는 학생회만 고칠 수 있고, 좋아요와 투표는 본인 것만 바꿀 수 있게 서버에서 막았어요' },
+    { title:'제보가 사라지던 문제 수정', text:'새 버그 제보나 제안을 보내면 앞서 보낸 제보가 지워질 수 있던 문제를 고쳤어요' },
     { title:'다른 기기에서 알림 설정이 꺼지던 문제 수정', text:'태블릿이나 새 폰으로 로그인하면 켜 둔 학식 알림 등이 꺼지던 문제를 고쳤어요' },
     { title:'지도만 밝게 · 어둡게', text:'캠퍼스맵 오른쪽 아래 해/달 버튼을 누르면 앱은 그대로 두고 지도만 바꿀 수 있어요' },
     { title:'다크 모드 지도 글씨 수정', text:'교내 식당 · 술집 이름이 어두워서 안 보이던 문제를 고쳤어요' },
@@ -3319,7 +3321,7 @@ const state = {
   showCouncilEvents: true,
   showAcademicEvents: true,
   timetable: [], calendar: [], sharedCalendar: [], myEvents: [], meals: {},
-  notices: [], polls: [],
+  notices: [], polls: [], noticeLikes: {}, pollVotes: {},
   recruitmentPosts: [],
   allUsers: {}, roster: {}, ocrParsedClasses: [],
   ttOpts: { subject:true, time:true, professor:true, room:true, currentTime:false, todayDate:true, currentTimeColor:'#FF6B6B', bgColor:'', gridColor:'' },
@@ -3706,8 +3708,8 @@ function pollDeadlineSortValue(p){
   return Number.isFinite(ts) ? ts : Number.MAX_SAFE_INTEGER;
 }
 function hasUserVoted(p){
-  if(!state.user || !p || !p.votes) return false;
-  return !!p.votes[state.user.studentId];
+  if(!state.user || !p) return false;
+  return !!votesOf(p)[state.user.studentId];
 }
 // lastSeen이 없다는 건 이 사람이 아직 새 버전을 한 번도 안 열었다는 뜻이다(접속 기록을
 // users/{uid}에 남기도록 바꾼 뒤로 쌓이는 값이라, 그전 기록은 넘어오지 않았다).
@@ -4063,7 +4065,7 @@ const SHARED_NOVER_TTL = 30 * 60 * 1000;
 // 공지·투표·구인글은 하루(새벽 3시 기준)에 한 번만 서버에서 다시 읽는다. 그 사이에는 내가 올리거나 고칠 때,
 // 새로고침 버튼을 누를 때, 해당 푸시 알림이 올 때만 다시 읽는다(shared/ver 확인 읽기도 하지 않는다).
 // 글을 쓰거나 투표하는 동작은 오래된 사본 위에 덮어쓰지 않도록 fresh=true로 읽는다.
-const DAILY_SHARED = ['notices','polls','recruitments'];
+const DAILY_SHARED = ['notices','polls','recruitments','noticeLikes','pollVotes'];
 function markSharedDay(name){ if(DAILY_SHARED.includes(name)) localSet('shared_day_'+name, ownSyncDay()); }
 function invalidateDailyShared(){ DAILY_SHARED.forEach(n=>localSet('shared_day_'+n, '')); }
 async function loadShared(name, fallback, fresh){
@@ -4104,6 +4106,8 @@ async function loadShared(name, fallback, fresh){
         sharedDirty = true;
         return remote;
       }
+      // 아직 아무도 누르지 않아 문서가 없는 반응 문서는 "비어 있음"도 오늘 치로 기억해 매번 다시 읽지 않는다
+      if(REACTION_DOCS[name]){ localSet('shared_'+name, {}); localSet('shared_ver_'+name, sawVer === undefined ? null : sawVer); localSet('shared_at_'+name, Date.now()); markSharedDay(name); return {}; }
       break; // 문서가 진짜 없는 것뿐이면(exists()===false) 재시도해도 의미 없다
     }catch(e){
       console.warn('[load]', name, e && e.code, attempt===0?'(재시도)':'(포기)');
@@ -4248,6 +4252,54 @@ async function mutateSharedList(name, field, mutate){
   }
 }
 
+// ===== 반응(좋아요·투표) =====
+// 글·투표 문서(shared/notices, shared/polls)는 학생회만 쓸 수 있다. 학생도 누르는 좋아요와 표는 따로 둔 문서에
+// "내 uid 칸" 하나로 저장하고, 보안 규칙이 남의 칸을 못 건드리게 막는다.
+//   shared/noticeLikes = { [uid]: { sid, name, items:{ [글 id]: 시각 | 0 } } }
+//   shared/pollVotes   = { [uid]: { sid, name, items:{ [투표 id]: { selected, votedAt } | 0 } } }
+// 0은 "취소함" 표시다. 예전에 글·투표 안에 직접 저장된 좋아요와 표는 그대로 두고 화면에서 합쳐 보여 주는데(likesOf·votesOf),
+// 0이 있어야 예전에 누른 것도 취소할 수 있다.
+const REACTION_DOCS = { noticeLikes:1, pollVotes:1 };
+async function loadReactions(name, fresh){ return await loadShared(name, {}, fresh); }
+function mergeReactions(base, all, id, toValue){
+  const out = { ...(base && typeof base === 'object' ? base : {}) };
+  for(const e of Object.values(all||{})){
+    if(!e || !e.sid || !e.items || e.items[id] === undefined) continue;
+    if(e.items[id]) out[e.sid] = toValue(e.items[id], e); else delete out[e.sid];
+  }
+  return out;
+}
+function likesOf(item){ return mergeReactions(item.likes, state.noticeLikes, item.id, (v,e)=>({ name:e.name, studentId:e.sid, time:v })); }
+function votesOf(p){ return mergeReactions(p.votes, state.pollVotes, p.id, (v,e)=>({ ...v, name:e.name, studentId:e.sid })); }
+// 내 칸에서 글(투표) 하나의 값만 바꾼다. 다른 기기에서 방금 누른 것이 지워지지 않게 트랜잭션으로 내 칸을 다시 읽는다.
+async function setMyReaction(name, id, value){
+  const me = auth.currentUser;
+  if(!me || !state.user){ LAST_SAVE_ERROR = 'unauthenticated'; return false; }
+  const ref = doc(db,'shared',name);
+  let bumpTs = 0;
+  try{
+    const all = await runTransaction(db, async (tx)=>{
+      const snap = await tx.get(ref);
+      const cur = (snap.exists() ? snap.data() : {}) || {};
+      const items = { ...((cur[me.uid] && cur[me.uid].items) || {}), [id]: value };
+      const entry = { sid: state.user.studentId, name: state.user.name || '', items };
+      tx.set(ref, { [me.uid]: entry }, { mergeFields: [me.uid] });
+      bumpTs = Date.now();
+      tx.set(doc(db,'shared','ver'), { [name]: bumpTs }, { merge:true });
+      return { ...cur, [me.uid]: entry };
+    });
+    state[name] = all;
+    localSet('shared_'+name, all);
+    localSet('shared_ver_'+name, bumpTs); localSet('shared_at_'+name, bumpTs); markSharedDay(name); sharedVerPromise = null;
+    LAST_SAVE_ERROR = '';
+    return true;
+  }catch(e){
+    LAST_SAVE_ERROR = (e && e.code) || (e && e.message) || 'unknown';
+    console.error('[setMyReaction]', name, e);
+    return false;
+  }
+}
+
 // 삭제 기록 — "누가 · 언제 · 어디서(IP) 뭘 지웠는지" 학생회장이 나중에 확인할 수 있게 남긴다.
 // IP는 클라이언트가 외부 서비스(ipify)에 직접 물어본 값이라 조작하려면 얼마든지 가능하다 —
 // 서버 없이(Cloud Functions 없이) 만드는 구조상 한계라, 진짜 감사 기록이 아니라 참고용이다.
@@ -4305,7 +4357,7 @@ async function purgeOldTombstonesNow(){
         removed += cur.length - kept.length;
         return kept;
       });
-      if(result) state[stateKey] = result;
+      if(result && stateKey !== 'bugReports') state[stateKey] = result;   // 제보함은 열 때 새로 읽는다
     }catch(e){ console.warn('[purge]', name, e); }
   }
   return removed;
@@ -4713,8 +4765,12 @@ async function loadMeals(){ return (await loadShared('meals',{byDate:{}})).byDat
 async function saveMeals(o){ return await saveShared('meals',{byDate:o}); }
 async function loadNotices(fresh){ return (await loadShared('notices',{list:[]}, fresh)).list || []; }
 async function saveNotices(a){ return await saveShared('notices',{list:a}); }
-async function loadBugReports(){ return (await loadShared('bugReports',{list:[]})).list || []; }
-async function saveBugReports(a){ return await saveShared('bugReports',{list:a}); }
+// 제보는 한 건이 문서 하나(bugReports/{id})다. 학생은 제보함을 읽을 수 없어서, 목록을 통째로 저장하던 예전 방식에서는
+// 학생이 제보할 때마다 남의 제보가 지워졌다. 예전 목록(shared/bugReports)에 남은 것도 제보함에서 함께 보여 준다.
+async function loadBugReports(){
+  const [old, snap] = await Promise.all([ loadShared('bugReports',{list:[]}), getDocs(collection(db,'bugReports')) ]);
+  return [...(old.list||[]).map(r=>({ ...r, legacy:true })), ...snap.docs.map(d=>({ ...d.data(), id:d.id }))];
+}
 async function loadPolls(fresh){ return (await loadShared('polls',{list:[]}, fresh)).list || []; }
 async function savePolls(a){ return await saveShared('polls',{list:a}); }
 async function loadRecruitments(fresh){ return (await loadShared('recruitments',{list:[]}, fresh)).list || []; }
@@ -7154,7 +7210,8 @@ async function refreshAdminBadgeCounts(){
         loadShared('bugReports', {list:[]}),
         Promise.resolve({list:[]}),
       ]);
-      state.adminBadge.bugReports = (br.list||[]).filter(r=>r.status!=='해결').length;
+      const open = await getDocs(query(collection(db,'bugReports'), where('status','==','접수')));
+      state.adminBadge.bugReports = live(br.list).filter(r=>r.status!=='해결').length + open.size;
       state.adminBadge.chatReports = (cr.list||[]).filter(r=>r.status!=='해결').length;
     }
     if(isDirectorPlus()){
@@ -7493,7 +7550,7 @@ async function scheduleTimetableReminders(list){
 // 로그인할 때마다 두 번 받아오면 그만큼 초기 로딩이 느려진다).
 async function loadAllData(preloadedUsers){
   try{
-    const [ttData,cal,meals,notices,polls,users,recruits,roster,deptN,memos,shuttle,holidays,sentReminders,myEvents] = await Promise.all([
+    const [ttData,cal,meals,notices,polls,users,recruits,roster,deptN,memos,shuttle,holidays,sentReminders,myEvents,noticeLikes,pollVotes] = await Promise.all([
       (state.user ? loadTimetable(state.user.uid) : Promise.resolve({bySemester:{}, activeSemester:null})).catch(()=>({bySemester:{}, activeSemester:null})),
       loadCalendar().catch(()=>[]),
       loadMeals().catch(()=>({})),
@@ -7509,7 +7566,10 @@ async function loadAllData(preloadedUsers){
       loadHolidays().catch(()=>({byYear:{},updatedAt:0})),
       loadSentRemindersCached().catch(()=>[]),
       (state.user ? loadMyEvents(state.user.uid) : Promise.resolve([])).catch(()=>[]),
+      loadReactions('noticeLikes').catch(()=>({})),
+      loadReactions('pollVotes').catch(()=>({})),
     ]);
+    state.noticeLikes = noticeLikes || {}; state.pollVotes = pollVotes || {};
     state.timetablesBySemester = (ttData && ttData.bySemester) || {};
     state.activeSemester = (ttData && ttData.activeSemester) || sortedSemesterKeys()[0] || null;
     advanceActiveSemesterIfNewTerm();
@@ -7538,10 +7598,11 @@ async function refreshShared(force){
   sharedDirty = false;
   if(force || t - sharedFetchedAt > 60 * 1000){
     try{
-      const [cal,meals,notices,polls,recruits] = await Promise.all([
+      const [cal,meals,notices,polls,recruits,noticeLikes,pollVotes] = await Promise.all([
         loadCalendar(), loadMeals(), loadNotices(),
-        loadPolls(), loadRecruitments()
+        loadPolls(), loadRecruitments(), loadReactions('noticeLikes'), loadReactions('pollVotes')
       ]);
+      state.noticeLikes = noticeLikes || {}; state.pollVotes = pollVotes || {};
       setSharedCalendar(cal); state.meals=meals; state.notices=notices;
       state.polls=polls;
       state.recruitmentPosts=recruits;
@@ -12021,7 +12082,7 @@ function likeBurst(btn){
   }catch(_){}
 }
 function renderLikeUI(item, itemType, shareKind){
-  const likes = item.likes || {};
+  const likes = itemType === 'notice' ? likesOf(item) : (item.likes || {});
   const count = Object.keys(likes).length;
   const mySid = state.user ? state.user.studentId : '';
   const hasLiked = !!likes[mySid];
@@ -12765,7 +12826,7 @@ async function exportPollResultsCSV(pollId){
   if(myLevel() < 2){ toast('국장 이상만 내보내기 가능합니다'); return; }
   const p = live(state.polls).find(x=>x.id===pollId);
   if(!p){ toast('투표를 찾을 수 없습니다'); return; }
-  const votes = p.votes || {};
+  const votes = votesOf(p);
   const rows = [['학번','이름','선택 항목','투표 시각']];
   Object.entries(votes).forEach(([sid,v])=>{
     let sel=[], name='', ts='';
@@ -12813,7 +12874,7 @@ function renderPollItem(p, inPost){
 function renderPollItemInner(p, inPost){
   const manage = canPoll();
   const isDirectorOrHigher = myLevel() >= 2;
-  const votes = p.votes || {};
+  const votes = votesOf(p);
   let myVotes=null;
   if(state.user){
     const raw = votes[state.user.studentId];
@@ -14193,8 +14254,8 @@ function bugReportModal(){
     </div>
     <form id="bug-report-form">
       <input type="hidden" name="kind" value="bug">
-      <div class="field"><label>제목</label><input type="text" name="title" id="bug-title-input" style="font-family:var(--font-display)" required placeholder="예: 학과 공지 좋아요 버튼 눌러도 안 눌림"></div>
-      <div class="field"><label id="bug-content-label">자세한 내용</label><textarea name="content" id="bug-content-input" style="min-height:110px" required placeholder="어떤 화면 → 무엇을 했더니 → 어떻게 됐는지 적어주세요"></textarea></div>
+      <div class="field"><label>제목</label><input type="text" name="title" id="bug-title-input" maxlength="100" style="font-family:var(--font-display)" required placeholder="예: 학과 공지 좋아요 버튼 눌러도 안 눌림"></div>
+      <div class="field"><label id="bug-content-label">자세한 내용</label><textarea name="content" id="bug-content-input" maxlength="3000" style="min-height:110px" required placeholder="어떤 화면 → 무엇을 했더니 → 어떻게 됐는지 적어주세요"></textarea></div>
       <div class="field">
         <label id="bug-img-label">스크린샷 (선택)</label>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-pick-bug-img" style="width:100%;">${ICON.camera} 이미지 선택</button>
@@ -14239,17 +14300,17 @@ function setupBugReportModalListeners(){
       const content=(fd.get('content')||'').trim();
       const isIdeaKind = fd.get('kind') === 'idea';
       if(!title || (!content && !isIdeaKind)){ toast(isIdeaKind ? '제목을 입력해주세요' : '제목과 내용을 입력해주세요'); return; }
-      const latest=await loadBugReports();
       const kind = (fd.get('kind') === 'idea') ? 'idea' : 'bug';
       const report={
-        id:uid(), kind, title, content, imageUrl:imageData,
+        uid:state.user.uid, kind, title, content, imageUrl:imageData,
         studentId:state.user.studentId, name:state.user.name,
         appVersion:APP_VERSION, page:state.view,
         createdAt:now(), status:'접수'
       };
-      const next=[report, ...latest];
-      const ok=await saveBugReports(next);
-      state.bugReports=next;
+      let ok=false;
+      try{ await setDoc(doc(db,'bugReports',uid()), report); ok=true; LAST_SAVE_ERROR=''; }
+      catch(err){ LAST_SAVE_ERROR=(err&&err.code)||'unknown'; console.error('[bugReport]', err); }
+      if(!ok){ saveResultToast(false); return; }   // 쓴 내용이 날아가지 않게 창을 닫지 않는다
       closeModal();
       if(ok) enqueuePush({ audience:'bugAlert', title: kind === 'idea' ? '새 기능 제안이 있어요' : '새 버그 제보가 있어요', body:`제목: ${title}` });
       saveResultToast(ok, kind === 'idea' ? '제안이 접수되었습니다. 소중한 의견 고마워요!' : '제보가 접수되었습니다. 확인해볼게요!');
@@ -15106,21 +15167,26 @@ function bugReportInboxModal(){
 }
 
 async function toggleBugStatus(id){
-  const latest=await loadBugReports();
-  const r=latest.find(x=>x.id===id);
+  const r=(state.bugReports||[]).find(x=>x.id===id);
   if(!r) return;
-  const next=latest.map(x=>x.id===id?{...x, status: x.status==='해결'?'접수':'해결'}:x);
-  const ok=await saveBugReports(next);
-  state.bugReports=next;
+  const status = r.status==='해결'?'접수':'해결';
+  const ok = await changeBugReport(r, { status });
+  if(ok) state.bugReports=state.bugReports.map(x=>x.id===id?{...x, status}:x);
   renderMain(); if(document.querySelector('.modal-sheet')) openModal(bugReportInboxModal());
   saveResultToast(ok, '상태가 변경되었습니다');
 }
+// patch가 null이면 삭제
+async function changeBugReport(r, patch){
+  if(r.legacy) return !!await mutateSharedList('bugReports', 'list', (cur)=> patch ? cur.map(x=>x.id===r.id?{...x, ...patch}:x) : cur.filter(x=>x.id!==r.id));
+  try{ const ref=doc(db,'bugReports',r.id); if(patch) await updateDoc(ref, patch); else await deleteDoc(ref); LAST_SAVE_ERROR=''; return true; }
+  catch(e){ LAST_SAVE_ERROR=(e&&e.code)||'unknown'; return false; }
+}
 async function deleteBugReport(id){
   if(!await showConfirm('이 제보를 삭제할까요?')) return;
-  const latest=await loadBugReports();
-  const next=latest.filter(x=>x.id!==id);
-  const ok=await saveBugReports(next);
-  state.bugReports=next;
+  const r=(state.bugReports||[]).find(x=>x.id===id);
+  if(!r) return;
+  const ok=await changeBugReport(r, null);
+  if(ok) state.bugReports=state.bugReports.filter(x=>x.id!==id);
   openModal(bugReportInboxModal());
   saveResultToast(ok, '삭제되었습니다');
 }
@@ -15961,32 +16027,11 @@ function toast(msg){
 async function handleToggleLike(type, id){
   if(!state.user){ toast('로그인이 필요합니다'); return; }
   const sid = state.user.studentId;
-  const uName = state.user.name;
-
-  let list = [];
-  let docName = '';
-
-  if(type==='notice'){ list = await loadNotices(true); docName = 'notices'; }
-  else if(type==='recruitment'){ list = await loadRecruitments(true); docName = 'recruitments'; }
-  if(!docName) return;
-
-  const item = list.find(x=>x.id===id);
+  if(type !== 'notice') return;
+  const item = live(state.notices).find(x=>x.id===id);
   if(!item) return;
-
-  // 여러 명이 같은 글에 동시에 따봉을 눌러도 서로의 기록이 지워지지 않도록 트랜잭션으로 처리
-  const next = await mutateSharedList(docName, 'list', (cur)=>{
-    const target = cur.find(x=>x && x.id===id);
-    if(!target) return null;
-    const likes = { ...(target.likes||{}) };
-    if(likes[sid]) delete likes[sid];
-    else likes[sid] = { name: uName, studentId: sid, time: now() };
-    return cur.map(x=>x.id===id ? { ...x, likes, updatedAt: now() } : x);
-  });
-  if(!next){ saveResultToast(false); return; }
-
-  if(type==='notice') state.notices = next;
-  else if(type==='recruitment') state.recruitmentPosts = next;
-
+  const ok = await setMyReaction('noticeLikes', id, likesOf(item)[sid] ? 0 : now());
+  if(!ok){ saveResultToast(false); return; }
   renderMain();
 }
 
@@ -17475,7 +17520,8 @@ async function handlePollVoteSubmit(fd){
   const poll = latest.find(p => p.id === pollId);
   if(!poll || isPollEnded(poll)) return;
   const sid = state.user.studentId;
-  const isModify = !!(poll.votes && poll.votes[sid]);
+  state.polls = latest;
+  const isModify = !!votesOf(poll)[sid];
 
   if(selected.length === 0){
     if(isModify){
@@ -17487,34 +17533,16 @@ async function handlePollVoteSubmit(fd){
     }
   }
 
-  // 동시에 투표한 다른 사람의 표가 지워지지 않도록 트랜잭션 안에서 다시 읽고 기록한다.
-  const next = await mutateSharedList('polls', 'list', (cur)=>{
-    const target = cur.find(p => p && p.id === pollId);
-    if(!target || isPollEnded(target)) return null;
-    const votes = {
-      ...(target.votes || {}),
-      [sid]: { selected, name: state.user.name, studentId: sid, votedAt: new Date().toISOString() }
-    };
-    return cur.map(p => p.id === pollId ? { ...p, votes, updatedAt: now() } : p);
-  });
-  if(!next){ saveResultToast(false); return; }
-  state.polls = next;
+  if(!await setMyReaction('pollVotes', pollId, { selected, votedAt: new Date().toISOString() })){ saveResultToast(false); return; }
   state.editingPollVoteId = null;
   renderMain();
   saveResultToast(true, isModify ? '투표가 변경되었습니다' : '투표가 완료되었습니다');
 }
 
 async function cancelPollVote(pollId){
-  const sid = state.user.studentId;
-  const next = await mutateSharedList('polls', 'list', (cur)=>{
-    const target = cur.find(p => p && p.id === pollId);
-    if(!target || isPollEnded(target)) return null;
-    const votes = { ...(target.votes || {}) };
-    delete votes[sid];
-    return cur.map(p => p.id === pollId ? { ...p, votes, updatedAt: now() } : p);
-  });
-  if(!next){ saveResultToast(false); return; }
-  state.polls = next;
+  const poll = live(state.polls).find(p => p.id === pollId);
+  if(!poll || isPollEnded(poll)) return;
+  if(!await setMyReaction('pollVotes', pollId, 0)){ saveResultToast(false); return; }
   state.editingPollVoteId = null;
   renderMain();
   saveResultToast(true, '투표가 취소되었습니다');
