@@ -2022,7 +2022,7 @@ svg{vertical-align:-2px;}
 .meal-block .m-text{font-size:12px; line-height:1.7; color:var(--text); white-space:pre-wrap;}
 /* 학식 한 줄 = 분류명(색 글자) + 메뉴, 한 줄에 붙여서 세로 공간을 아낀다.
    알약 배지로 감싸면 메뉴 글자와 경쟁해서 눈이 분산되므로 색은 글자에만 준다. */
-.meal-line{display:flex; align-items:baseline; gap:6px; padding:3px 0; line-height:1.5;}
+.meal-line{display:flex; align-items:baseline; gap:6px; padding:1px 0; line-height:1.5;}
 .meal-cat{flex-shrink:0; font-size:11.5px; font-weight:700; color:var(--meal-accent, var(--text-dim));}
 .meal-line-text{font-size:12.5px; color:var(--text);}
 .meal-cat-teal{--meal-accent:var(--teal);}
@@ -2261,7 +2261,7 @@ html.st-line:not(.tab-wide) main[data-view="info"], html.st-line:not(.tab-wide) 
 .btn-teal{background:var(--teal-glow-2); color:var(--teal); font-weight:700;}
 .btn-blue{background:rgba(var(--blue-rgb),.13); color:var(--blue); font-weight:700;}
 .btn-danger{background:rgba(var(--danger-rgb),.1); color:var(--danger-text); border:none;}
-.btn-sm{padding-top:10px; padding-bottom:10px; border-radius:12px;}
+.btn-sm{border-radius:12px;}
 .navbtn{transition:color .18s;}
 .navbtn.active{color:var(--crimson-text);}
 .navbtn svg{transition:transform .22s cubic-bezier(.3,1.5,.5,1);}
@@ -2269,18 +2269,44 @@ html.st-line:not(.tab-wide) main[data-view="info"], html.st-line:not(.tab-wide) 
 /* 카드: 밝은 화면은 테두리 대신 아주 옅은 그림자, 어두운 화면은 바탕색 차이로만 */
 .card, .hero-greet{border-color:transparent; box-shadow:0 1px 2px rgba(0,0,0,.03), 0 4px 16px rgba(20,28,40,.035);}
 [data-theme="dark"] .card, [data-theme="dark"] .hero-greet{border-color:var(--hairline); box-shadow:none;}
-.section-title{margin:24px 4px 10px;}
-/* 목록 카드: 홈의 투표·시간표·일정·공지가 모두 같은 여백·글자 크기를 쓴다 */
-.list-card{padding:6px 16px;}
-.list-card .list-item, .list-card .class-mini, .list-card .upcoming-row, .list-card .home-notice, .list-card .dept-notice-row{padding:11px 0; border-bottom:1px solid var(--hairline);}
+/* 간격과 글자: 한눈에 많이 보이도록 일부러 얇게 맞춘 간격이 기준이다 — 넓히지 말 것.
+   글자는 세 단계로만 구분한다: 칸 제목(section-title) > 줄 제목(--fs-row) > 보조 정보(--fs-sub, 흐린 색) */
+:root{--fs-row:13px; --fs-sub:11px; --row-y:6px;}
+html.tab-ui{--fs-row:14px; --fs-sub:12px;}
+.list-card{padding:8px 14px;}
+.list-card .list-item, .list-card .class-mini, .list-card .upcoming-row, .list-card .home-notice, .list-card .dept-notice-row{padding:var(--row-y) 0; border-bottom:1px solid var(--hairline);}
 .list-card > :last-child{border-bottom:none;}
-.list-card > p{padding:8px 0;}
-.list-card b.one-line, .list-card .class-mini .info b, .list-card .upcoming-row b.one-line, .list-card .dept-notice-title{font-size:13px; font-weight:600; letter-spacing:-.015em;}
-.list-card .meta{margin-top:3px; font-size:11.5px;}
-.row-date, .list-card .dept-notice-date{flex-shrink:0; font-size:11.5px; color:var(--text-dim);}
-.list-card .upcoming-row > .row-date{font-size:11.5px !important;}
-.sec-head{margin:24px 0 10px;}
+.list-card b.one-line, .list-card .class-mini .info b, .list-card .upcoming-row b.one-line, .dept-notice-row .dept-notice-title{font-size:var(--fs-row); font-weight:600; letter-spacing:-.015em; line-height:1.35;}
+.list-card .meta, .list-card .class-mini .info span, .list-card .row-date, .list-card .upcoming-row > .row-date, .dept-notice-row .dept-notice-date{font-size:var(--fs-sub) !important; color:var(--text-dim); line-height:1.35;}
+.row-date{flex-shrink:0;}
+.dept-notice-row{padding:7px 0;}
+.list-item .meta{font-size:var(--fs-sub);}
+.sec-head{margin:18px 0 8px;}
 .sec-head > .section-title{margin:0 4px;}
+html:not(.tab-ui) .section-title{margin-top:18px;}
+/* 학식: 끼니 이름(줄 제목) > 메뉴 > 운영 시간·안내(보조). 상가 줄도 같은 단계 */
+.meal-block{margin-bottom:8px;}
+.meal-block .m-label{margin-bottom:2px;}
+.meal-block .m-text, .meal-block .m-text *{line-height:1.5;}
+html:not(.tab-ui) .shop-block{grid-template-columns:18px 66px 44px minmax(0,1fr) auto;}
+.shop-card{padding:4px 14px 8px;}
+.shop-block{padding:var(--row-y) 0; border-color:var(--hairline);}
+.shop-name b{font-size:var(--fs-row); font-weight:600; letter-spacing:-.03em;}
+.shop-name small, .shop-last, .shop-foot{font-size:10px;}
+.shop-day, .shop-time{padding:2px 0; font-weight:600;}
+.shop-day{color:var(--text-dim);}
+.shop-last{padding:2px 0;}
+.shop-who{grid-column:3 / -1; padding:2px 0; font-size:10.5px; font-weight:600; color:var(--teal);}
+html.tab-ui .shop-who{font-size:12px;}
+/* 학사일정 목록 */
+.cal-item{padding-top:var(--row-y); padding-bottom:var(--row-y);}
+.cal-item-body b{font-size:var(--fs-row); font-weight:600; line-height:1.35;}
+.cal-item-body .meta{margin-top:0; font-size:var(--fs-sub);}
+html:not(.tab-ui) main[data-view="info"] .card:not(.list-card):not(.shop-card):not(.notice-card):not([style*="padding"]){padding:14px 16px;}
+/* 공지·투표 카드 */
+html:not(.tab-ui) .notice-card{padding:12px 14px;}
+.notice-card .list-item .title-line{margin-bottom:2px;}
+.notice-card .list-item .body{margin-top:4px; line-height:1.5;}
 .sec-more{display:flex; align-items:center; gap:2px; margin-right:4px; font-size:11.5px; font-weight:600; color:var(--text-dim); cursor:pointer;}
 .link-row-label .lr-ic{display:inline-flex;}
 .link-row .link-row-label{font-weight:500;}
@@ -2311,12 +2337,11 @@ html.st-line:not(.tab-wide) main[data-view="info"], html.st-line:not(.tab-wide) 
 .post-poll .btn-ghost{background:var(--surface-3);}
 .post-poll .poll-check .box{background:var(--surface);}
 /* 셔틀: 두 카운트다운 카드 높이를 맞춘다 */
-.shuttle-now{display:flex; gap:8px; margin-bottom:10px;}
+.shuttle-now{display:flex; gap:8px; margin-bottom:8px;}
+html:not(.tab-ui) .shuttle-now > div > .card{padding:8px 10px !important;}
 .shuttle-now > div > .card{height:100%; box-sizing:border-box;}
 /* 환경설정 카드도 다른 화면과 같은 흰 카드 */
 #settings-page .card{background:var(--surface);}
-.shuttle-osong > .tag{display:flex; align-items:center; justify-content:center; min-height:26px; font-size:11px;}
-html.tab-ui .list-card b.one-line, html.tab-ui .list-card .class-mini .info b{font-size:14px;}
 </style>
 </head>
 <body>
@@ -2475,13 +2500,16 @@ const ANDROID_VERSION_CODE = 180;
 const ANNOUNCE_MS = 24*60*60*1000;
 const PATCH_NOTES = [
   { version:'Beta 0.7.1', date:'2026-12-22', summary:'화면을 깔끔하게 맞추고, 방학 알림을 고쳤어요!', items:[
-    { title:'화면 다듬기', text:'글꼴 · 버튼 · 카드 · 목록 모양을 앱 전체에서 똑같이 맞췄어요. 날짜와 장소 글씨도 더 읽기 편해졌어요' },
+    { title:'화면 다듬기', text:'목록 간격을 얇게 맞추고, 글씨를 제목 · 내용 · 날짜로 구분해 앱 전체에서 똑같이 보이게 했어요' },
     { title:'방학에는 시간표 알림도 쉬어요', text:'방학 중에는 "오늘의 시간표" 알림이 오지 않아요. 계절학기 시간표를 만들어 두면 계절학기 기간에만 그 시간표로 알려 줘요' },
     { title:'홈에서 학과 공지 보기', text:'환경설정 > 화면 > 홈 화면 보기 설정에서 "학과 공지"를 켜면 최근 공지 2개가 홈에 떠요' },
     { title:'글쓰기가 간단해졌어요', text:'사진 · 투표 · 꾸미기 버튼 한 줄로 모으고, 자주 안 쓰는 설정은 필요할 때만 보이게 했어요' },
     { title:'탭 · 선택 버튼이 더 빨라졌어요', text:'누르자마자 바로 바뀌어요' },
     { title:'글 · 투표 보안 강화', text:'글 · 투표 · 학사일정은 학생회만 고칠 수 있고, 좋아요와 투표는 본인 것만 바꿀 수 있게 서버에서 막았어요' },
     { title:'제보가 사라지던 문제 수정', text:'새 버그 제보나 제안을 보내면 앞서 보낸 제보가 지워질 수 있던 문제를 고쳤어요' },
+    { title:'진리관 방학 미운영 표시', text:'방학 기간에는 진리관 식단과 알림이 나오지 않고, 미래관만 보여요' },
+    { title:'구시아푸드 방학 운영 시간', text:'1월 15일까지 평일 11:00~15:00만 열고 주말 · 공휴일은 쉬어요. 1월 4일까지는 비비고고, 1월 5일부터는 바비든든이에요' },
+    { title:'지도에서 셔틀 시간표로 바로 가기', text:'캠퍼스맵에서 셔틀 정류장을 누르고 "시간표"를 누르면 셔틀버스 시간표가 열려요' },
     { title:'다른 기기에서 알림 설정이 꺼지던 문제 수정', text:'태블릿이나 새 폰으로 로그인하면 켜 둔 학식 알림 등이 꺼지던 문제를 고쳤어요' },
     { title:'지도만 밝게 · 어둡게', text:'캠퍼스맵 오른쪽 아래 해/달 버튼을 누르면 앱은 그대로 두고 지도만 바꿀 수 있어요' },
     { title:'다크 모드 지도 글씨 수정', text:'교내 식당 · 술집 이름이 어두워서 안 보이던 문제를 고쳤어요' },
@@ -3061,6 +3089,8 @@ const MEAL_HOURS = {
   student_dinner: '17:00~18:30',
   staff_lunch: '11:20~14:00',
 };
+// 진리관 학생식당은 방학 동안 운영하지 않는다(미래관은 방학에도 운영).
+function isJinriClosed(ds){ return isVacationDate(ds); }
 function mealHoursSpan(key){
   const range = MEAL_HOURS[key];
   return range ? `<span style="font-size:9.5px; color:var(--text-faint); font-weight:400; margin-left:4px;">${range}</span>` : '';
@@ -7022,7 +7052,7 @@ async function pushWidgetData(){
 
     const today = todayStr();
     const tomorrow = addDays(today, 1);
-    const studentOf = (d)=> ((state.meals[d]||{}).student) || {};
+    const studentOf = (d)=> isJinriClosed(d) ? {} : (((state.meals[d]||{}).student) || {});
     const staffOf = (d)=> ((state.meals[d]||{}).staff) || {};
     const st = studentOf(today), stTom = studentOf(tomorrow);
     const staff = staffOf(today), staffTom = staffOf(tomorrow);
@@ -8448,7 +8478,8 @@ function renderHome(){
   // 사라지는 구간이 없고(석식은 홈에서 뺐다), 진리관·미래관 모두 같은 날짜 기준이다.
   const mealDate = todayStr();
   const mealDay = state.meals[mealDate] || {};
-  const studentMeal = mealDay.student || null;
+  const jinriClosed = isJinriClosed(mealDate);
+  const studentMeal = jinriClosed ? null : (mealDay.student || null);
   const staffMeal = mealDay.staff || null;
 
   // "다가오는 학사일정"이라는 이름 그대로 학교 공식·학생회 일정만 담는다. visibleCalendar()는
@@ -8523,10 +8554,10 @@ function renderHome(){
       return `
     <div class="section-title">오늘의 학식</div>
     <div class="card home-meal" data-action="go-meal-tab" style="cursor:pointer;">
-      ${showBreakfast ? row(ICON.capHat, '진리관 학생식당 조식', 'var(--teal)', studentMeal && studentMeal.breakfast, 'student_breakfast', false, false) : ''}
-      ${showLunch ? row(ICON.capHat, '진리관 학생식당 중식', 'var(--teal)', studentMeal && studentMeal.lunch, 'student_lunch', true, false) : ''}
-      ${showDinner ? row(ICON.capHat, '진리관 학생식당 석식', 'var(--teal)', studentMeal && studentMeal.dinner, 'student_dinner', false, false) : ''}
-      ${row(ICON.tie, '미래관 교직원식당 중식', 'var(--amber)', staffMeal && staffMeal.lunch, 'staff_lunch', true, true)}
+      ${showBreakfast && !jinriClosed ? row(ICON.capHat, '진리관 학생식당 조식', 'var(--teal)', studentMeal && studentMeal.breakfast, 'student_breakfast', false, false) : ''}
+      ${showLunch && !jinriClosed ? row(ICON.capHat, '진리관 학생식당 중식', 'var(--teal)', studentMeal && studentMeal.lunch, 'student_lunch', true, false) : ''}
+      ${showDinner && !jinriClosed ? row(ICON.capHat, '진리관 학생식당 석식', 'var(--teal)', studentMeal && studentMeal.dinner, 'student_dinner', false, false) : ''}
+      ${row(ICON.tie, '미래관 교직원식당 중식', 'var(--amber)', staffMeal && staffMeal.lunch, 'staff_lunch', true, !jinriClosed)}
     </div>`;
     })(),
 
@@ -10717,8 +10748,34 @@ function eventModal(ev, reminder){
     </form>`;
 }
 
+// 구시아푸드 운영 시간. 방학에는 계절학기 4주 동안 두 업체가 2주씩 번갈아 연다(여름·겨울 모두).
+// 매장 안내문이 나온 방학은 GUSIA_BREAKS의 날짜를 그대로 쓰고, 없으면 계절학기 시작일부터 2주씩 계산해 "예상"으로 보여 준다.
+// 방학인데 그 4주가 지났으면 학기 중 시간을 보여 주지 않고 확인하라고 알린다.
+const GUSIA_BREAKS = [
+  { from:'2026-12-21', to:'2027-01-15', time:'11:00~15:00', who:[['비비고고','2026-12-21','2027-01-04'],['바비든든','2027-01-05','2027-01-15']] },
+];
+function gusiaBreakFor(ds){
+  const known = GUSIA_BREAKS.find(x=>x.from <= ds && ds <= x.to);
+  if(known) return known;
+  const ss = shuttleSeasonFor(ds);
+  if(!ss || ds < ss.from || GUSIA_BREAKS.some(x=>x.from <= ss.to && ss.from <= x.to)) return null;
+  const mid = shiftDateStr(ss.from, 14);
+  return { from:ss.from, to:ss.to, time:'11:00~15:00', guess:true, who:[['비비고고', ss.from, mid],['바비든든', shiftDateStr(mid, 1), ss.to]] };
+}
+function gusiaHours(ds){
+  const b = gusiaBreakFor(ds);
+  if(b){
+    const md = d => `${Number(d.slice(5,7))}.${Number(d.slice(8,10))}`;
+    const cur = b.who.find(w=>w[1] <= ds && ds <= w[2]);
+    const next = b.who.filter(w=>w[1] > ds).map(w=>`${w[0]} ${md(w[1])}~${md(w[2])}`);
+    return { rows:[['평일', b.time, b.guess ? '방학 · 예상' : '방학 운영'],['토·일','휴점','공휴일 휴점']], note:[cur ? `지금은 ${cur[0]} (~${md(cur[2])})` : '', ...next].filter(Boolean).join(' · ') };
+  }
+  if(isVacationDate(ds)) return { rows:[['방학','운영 시간 확인 필요','']], note:'' };
+  return { rows:[['평일','10:00~19:30','라스트오더 19:00'],['토·일','11:00~15:00','라스트오더 14:40']], note:'' };
+}
 // 가로 화면: 구시아푸드 · 휴김밥 · bbq를 나란히 놓는 3칸 카드.
 function shopTilesHtml(){
+  const gs = gusiaHours(todayStr());
   const rows = (list)=>list.map(r=>`<div class="shop-row"><span class="shop-row-day">${r[0]}</span><span class="shop-row-time">${r[1]}</span>${r[2] ? `<span class="shop-row-note">${r[2]}</span>` : ''}</div>`).join('');
   const tile = (icon, name, where, body, foot)=>`
     <div class="card shop-tile">
@@ -10727,7 +10784,7 @@ function shopTilesHtml(){
       ${foot ? `<p class="shop-tile-foot">${foot}</p>` : ''}
     </div>`;
   return `<div class="shop-tiles">
-    ${tile(ICON.utensils, '구시아푸드', '학생회관 1층', rows([['평일','10:00~19:30','라스트오더 19:00'],['토·일','11:00~15:00','라스트오더 14:40']]), '')}
+    ${tile(ICON.utensils, '구시아푸드', '학생회관 1층', rows(gs.rows), escapeHtml(gs.note))}
     ${tile(ICON.gimbap, '휴김밥', '호익플라자 1층', rows([['월~금','08:00~19:00','']]), '주말 미운영')}
     ${tile(ICON.drumstick, 'bbq', '호익플라자 2층', rows([['월~금·일','10:00~22:00','']]), '토요일 미운영 · 단체/예약은 토요일도 가능')}
   </div>
@@ -10737,7 +10794,8 @@ function renderMealTab(){
   const council = isCouncil();
   const weekDates = getWeekdayDates(state.mealDate);
   const raw = state.meals[state.mealDate] || {};
-  const student = raw.student || null;
+  const jinriClosed = isJinriClosed(state.mealDate);
+  const student = jinriClosed ? null : (raw.student || null);
   const staff = raw.staff || null;
   return `
     <div class="weekday-nav">
@@ -10755,7 +10813,7 @@ function renderMealTab(){
         ${student.lunch?`<div class="meal-block"><div class="m-label">${ICON.sun} 중식${mealHoursSpan('student_lunch')}</div><div class="m-text">${formatMealHtml(student.lunch)}</div></div>`:''}
         ${student.dinner?`<div class="meal-block"><div class="m-label">${ICON.moon} 석식${mealHoursSpan('student_dinner')}</div><div class="m-text">${formatMealHtml(student.dinner)}</div></div>`:''}
         ${student.note?`<p style="font-size:11.5px; color:var(--text-faint); margin:8px 0 0;">${escapeHtml(student.note)}</p>`:''}
-      ` : `<div class="empty" style="padding:14px 6px;"><p>진리관 식단 정보가 없습니다.</p></div>`}
+      ` : `<div class="empty" style="padding:14px 6px;"><p>${jinriClosed ? '진리관은 방학 기간에 운영하지 않아요.' : '진리관 식단 정보가 없습니다.'}</p></div>`}
     </div>
     <div class="card">
       <div class="row-between" style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
@@ -10776,12 +10834,13 @@ function renderMealTab(){
     <div class="week-note-wrap"><p class="week-note">※ 한 주치 식단은 <b>매주 월요일 10시 이후</b>에 올라와요</p></div>
     ${isWideUI() ? shopTilesHtml() : ''}
     <div class="card shop-card"${isWideUI() ? ' hidden' : ''}>
-      <div class="shop-block" style="--n:2;">
-        <span class="shop-ico is-fork" style="grid-row:1 / span 2;">${ICON.utensils}</span>
-        <span class="shop-name" style="grid-row:1 / span 2;"><b>구시아푸드</b><small>학생회관 1층</small></span>
-        <span class="shop-day" style="grid-row:1;">평일</span><span class="shop-time" style="grid-row:1;">10:00~19:30</span><span class="shop-last" style="grid-row:1;">라스트오더 19:00</span>
-        <span class="shop-day" style="grid-row:2;">토·일</span><span class="shop-time" style="grid-row:2;">11:00~15:00</span><span class="shop-last" style="grid-row:2;">라스트오더 14:40</span>
-      </div>
+      ${(()=>{ const gs = gusiaHours(todayStr()), n = gs.rows.length + (gs.note ? 1 : 0);
+      return `<div class="shop-block" style="--n:${n};">
+        <span class="shop-ico is-fork" style="grid-row:1 / span ${n};">${ICON.utensils}</span>
+        <span class="shop-name" style="grid-row:1 / span ${n};"><b>구시아푸드</b><small>학생회관 1층</small></span>
+        ${gs.rows.map((x,i)=>`<span class="shop-day" style="grid-row:${i+1};">${x[0]}</span><span class="shop-time" style="grid-row:${i+1};${x[2]?'':' grid-column:4 / -1;'}">${x[1]}</span>${x[2]?`<span class="shop-last" style="grid-row:${i+1};">${x[2]}</span>`:''}`).join('')}
+        ${gs.note?`<span class="shop-who" style="grid-row:${n};">${escapeHtml(gs.note)}</span>`:''}
+      </div>`; })()}
       <div class="shop-block">
         <span class="shop-ico">${ICON.gimbap}</span>
         <span class="shop-name"><b>휴김밥</b><small>호익플라자 1층</small></span>
@@ -11288,7 +11347,7 @@ function shuttleTimeListHtml(list, highlight){
   if(!list.length) return `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">정보가 없습니다.</p>`;
   // 한 줄에 5칸을 우선으로 고정해서(auto-fit처럼 화면 너비에 따라 개수가 들쭉날쭉하지 않게) 글자
   // 크기를 좀 더 키우고, 그래도 자리가 부족한 긴 회차만 글자를 줄인다.
-  return `<div style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); align-items:start; gap:5px;">
+  return `<div style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); align-items:start; gap:4px 5px;">
     ${list.map(x=>{
       const isNext = highlight && shuttleParseMinutes(x.time)===shuttleParseMinutes(highlight);
       // "08:45(2대 운행)"처럼 괄호가 붙은 회차는 글자가 길어서 두 줄로 줄바꿈되면 그 칸만
@@ -11297,10 +11356,11 @@ function shuttleTimeListHtml(list, highlight){
       const isLong = short.length > 5;
       // "(2대)"가 붙어 글자 수가 긴 회차는 글자 크기만 줄이고 끝내면 알약 높이도 같이 줄어서
       // 옆 칸(짧은 시각)보다 위아래로 얇아 보인다 — 높이·정렬을 고정해서 둘 다 똑같은 크기 알약이 되게 한다.
-      return `<span class="tag ${isNext?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; height:26px; padding:0 4px; box-sizing:border-box; font-size:${isLong?'9.5px':'12px'}; ${isNext?'background:var(--crimson); color:var(--on-crimson,#fff); font-weight:800;':''}">${escapeHtml(short)}</span>`;
+      return `<span class="tag ${isNext?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; height:14px; padding:0 4px; box-sizing:border-box; font-size:${isLong?'8.5px':'10.5px'}; ${isNext?'background:var(--crimson); color:var(--on-crimson,#fff); font-weight:800;':''}">${escapeHtml(short)}</span>`;
     }).join('')}
   </div>`;
 }
+// 셔틀 화면은 폰에서 스크롤 없이 한 페이지에 들어가야 한다 — 알약 높이(14px)와 간격을 키우지 말 것.
 // 방학(계절학기) 시간표 표시: 안내문의 기간·운행 요일과 회차를 정규 표와 같은 모양으로 보여 준다.
 function shuttleSeasonListHtml(ss, hi){
   const today = fmtDateStr(new Date());
@@ -11311,21 +11371,21 @@ function shuttleSeasonListHtml(ss, hi){
   return `
     <div class="card" style="margin-top:8px;">
       <p style="font-size:12.5px; font-weight:800; margin:0; color:var(--text);">${escapeHtml(ss.label)}</p>
-      <div style="height:10px;"></div>
+      <div style="height:5px;"></div>
       <p style="font-size:12px; font-weight:700; margin:0 0 4px; color:var(--teal);">월~목 · 학교 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(wd,'school'), hi && hi.school && !hi.school.isSunday ? hi.school.time : null)}
-      <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--amber);">월~목 · 조치원역 뒤 출발</p>
+      <p style="font-size:12px; font-weight:700; margin:9px 0 3px; color:var(--amber);">월~목 · 조치원역 뒤 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(wd,'jochiwon'), hi && hi.mid && !hi.mid.isSunday ? hi.mid.time : null)}
-      ${osong.length ? `<p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--purple);">월~목 · 오송역</p>` : ''}
-      <div class="shuttle-osong" style="display:${osong.length ? 'grid' : 'none'}; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
+      ${osong.length ? `<p style="font-size:12px; font-weight:700; margin:9px 0 3px; color:var(--purple);">월~목 · 오송역</p>` : ''}
+      <div style="display:${osong.length ? 'grid' : 'none'}; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
         ${osong.map(x=>{ const soon = dueSoon && x.time===dueSoon; return `<span class="tag ${soon?'':'tag-dim'}" style="font-family:var(--font-mono); text-align:center; white-space:normal; line-height:1.3; ${soon?'background:var(--crimson); color:var(--on-crimson,#fff); font-weight:800;':''}">${escapeHtml(x.time)} <small>${escapeHtml(x.label)}</small></span>`; }).join('') || `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">정보가 없습니다.</p>`}
       </div>
-      <div style="border-top:1px solid var(--border); margin:16px 0;"></div>
+      <div style="border-top:1px solid var(--border); margin:9px 0;"></div>
       <p style="font-size:12px; font-weight:700; margin:0 0 4px; color:var(--teal);">일요일 · 학교 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(sun,'school'), hi && hi.school && hi.school.isSunday ? hi.school.time : null)}
-      <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--amber);">일요일 · 조치원역 뒤 출발</p>
+      <p style="font-size:12px; font-weight:700; margin:9px 0 3px; color:var(--amber);">일요일 · 조치원역 뒤 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(sun,'station'), hi && hi.mid && hi.mid.isSunday ? hi.mid.time : null)}
-      <p style="font-size:10.5px; color:var(--text-faint); margin:14px 2px 0; line-height:1.6;">${ss.notes.map(n=>'※ '+escapeHtml(n)).join('<br>')}</p>
+      <p style="font-size:10.5px; color:var(--text-faint); margin:8px 2px 0; line-height:1.5;">${ss.notes.map(n=>'※ '+escapeHtml(n)).join('<br>')}</p>
     </div>`;
 }
 // 정규 / 방학 시간표 전환 — 처음엔 오늘 실제로 적용되는 쪽이 열려 있고, 눌러서 다른 쪽도 볼 수 있다.
@@ -11355,10 +11415,10 @@ function shuttleRegularListHtml(seasonNow){
   const hi = seasonNow ? { school:null, mid:null } : shuttleNextHighlights();
   const weekdayHtml = `      <p style="font-size:12px; font-weight:700; margin:0 0 4px; color:var(--teal);">평일 · 학교 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(weekdayRows,'school'), hi.school && !hi.school.isSunday ? hi.school.time : null)}
-      <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--amber);">평일 · 조치원역 뒤 출발</p>
+      <p style="font-size:12px; font-weight:700; margin:7px 0 2px; color:var(--amber);">평일 · 조치원역 뒤 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(weekdayRows,'jochiwon'), hi.mid && !hi.mid.isSunday ? hi.mid.time : null)}
-      <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--purple);">평일 · 오송역</p>
-      <div class="shuttle-osong" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
+      <p style="font-size:12px; font-weight:700; margin:7px 0 2px; color:var(--purple);">평일 · 오송역</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(8em, 1fr)); align-items:start; gap:6px;">
         ${(()=>{
           const osongEntries = shuttleOsongEntries(weekdayRows);
           const dueSoon = shuttleOsongDueSoonTime(osongEntries);
@@ -11368,21 +11428,21 @@ function shuttleRegularListHtml(seasonNow){
           }).join('') || `<p style="font-size:11.5px; color:var(--text-faint); margin:4px 0;">정보가 없습니다.</p>`;
         })()}
       </div>
-      <p style="font-size:10.5px; color:var(--text-faint); margin:6px 0 0; line-height:1.6;">※ 08:30 오송역 출발은 오송역 6번 출구에서 타고 조치원역을 경유해요.<br>18:10 학교 출발은 학술정보원 앞에서 타고 조치원역을 18:20에 경유해서 오송역까지 가요.</p>
-      ${wdFriExcluded.length ? `<p style="font-size:10.5px; color:var(--text-faint); margin:8px 0 0; line-height:1.6;">※ 금요일 운행 제외: ${wdFriExcluded.map(r=>escapeHtml(r.school||r.jochiwon||r.osong||('NO.'+r.no))).join(', ')}</p>` : ''}
+      <p style="font-size:10.5px; color:var(--text-faint); margin:4px 0 0; line-height:1.4;">※ 08:30 오송역 출발은 오송역 6번 출구에서 타고 조치원역을 경유해요.<br>18:10 학교 출발은 학술정보원 앞에서 타고 조치원역을 18:20에 경유해서 오송역까지 가요.</p>
+      ${wdFriExcluded.length ? `<p style="font-size:10.5px; color:var(--text-faint); margin:3px 0 0; line-height:1.4;">※ 금요일 운행 제외: ${wdFriExcluded.map(r=>escapeHtml(r.school||r.jochiwon||r.osong||('NO.'+r.no))).join(', ')}</p>` : ''}
 `;
   const sundayHtml = `      <p style="font-size:12px; font-weight:700; margin:0 0 4px; color:var(--teal);">일요일 · 학교 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(sundayRows,'school'), hi.school && hi.school.isSunday ? hi.school.time : null)}
-      <p style="font-size:12px; font-weight:700; margin:14px 0 4px; color:var(--amber);">일요일 · 조치원역 뒤 출발</p>
+      <p style="font-size:12px; font-weight:700; margin:7px 0 2px; color:var(--amber);">일요일 · 조치원역 뒤 출발</p>
       ${shuttleTimeListHtml(shuttlePointList(sundayRows,'station'), hi.mid && hi.mid.isSunday ? hi.mid.time : null)}
 `;
-  const noteHtml = `      <p style="font-size:10.5px; color:var(--text-faint); margin:14px 2px 0; line-height:1.6;">토요일과 공휴일은 운행하지 않아요(쉬는 구간의 마지막 날만 일요일 시간표로 운행). 방학 기간에는 다른 시간표가 적용될 수 있습니다.</p>`;
+  const noteHtml = `      <p style="font-size:10.5px; color:var(--text-faint); margin:5px 0 0; line-height:1.4;">토요일과 공휴일은 운행하지 않아요(쉬는 구간의 마지막 날만 일요일 시간표로 운행). 방학 기간에는 다른 시간표가 적용될 수 있습니다.</p>`;
   // 오늘 실제로 일요일 시간표로 도는 날이면 일요일 시간표를 위로 — 요일이 아니라 운행 규칙 기준이라
   // 연휴 마지막 날(월요일 등)엔 올라오고, 연휴 중간에 낀 일요일(미운행)엔 올라오지 않는다.
   const sundayFirst = shuttleRowsForDate(new Date()).type === 'sunday';
   return `
     <div class="card" style="margin-top:8px;">
-      ${sundayFirst ? sundayHtml + `<div style="border-top:1px solid var(--border); margin:16px 0;"></div>` + weekdayHtml : weekdayHtml + `<div style="border-top:1px solid var(--border); margin:16px 0;"></div>` + sundayHtml}
+      ${sundayFirst ? sundayHtml + `<div style="border-top:1px solid var(--border); margin:7px 0;"></div>` + weekdayHtml : weekdayHtml + `<div style="border-top:1px solid var(--border); margin:7px 0;"></div>` + sundayHtml}
       ${noteHtml}
     </div>`;
 }
@@ -12133,6 +12193,12 @@ function fitFoodFrame(){
   f.style.height = Math.max(240, Math.floor((Math.min(navTop, vh) - top) / z)) + 'px';
 }
 if(!window.__foodFitBound){
+  window.addEventListener('message', (e)=>{
+    const f = document.getElementById('food-frame');
+    if(!f || e.source !== f.contentWindow || e.origin !== location.origin || !e.data || e.data.type !== 'food-open-shuttle') return;
+    if(!state.user) return;
+    state.view = 'info'; state.infoTab = 'shuttle'; renderShell(); window.scrollTo(0, 0);
+  });
   window.__foodFitBound = true;
   window.addEventListener('resize', ()=>setTimeout(fitFoodFrame, 50));
   if(window.visualViewport) window.visualViewport.addEventListener('resize', ()=>setTimeout(fitFoodFrame, 50));
@@ -12922,7 +12988,7 @@ function renderPollItemInner(p, inPost){
       <form id="poll-vote-form">
         <input type="hidden" name="pollId" value="${p.id}">
         ${p.options.map((opt,i)=>`
-          <label style="display:flex; align-items:center; gap:9px; padding:7px 0; font-size:11.5px; cursor:pointer;">
+          <label style="display:flex; align-items:center; gap:9px; padding:5px 0; font-size:12px; cursor:pointer;">
             <span class="poll-check"><input type="${inputType}" name="opt" value="${i}" ${pre.includes(i)?'checked':''}><span class="box"></span></span>
             ${escapeHtml(opt)}
           </label>`).join('')}

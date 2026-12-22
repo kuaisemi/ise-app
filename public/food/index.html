@@ -384,7 +384,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261221w'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261222a'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -909,7 +909,7 @@ function openSheet(b){ document.body.classList.add('sheeton'); rstack.classList.
     `<li style="--c:${COL[s.cat]}"><div class="bd"><div class="hd2"><span class="n">${esc(s.name)}</span><span class="cat" style="color:${TXT[s.cat]||'var(--f-dim)'};background:${COL[s.cat]}1f">${PK_LABEL[s.cat]||s.cat}</span>${rvBadge(s.id)}</div>
 <div class="row2 cl">${IC_CLOCK}<span>${s.hours?esc(s.hours):'영업시간 정보 없음'}${s.memo?`<em>${esc(s.memo)}</em>`:''}</span></div>
 ${s.addr&&!CAMPUS_ADDR.test(shortAddr(s.addr))?`<div class="row2 ex">${IC_PIN}<span>${esc(shortAddr(s.addr))}</span></div>`:''}${s.menu?`<div class="row2 cl">${IC_MENU}<span>${esc(s.menu)}</span></div>`:''}${rvText(s.id)}
-<div class="acts">${actsHtml(s)}</div></div></li>`).join('')+'<li class="addhere"><button id="addHere">＋ 이 건물에 가게 추가</button></li>';
+<div class="acts">${actsHtml(s)}</div></div></li>`).join('')+(vl.every(x=>x.cat==='셔틀')?'':'<li class="addhere"><button id="addHere">＋ 이 건물에 가게 추가</button></li>');   // 길가 정류장에는 가게를 추가할 수 없다
   document.getElementById('sheet').classList.add('open');
 }
 const PIN_SVG='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>';
@@ -1133,6 +1133,7 @@ $('rvOk').onclick=()=>{ if(!rvStar){ toast('별점을 골라 주세요'); return
   rvSetStar(0); $('rvX').value=''; rvList(); if(sheetB&&$('sheet').classList.contains('open')) openSheet(sheetB); toast('리뷰를 남겼어요') };
 // ===== 가게 버튼 (리뷰 · 가봤어요 · 지도앱 · 더보기) =====
 const IC={
+  time:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.4"/></svg>',
   map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>',
@@ -1140,6 +1141,7 @@ const IC={
 function actsHtml(s){ const st=rvStat(s.id), id=esc(s.id), noMap=s.cat==='교내'||s.cat==='프린터'||s.cat==='셔틀', plain=s.cat==='프린터'||s.cat==='셔틀';   // 프린터·셔틀은 리뷰·가봤어요 없음
   return (plain?'':`<button class="act rvb" data-a="rv" data-id="${id}">${IC.star}<span>${st?st.avg.toFixed(1):'리뷰'}</span></button>`+
     `<button class="act${VIS[s.id]?' on':''}" data-a="vis" data-id="${id}">${IC.check}<span>가봤어요</span></button>`)+
+    (s.cat==='셔틀'&&window.parent!==window?`<button class="act" data-a="shuttle" data-id="${id}">${IC.time}<span>시간표</span></button>`:'')+
     (noMap?'':`<button class="act" data-a="map" data-id="${id}">${IC.map}<span>지도앱</span></button>`)+
     `<button class="act" data-a="more" data-id="${id}">${IC.more}<span>더보기</span></button>` }
 function closePop(){ $('pop').classList.remove('show') }
@@ -1152,6 +1154,7 @@ function openSugFor(sh){ sugShop=sh; $('sgT').textContent=sh.name+' 정보 수�
 document.getElementById('shL').addEventListener('click',e=>{ const b=e.target.closest('.act'); if(!b) return; const sh=findShop(b.dataset.id); if(!sh) return;
   const a=b.dataset.a;
   if(a==='rv') openReview(sh.id);
+  else if(a==='shuttle') window.parent.postMessage({type:'food-open-shuttle'},location.origin);   // 앱이 셔틀버스 시간표 탭을 연다
   else if(a==='vis'){ toggleVisited(sh.id); openSheet(sheetB) }
   else if(a==='map'){ const items=[]; if(/^https:\/\/place\.map\.kakao\.com\//.test(sh.url)) items.push({t:'카카오맵에서 보기',ic:'<span class="ic" style="background:#FEE500;color:#191919">K</span>',fn:()=>open(sh.url,'_blank','noopener')});
     items.push({t:'네이버 지도에서 찾기',ic:'<span class="ic" style="background:#03C75A;color:#fff">N</span>',fn:()=>open('https://map.naver.com/p/search/'+encodeURIComponent(sh.name+' 조치원'),'_blank','noopener')}); openPop(b,items) }

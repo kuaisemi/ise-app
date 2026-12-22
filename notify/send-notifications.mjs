@@ -544,7 +544,7 @@ async function main() {
     if (prefs.friendRequest !== false) friendRequestOkUids.add(docSnap.id);
     const mealOff = inVacation && !prefs.mealVacation;
     mealPrefsByUid.set(docSnap.id, {
-      jinri: !mealOff && !!prefs.mealJinri,
+      jinri: !inVacation && !!prefs.mealJinri, // 진리관은 방학 동안 운영하지 않는다
       mirae: !mealOff && !!prefs.mealMirae,
       breakfast: !mealOff && !!prefs.mealBreakfast,
       lunch: !mealOff && !!prefs.mealLunch,
