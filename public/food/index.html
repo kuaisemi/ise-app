@@ -144,6 +144,19 @@ body.shown #map{visibility:visible}
 #ibL{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 #ibL li{border:1px solid var(--f-border);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--f-dim)}
 #ibL li b{color:var(--f-text)}
+#addm .row svg{width:17px;height:17px;margin-right:4px;flex:none}
+#shL li.addhere button{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+#shL li.addhere svg{width:17px;height:17px}
+#addm .manual{display:none;flex-direction:column;gap:10px}
+#addm.man .manual{display:flex}
+#addm.man .lk,#addm.man #adGot,#addm.man #adMan,#addm:not(.man) #adHere,#addm:not(.man) #adPin,#adGot:empty{display:none}
+#ibL .q{display:flex;flex-direction:column;gap:6px}
+#ibL .q label{gap:2px;font-size:11.5px}
+#ibL .q input,#ibL .q select{padding:7px 10px;font-size:13px;border-radius:10px}
+#ibL .q .bs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#ibL .q button,#ibL .un{min-height:36px;border:1px solid var(--f-border);border-radius:10px;background:var(--f-surface2);color:var(--f-text);font:inherit;font-weight:700}
+#ibL .q button.pri{background:var(--f-accent);color:#fff;border-color:transparent}
+#ibL a{color:var(--f-accent-text);font-weight:700}
 #ibL li .t{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:6px;color:#fff}
 .fab.pick{bottom:194px;background:var(--f-surface);color:#e8590c;border:1.5px solid #e8590c}
 .modal label.ck{flex-direction:row;align-items:center;gap:6px}
@@ -333,7 +346,7 @@ html,body{overscroll-behavior:none}
     <div id="topbar"><div id="trow"><div id="sbox"><button id="qBtn" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button><input id="q" type="search" placeholder="가게·메뉴 검색" autocomplete="off"><button id="qBack" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ul id="results"></ul><div class="chips" id="chips"></div></div><div class="chips sub" id="subchips"></div><span id="count" hidden></span></div>
     <button id="north" type="button" title="북쪽을 위로" aria-label="지도 방향 원래대로"><svg viewBox="0 0 24 24"><path d="M12 2.5L16 12H8z" fill="#e03131"/><path d="M12 21.5L8 12h8z" fill="currentColor" opacity=".45"/></svg></button>
     <div id="scale"></div>
-    <div id="rstack"><div id="dial"><div class="di"><span class="dl">제안함</span><button id="inboxBtn" class="rb" title="제안함"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/></svg><b id="inboxN"></b></button></div><div class="di"><span class="dl">가게 추가</span><button id="addBtn" class="rb" title="가게 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><path d="M12 6.5v5M9.5 9h5"/></svg></button></div><div class="di"><span class="dl">뭐 먹지?</span><button id="pickBtn" class="rb" title="뭐 먹지?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg></button></div></div><button id="fabMain" class="rb main" aria-label="더보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><i id="fabDot"></i></button></div>
+    <div id="rstack"><div id="dial"><div class="di"><span class="dl">제안함</span><button id="inboxBtn" class="rb" title="제안함"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/></svg><b id="inboxN"></b></button></div><div class="di"><span class="dl">가게 추가</span><button id="addBtn" class="rb" title="가게 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 4h14.8l1.6 5.2a2.9 2.9 0 0 1-3 2.8 3 3 0 0 1-3-2.6 3 3 0 0 1-6 0A3 3 0 0 1 6 12a2.9 2.9 0 0 1-3-2.8z"/><path d="M4.8 12v6.2A1.8 1.8 0 0 0 6.6 20H12"/><path d="M19.2 12v1"/><path d="M18 15.5v6M15 18.5h6"/></svg></button></div><div class="di"><span class="dl">뭐 먹지?</span><button id="pickBtn" class="rb" title="뭐 먹지?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg></button></div></div><button id="fabMain" class="rb main" aria-label="더보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><i id="fabDot"></i></button></div>
     <div id="placebar">가게가 있는 건물을 눌러 주세요 (건물 가운데에 꽂혀요) <button id="pbOk">이 건물로</button><button id="pbNo">취소</button></div>
     <div id="zoom"><button id="themeBtn" type="button"></button><button id="locBtn" title="내 위치">◎</button><button id="zin">+</button><button id="zout">−</button></div>
     <div id="attr">지도 © OpenStreetMap contributors</div>
@@ -346,8 +359,11 @@ html,body{overscroll-behavior:none}
   <label>그 밖에 (메뉴, 위치, 이름 등)<textarea id="sgM" rows="3"></textarea></label>
   <label class="ck"><input type="checkbox" id="sgX"> 문을 닫았어요 (폐업·이전)</label>
   <div class="row"><button id="sgNo">취소</button><button id="sgOk" class="pri">제안 보내기</button></div>
-  <p class="note">지금은 제안이 이 기기에만 저장돼요. 학생회로 보내는 기능은 곧 생겨요.</p></div></div>
+  <p class="note">학생회가 확인한 뒤 지도에 반영돼요. 하루쯤 걸려요.</p></div></div>
 <div id="addm" class="modal"><div class="box"><b id="adT">가게 추가</b>
+  <label class="lk">네이버 지도 링크<textarea id="adP" rows="2" placeholder="네이버 지도에서 가게를 열고 공유 → 링크를 복사해 붙여넣으세요"></textarea></label>
+  <p class="pos" id="adGot"></p>
+  <div class="manual">
   <label>가게 이름<input type="text" id="adN" placeholder="예: 조치원 순대국"></label>
   <label>종류<select id="adC"></select></label>
   <label>도로명 주소<input type="text" id="adA" placeholder="예: 세종로 2511, 또는 건물 이름" autocomplete="off"></label>
@@ -355,15 +371,16 @@ html,body{overscroll-behavior:none}
   <label>층·자세한 위치 (선택)<input type="text" id="adF" placeholder="예: 2층, 학생회관 1층"></label>
   <label>영업시간 (선택)<input type="text" id="adH" placeholder="예: 매일 11:00~21:00"></label>
   <p class="pos" id="adPos"></p>
-  <div class="row"><button id="adNo">취소</button><button id="adHere">내 위치로</button><button id="adPin">건물 선택</button><button id="adOk" class="pri">제안 보내기</button></div>
-  <p class="note">지금은 제안이 이 기기에만 저장돼요. 학생회로 보내는 기능은 곧 생겨요.</p></div></div>
+  </div>
+  <div class="row"><button id="adNo">취소</button><button id="adMan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l.9-4L15.9 5a2.05 2.05 0 0 1 2.9 0l.2.2a2.05 2.05 0 0 1 0 2.9L8.5 18.6z"/><path d="M14 7l3 3"/><path d="M13.5 19.8h6"/></svg>직접 입력</button><button id="adHere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7"/></svg>내 위치로</button><button id="adPin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20.5V5.3A1.8 1.8 0 0 1 6.8 3.5h6.4A1.8 1.8 0 0 1 15 5.3v15.2"/><path d="M15 10h2.7a1.8 1.8 0 0 1 1.8 1.8v8.7"/><path d="M3 20.5h18"/><path d="M8.5 7.8h3M8.5 11.6h3"/><path d="M8.8 20.5v-4.6h2.4v4.6"/></svg>건물 선택</button><button id="adOk" class="pri">제안 보내기</button></div>
+  <p class="note">학생회가 확인한 뒤 지도에 반영돼요. 하루쯤 걸려요.</p></div></div>
 <div id="delm" class="modal"><div class="box"><b id="dlT"></b>
   <label>이유<select id="dlR"><option>폐업했어요</option><option>다른 곳으로 옮겼어요</option><option>같은 가게가 두 번 있어요</option><option>가게가 아니에요 / 잘못된 정보</option></select></label>
   <label>덧붙일 말 (선택)<textarea id="dlM" rows="2" placeholder="예: 11월에 문 닫음, 2층으로 이전"></textarea></label>
   <div class="row"><button id="dlNo">취소</button><button id="dlOk" class="pri">요청 보내기</button></div>
   <p class="note">관리자가 확인한 뒤 지도에서 빠져요.</p></div></div>
-<div id="inbox" class="modal"><div class="box"><b>내가 보낸 제안</b><ul id="ibL"></ul>
-  <div class="row"><button id="ibClr">모두 지우기</button><button id="ibExp">파일로 내보내기</button><button id="ibNo" class="pri">닫기</button></div>
+<div id="inbox" class="modal"><div class="box"><b id="ibT">내가 보낸 제안</b><ul id="ibL"></ul>
+  <div class="row"><button id="ibClr">내 기록 지우기</button><button id="ibNo" class="pri">닫기</button></div>
   <p class="note">지금은 이 기기에만 저장돼요. 학생회로 보내는 기능은 곧 생겨요.</p></div></div>
 <div id="pick" class="modal"><div class="box"><b>🎲 뭐 먹지? <small id="pkStat" style="font-weight:600;color:#2f9e44;margin-left:6px"></small></b>
   <div class="seg" id="pkWhen"><button data-v="lunch" class="on">점심</button><button data-v="dinner">저녁</button><button data-v="now">지금</button></div>
@@ -393,7 +410,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261222c'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261222d'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -436,8 +453,10 @@ const showMenu=(name,cat)=>cat!=='편의점'&&!CHAIN.test(name);
 const cleanMenu=(m)=>m.replace(/\s*[\(\[]\s*\d+(?:\.\d+)?\s*(?:g|kg|ml|mL|l|L|cc|그램|인분)\s*[\)\]]/g,'').replace(/\s+\d+(?:\.\d+)?\s*(?:g|kg|ml)(?=\s|$)/gi,'').replace(/\s*(변동\s*가격|시가).*$/,'').replace(/\s*[\d,]+\s*원.*$/,'').replace(/\s*가격\s*없음.*$/,'').replace(/\s*~?\s*[\d,]+\s*$/,'').trim();
 let csvText='';
 const HID_KEY='food-hidden'; let HID=JSON.parse(localStorage.getItem(HID_KEY)||'{}');   // 내 화면에서만 숨긴 가게 {id:이름}
+// 학생회가 승인한 변경(앱이 shared/foodPatch에서 읽어 넘겨준다). 지난번 것을 기억해 두었다가 처음부터 입혀서 그린다.
+const PATCH_KEY='food-patch'; let PATCH=[]; try{ PATCH=JSON.parse(localStorage.getItem(PATCH_KEY)||'[]')||[] }catch(_){}
 async function load(text){
-  csvText=text; const rows=parseCSV(text), shops=[];
+  csvText=text; const rows=parseCSV(text), shops=[], pm=new Map(PATCH.map(p=>[p.id,p]));
   for(const r of rows){
     const lat=+r['위도'], lon=+r['경도']; if(!lat||!lon) continue;
     if(r['영업 상태']==='폐업'||r['영업 상태']==='숨김') continue;
@@ -446,6 +465,13 @@ async function load(text){
     shops.push({id:r['OSM 번호']||('no-'+r['번호']), name, short:r['이름(핀에 표시)'], cat:normCat(r['종류'],name), hours:(r['영업시간']&&r['영업시간']!=='없음')?r['영업시간']:'', memo:r['영업시간 메모']||'', menu:showMenu(name,normCat(r['종류'],name))?(r['메뉴']||'').split(' / ').map(cleanMenu).filter(x=>x&&x!=='없음').slice(0,3).join(' · '):'', url:r['출처 URL']||'', addr:r['도로명 주소']||'', pinFix:/핀고정/.test(r['비고']||''), own:/독립핀/.test(r['비고']||''),
       x:(lon-B.W)/(B.E-B.W)*MW, y:(B.N-lat)/(B.N-B.S)*MH});
   }
+  for(let i=shops.length-1;i>=0;i--){ const s=shops[i], p=pm.get(s.id); if(!p) continue;
+    if(p.op==='hide'){ shops.splice(i,1); continue }
+    if(p.name&&p.name!==s.name){ s.name=p.name; s.short=p.name }
+    if(CATS.includes(p.cat)) s.cat=p.cat;
+    if(p.hours!==undefined) s.hours=p.hours; if(p.memo!==undefined) s.memo=p.memo }
+  for(const p of PATCH){ if(p.op!=='add'||HID[p.id]||!p.name||!CATS.includes(p.cat)||!(p.lat>B.S&&p.lat<B.N&&p.lon>B.W&&p.lon<B.E)) continue;
+    shops.push({id:p.id,name:p.name,short:p.name,cat:p.cat,hours:p.hours||'',memo:p.memo||'',menu:'',url:p.link||'',addr:p.addr||'',pinFix:false,own:false,x:(p.lon-B.W)/(B.E-B.W)*MW,y:(B.N-p.lat)/(B.N-B.S)*MH}) }
   // 지도의 건물 윤곽(폴리곤) 안에 들어가는 가게끼리 한 건물로 묶는다
   const polys=await loadPolys(); bldPolys=polys;
   const g={}, rest=[], pg={}; // pg: 윤곽번호 -> 가게들
@@ -951,7 +977,7 @@ function openSheet(b){ document.body.classList.add('sheeton'); rstack.classList.
     `<li style="--c:${COL[s.cat]}"><div class="bd"><div class="hd2"><span class="n">${esc(s.name)}</span><span class="cat" style="color:${TXT[s.cat]||'var(--f-dim)'};background:${COL[s.cat]}1f">${PK_LABEL[s.cat]||s.cat}</span>${rvBadge(s.id)}</div>
 <div class="row2 cl">${IC_CLOCK}<span>${s.hours?esc(s.hours):'영업시간 정보 없음'}${s.memo?`<em>${esc(s.memo)}</em>`:''}</span></div>
 ${s.addr&&!CAMPUS_ADDR.test(shortAddr(s.addr))?`<div class="row2 ex">${IC_PIN}<span>${esc(shortAddr(s.addr))}</span></div>`:''}${s.menu?`<div class="row2 cl">${IC_MENU}<span>${esc(s.menu)}</span></div>`:''}${rvText(s.id)}
-<div class="acts">${actsHtml(s)}</div></div></li>`).join('')+(vl.every(x=>x.cat==='셔틀')?'':'<li class="addhere"><button id="addHere">＋ 이 건물에 가게 추가</button></li>');   // 길가 정류장에는 가게를 추가할 수 없다
+<div class="acts">${actsHtml(s)}</div></div></li>`).join('')+(vl.every(x=>x.cat==='셔틀')?'':'<li class="addhere"><button id="addHere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 4h14.8l1.6 5.2a2.9 2.9 0 0 1-3 2.8 3 3 0 0 1-3-2.6 3 3 0 0 1-6 0A3 3 0 0 1 6 12a2.9 2.9 0 0 1-3-2.8z"/><path d="M4.8 12v6.2A1.8 1.8 0 0 0 6.6 20H12"/><path d="M19.2 12v1"/><path d="M18 15.5v6M15 18.5h6"/></svg>이 건물에 가게 추가</button></li>');   // 길가 정류장에는 가게를 추가할 수 없다
   document.getElementById('sheet').classList.add('open');
 }
 const PIN_SVG='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>';
@@ -967,24 +993,53 @@ document.getElementById('sgOk').onclick=()=>{
   const v={type:'edit',id:sugShop.id,name:sugShop.name,hours:document.getElementById('sgH').value.trim(),closedDays:document.getElementById('sgC').value.trim(),
     memo:document.getElementById('sgM').value.trim(),closedShop:document.getElementById('sgX').checked,before:sugShop.hours||'',at:new Date().toISOString()};
   if(!v.closedShop&&!v.memo&&!v.closedDays&&v.hours===v.before){ toast('바뀐 내용이 없어요'); return }
-  const all=JSON.parse(localStorage.getItem('food-suggestions')||'[]'); all.push(v); localStorage.setItem('food-suggestions',JSON.stringify(all)); updInbox();
-  document.getElementById('sug').classList.remove('show'); toast('제안을 저장했어요. 고마워요!') };
+  sugSave(v); document.getElementById('sug').classList.remove('show') };
 // ===== 가게 추가 / 이 자리에 추가 / 폐업·삭제 요청 / 제안함 =====
 const $=id=>document.getElementById(id);
 let addrIdx=[], draft=null, placing=false, tempPin=null, hiPoly=null, delShop=null;
 fetch('map/addr.json?v='+MAPV).then(r=>r.json()).then(d=>{addrIdx=d.a}).catch(()=>{});
 const sugAll=()=>JSON.parse(localStorage.getItem('food-suggestions')||'[]');
-function sugSave(v){ const all=sugAll(); all.push({...v,at:new Date().toISOString()}); localStorage.setItem('food-suggestions',JSON.stringify(all)); updInbox() }
-function updInbox(){ const n=sugAll().length; $('inboxN').textContent=n||''; $('fabDot').classList.toggle('on',n>0) }
+const sugPut=a=>{ localStorage.setItem('food-suggestions',JSON.stringify(a.slice(-50))); updInbox() };   // 내가 보낸 기록(이 기기에만)
+function sugSave(v){ v={...v,at:new Date().toISOString(),rid:Date.now()+'-'+Math.random().toString(36).slice(2,7)}; sugPut([...sugAll(),v]); sugSend(v) }
+// 앱에 넘기면 앱이 서버로 보낸다. 답이 오면 '보냄'으로 표시하고, 못 보낸 것은 제안함에서 다시 보낼 수 있다.
+function sugSend(v){ if(window.parent===window){ toast('앱 안에서만 보낼 수 있어요'); return }
+  const c=(s,n)=>s?String(s).slice(0,n):'';
+  window.parent.postMessage({type:'food-suggest',rid:v.rid,v:{type:v.type,shopId:v.id,name:c(v.name,60),cat:v.cat,addr:c(v.addr,100),floor:c(v.floor,60),hours:c(v.type==='edit'&&v.hours===v.before?'':v.hours,200),closedDays:c(v.closedDays,100),memo:c(v.memo,500),reason:c(v.reason,60),closedShop:v.closedShop||undefined,link:c(v.link,200),lat:v.lat,lon:v.lon}},location.origin) }
+let COUNCIL=false, INBOX=[];
+addEventListener('message',async e=>{ if(e.source!==window.parent||e.origin!==location.origin||!e.data) return; const d=e.data;
+  if(d.type==='food-sent'){ if(d.ok) sugPut(sugAll().map(v=>v.rid===d.rid?{...v,sent:1}:v));
+    toast(d.ok?'제안을 보냈어요. 고마워요!':d.err==='full'?'보낸 제안이 많아요. 내일 다시 보내 주세요':d.err==='login'?'로그인한 뒤에 보낼 수 있어요':'보내지 못했어요. 제안함에서 다시 보낼 수 있어요',2600);
+    if($('inbox').classList.contains('show')) openInbox(); return }
+  if(d.type!=='food-data') return;
+  COUNCIL=!!d.council; INBOX=d.inbox||[]; updInbox();
+  const j=JSON.stringify(d.patch||[]); if(j!==JSON.stringify(PATCH)){ PATCH=d.patch||[]; localStorage.setItem(PATCH_KEY,j); if(csvText){ if(draft||$('sheet').classList.contains('open')) patchLate=true; else await reloadShops() } }
+  if(d.decided!==undefined) toast(d.decided?'처리했어요':'저장하지 못했어요. 다시 해 주세요');
+  if($('inbox').classList.contains('show')&&d.decided!==undefined) openInbox() });
+let patchLate=false;   // 가게를 보고 있거나 추가하는 중이면 화면이 갑자기 바뀌지 않게, 닫은 뒤에 반영한다
+setInterval(()=>{ if(patchLate&&!draft&&!$('sheet').classList.contains('open')){ patchLate=false; reloadShops() } },1500);
+// 지도 앱에서 공유한 글 → 이름·주소·링크. 네이버·카카오 서버에는 접속하지 않고 붙여넣은 글자만 읽는다.
+const LINK_RE=/https?:\/\/(?:naver\.me|map\.naver\.com|m\.place\.naver\.com|kko\.to|kko\.kakao\.com|place\.map\.kakao\.com|map\.kakao\.com)\/[^\s"'<>]*/;
+function parseShare(t){ const link=(t.match(LINK_RE)||[''])[0].slice(0,200);
+  const rest=t.replace(/https?:\/\/\S+/g,'\n').replace(/\[[^\]\n]*(?:네이버|카카오)[^\]\n]*\]/g,'\n').split('\n').map(x=>x.trim()).filter(Boolean);
+  const rd=/([가-힣]+[가-힣0-9]*(?:로|길))\s*(\d+(?:-\d+)?)(?![\d가-힣])/, ai=rest.findIndex(x=>rd.test(x)&&/(세종|조치원|연서|읍|면|시)/.test(x)), m=ai>=0?rest[ai].match(rd):null;
+  const name=rest.find((x,i)=>i!==ai&&!/^(\d{2,4}-|세종|주소|전화)/.test(x))||'';
+  return {link,name:name.slice(0,60),road:m?m[1]+' '+m[2]:'',floor:m?rest[ai].slice(m.index+m[0].length).replace(/^[\s,]+/,'').slice(0,60):''} }
+const goManual=()=>{ $('addm').classList.add('man'); $('adN').focus() };   // 링크 없이 이름·자리를 직접 적기
+$('adMan').onclick=goManual;
+$('adP').addEventListener('input',()=>{ if(!draft) return; const p=parseShare($('adP').value); draft.link=p.link;
+  $('adN').value=p.name; if(p.floor) $('adF').value=p.floor;
+  if(p.road){ $('adA').value=p.road; $('adA').dispatchEvent(new Event('input')); const i=addrIdx.findIndex(a=>a.a===p.road); if(i>=0) $('adL').querySelector(`li[data-i="${i}"]`)?.click() }
+  $('adGot').textContent=/naver/.test(p.link)?(p.name?p.name+' · ':'')+'이름, 주소, 영업시간은 하루 안에 자동으로 채워져요':p.name&&p.road?p.name+' · '+p.road:p.link?'카카오맵 링크는 자동으로 읽을 수 없어요. 네이버 지도 링크를 넣거나 직접 입력해 주세요':'' });
+function updInbox(){ const n=COUNCIL?INBOX.length:sugAll().filter(v=>!v.sent).length; $('inboxN').textContent=n||''; $('fabDot').classList.toggle('on',n>0) }
 const toLL=(x,y)=>({lat:+(B.N-y/MH*(B.N-B.S)).toFixed(6),lon:+(B.W+x/MW*(B.E-B.W)).toFixed(6)});
 const polyAt=(x,y)=>{ const i=findPoly(bldPolys,x,y); return i>=0?bldPolys[i]:null };   // 건물 안이거나 윤곽에서 7m 이내
 $('adC').innerHTML=CATS.filter(c=>c!=='프린터'&&c!=='셔틀').map(c=>`<option>${c}</option>`).join('');
 function openAdd(pre){
   draft={name:'',cat:'한식',addr:'',floor:'',hours:'',x:null,y:null,bx:null,by:null,...pre};
   $('adT').textContent=pre&&pre.here?'이 자리에 가게 추가':'가게 추가';
-  $('adN').value=draft.name; $('adC').value=draft.cat; $('adA').value=draft.addr; $('adF').value=draft.floor; $('adH').value=draft.hours; $('adL').innerHTML='';
+  $('adN').value=draft.name; $('adC').value=draft.cat; $('adA').value=draft.addr; $('adF').value=draft.floor; $('adH').value=draft.hours; $('adL').innerHTML=''; $('adP').value=''; $('adGot').textContent=''; $('addm').classList.remove('man');
   hiPoly=draft.x!=null?polyAt(draft.x,draft.y):null; tempPin=draft.x!=null?{x:draft.x,y:draft.y}:null; renderPos(); $('addm').classList.add('show'); scheduleDraw() }
-function renderPos(){ $('adPos').textContent = draft.x!=null ? '📍 자리를 정했어요 — 지도에 파란 핀으로 보여요' : draft.bx!=null ? '주소의 건물을 찾았어요. "지도에서 자리 정하기"로 정확한 자리를 꽂을 수 있어요' : '주소를 고르거나 지도에서 자리를 정해 주세요' }
+function renderPos(){ $('adPos').textContent = draft.x!=null ? '자리를 정했어요 — 지도에 파란 핀으로 보여요' : draft.bx!=null ? '주소의 건물을 찾았어요. "건물 선택"으로 정확한 자리를 꽂을 수 있어요' : '주소를 고르거나 지도에서 자리를 정해 주세요' }
 function closeAdd(){ $('addm').classList.remove('show'); placing=false; document.body.classList.remove('placing'); $('placebar').classList.remove('show'); tempPin=null; hiPoly=null; draft=null; scheduleDraw() }
 $('addBtn').onclick=()=>{ closeSheet(); openAdd() };
 $('adNo').onclick=closeAdd;
@@ -1010,11 +1065,14 @@ $('adHere').onclick=async()=>{ const p=await locate(); if(!p) return; const q=po
   tempPin={x:draft.x,y:draft.y}; renderPos(); flyTo(draft.x,draft.y,Math.max(view.s,sOf(6)),500); toast(q?'지금 있는 건물에 핀을 꽂았어요':'지금 있는 자리에 핀을 꽂았어요') };
 $('pbOk').onclick=()=>{ if(!tempPin){ toast('건물을 눌러 핀을 꽂아 주세요'); return } draft.x=tempPin.x; draft.y=tempPin.y; placing=false; document.body.classList.remove('placing'); $('placebar').classList.remove('show'); renderPos(); $('addm').classList.add('show') };
 $('pbNo').onclick=()=>{ placing=false; document.body.classList.remove('placing'); $('placebar').classList.remove('show'); tempPin=draft.x!=null?{x:draft.x,y:draft.y}:null; $('addm').classList.add('show'); scheduleDraw() };
-$('adOk').onclick=()=>{ draft.name=$('adN').value.trim(); draft.cat=$('adC').value; draft.floor=$('adF').value.trim(); draft.hours=$('adH').value.trim();
-  if(!draft.name){ toast('가게 이름을 적어 주세요'); return }
-  const x=draft.x??draft.bx, y=draft.y??draft.by; if(x==null){ toast('주소를 고르거나 지도에서 자리를 정해 주세요'); return }
-  sugSave({type:'add',name:draft.name,cat:draft.cat,addr:draft.addr,floor:draft.floor,hours:draft.hours,...toLL(x,y),pinPlaced:draft.x!=null,joinWith:draft.joinWith||null});
-  closeAdd(); toast('가게 추가 제안을 보냈어요. 승인되면 지도에 나타나요') };
+$('adOk').onclick=()=>{ const man=$('addm').classList.contains('man'); if(man) draft.link='';
+  if(!man&&!/naver/.test(draft.link||'')&&!($('adN').value.trim()&&(draft.x??draft.bx)!=null)){ if($('adP').value.trim()) goManual(); toast($('adP').value.trim()?'가게 이름과 자리를 직접 적어 주세요':'링크를 붙여넣거나 직접 입력을 눌러 주세요',2400); return }
+  draft.name=$('adN').value.trim(); draft.cat=$('adC').value; draft.floor=$('adF').value.trim(); draft.hours=$('adH').value.trim();
+  const auto=/naver/.test(draft.link||'');   // 네이버 링크가 있으면 서버가 이름·자리를 채운다
+  if(!draft.name){ if(!auto){ toast('가게 이름을 적어 주세요'); return } draft.name='네이버 링크로 보낸 가게' }
+  const x=draft.x??draft.bx, y=draft.y??draft.by; if(x==null&&!auto){ toast('주소를 고르거나 지도에서 자리를 정해 주세요'); return }
+  sugSave({type:'add',name:draft.name,cat:draft.cat,addr:draft.addr,floor:draft.floor,hours:draft.hours,...(x==null?{}:toLL(x,y)),link:draft.link||''});
+  closeAdd() };
 // 기존 핀에 추가 / 폐업·삭제 요청 (시트 안 버튼)
 document.getElementById('shL').addEventListener('click',e=>{
   if(e.target.closest('#addHere')&&sheetB){ const b=sheetB, f=b.list.find(s=>s.addr)||b.list[0], x=b.x??f.x, y=b.y??f.y;
@@ -1024,23 +1082,49 @@ document.getElementById('shL').addEventListener('click',e=>{
   const d=e.target.closest('.dbtn'); if(!d) return; delShop=findShop(d.dataset.del); if(!delShop) return;
   $('dlT').textContent=delShop.name+' — 폐업·삭제 요청'; $('dlM').value=''; $('dlR').selectedIndex=0; $('delm').classList.add('show') });
 $('dlNo').onclick=()=>$('delm').classList.remove('show');
-$('dlOk').onclick=()=>{ sugSave({type:'remove',id:delShop.id,name:delShop.name,reason:$('dlR').value,memo:$('dlM').value.trim()}); $('delm').classList.remove('show'); toast('요청을 보냈어요. 확인 후 지도에서 빠져요') };
+$('dlOk').onclick=()=>{ sugSave({type:'remove',id:delShop.id,name:delShop.name,reason:$('dlR').value,memo:$('dlM').value.trim()}); $('delm').classList.remove('show') };
 // 제안함
 const TLAB={add:['추가','#1f6feb'],edit:['수정','#f08c00'],remove:['삭제','#c92a2a']};
 async function reloadShops(){ const v={tx:view.tx,ty:view.ty,s:view.s}; closeSheet(); await load(csvText); Object.assign(view,v); apply() }
 function hideShop(sh){ HID[sh.id]=sh.name; localStorage.setItem(HID_KEY,JSON.stringify(HID)); toast('이 가게를 내 화면에서 숨겼어요. 제안함에서 다시 보이게 할 수 있어요'); reloadShops() }
 function unhideShop(id){ delete HID[id]; localStorage.setItem(HID_KEY,JSON.stringify(HID)); reloadShops().then(openInbox) }
-function openInbox(){ const all=sugAll().slice().reverse();
-  $('ibL').innerHTML=all.length?all.map(v=>{ const [t,c]=TLAB[v.type||'edit']||['기타','#868e96'];
+// 학생회: 제안을 보고 필요하면 고친 뒤 반영하거나 지운다. 하루 한 번 모인 것만 보인다.
+// 서버가 네이버 링크에서 읽은 값(found)을 학생이 적은 값보다 먼저 쓴다. 메모·영업시간은 학생이 적었으면 그대로 둔다.
+function filled(v){ const f=v.found; if(!f||v.type!=='add') return v; return {...v,name:f.name||v.name,cat:CATS.includes(f.cat)?f.cat:v.cat,addr:f.addr||v.addr,floor:v.floor||f.floor,hours:v.hours||f.hours,closedDays:v.closedDays||f.memo,lat:f.lat||v.lat,lon:f.lon||v.lon,auto:1} }
+function reviewHtml(){ const lab=TLAB;
+  const qs=INBOX.map(filled).map(v=>{ const [t,c]=lab[v.type]||['기타','#868e96'], sh=v.shopId?findShop(v.shopId):null, hide=v.type==='remove'||v.closedShop, f=(k,l,x)=>`<label>${l}<input type="text" data-k="${k}" value="${esc(x||'')}"></label>`;
+    const said=[v.auto&&'네이버에서 자동으로 채웠어요',v.type==='add'&&v.addr,v.reason,v.closedShop&&'문을 닫았대요',v.hours&&'영업시간 '+v.hours,v.closedDays&&'쉬는 날 '+v.closedDays,v.memo,v.floor,sh&&sh.hours&&'지금 지도: '+sh.hours].filter(Boolean).join(' · ');
+    const lk=LINK_RE.test(v.link||'')?v.link.match(LINK_RE)[0]:'https://map.naver.com/p/search/'+encodeURIComponent(v.name+' 조치원');
+    const gone=v.type!=='add'&&!sh;
+    return `<li class="q" data-q="${esc(v.id)}"><div><span class="t" style="background:${c}">${t}</span><b>${esc(v.name)}</b> <a href="${esc(lk)}" target="_blank" rel="noopener">지도에서 확인</a></div>${said?`<div>${esc(said)}</div>`:''}${gone?'<div>지금 지도에 없는 가게예요.</div>':hide?'':
+      f('name','이름',v.type==='add'?v.name:sh.name)+`<label>종류<select data-k="cat">${CATS.filter(x=>x!=='프린터'&&x!=='셔틀').map(x=>`<option${x===(v.type==='add'?v.cat:sh.cat)?' selected':''}>${x}</option>`).join('')}</select></label>`+f('hours','영업시간',v.hours||(sh&&sh.hours))+f('memo','쉬는 날·메모',v.closedDays||(sh&&sh.memo))}
+      <div class="bs"><button type="button" data-d="no">지우기</button>${gone?'':`<button type="button" class="pri" data-d="ok">${hide?'지도에서 빼기':'지도에 반영'}</button>`}</div></li>` }).join('')||'<li>새 제안이 없어요. 하루에 한 번 모여요.</li>';
+  const OP={add:'추가',edit:'수정',hide:'뺌'};
+  return qs+(PATCH.length?`<li class="hidh"><b>반영한 변경 ${PATCH.length}건</b></li>`+PATCH.slice().reverse().map(p=>`<li class="hidi"><span>${OP[p.op]||''} · ${esc(p.name||'')}</span><button type="button" data-ud="${esc(p.id)}">되돌리기</button></li>`).join(''):'')+'<li class="hidh"><b>내가 보낸 제안</b></li>' }
+$('ibL').addEventListener('click',e=>{ const u=e.target.closest('button[data-ud]'), r=e.target.closest('button[data-rs]'), b=e.target.closest('button[data-d]'), send=m=>window.parent.postMessage({type:'food-decide',...m},location.origin);
+  if(r){ const v=sugAll()[+r.dataset.rs]; if(!v) return; r.disabled=true; const a=sugAll(); a[+r.dataset.rs]={...v,type:v.type||'edit',rid:v.rid||'r'+Date.now()}; sugPut(a); sugSend(a[+r.dataset.rs]); return }
+  if(u){ u.disabled=true; send({act:'undo',id:u.dataset.ud}); return }
+  if(!b) return; const li=b.closest('li'), v0=INBOX.find(x=>x.id===li.dataset.q); if(!v0) return; const v=filled(v0);
+  if(b.dataset.d==='ok'&&v.type==='add'&&!(v.lat>B.S&&v.lat<B.N&&v.lon>B.W&&v.lon<B.E)){ toast(v.lat?'지도 범위 밖에 있는 가게예요':'위치를 알 수 없어요. 가게 추가에서 자리를 정해 다시 보내 주세요',2800); return }
+  li.querySelectorAll('button').forEach(x=>x.disabled=true);
+  if(b.dataset.d==='no'){ send({act:'no',id:v.id}); return }
+  const g=k=>{ const i=li.querySelector(`[data-k="${k}"]`); return i?i.value.trim():'' };
+  const hide=v.type==='remove'||v.closedShop, patch=hide?{id:v.shopId,op:'hide',name:v.name}:{id:v.type==='add'?'add-'+v.id:v.shopId,op:v.type,name:g('name')||v.name,cat:g('cat'),hours:g('hours'),memo:g('memo')};
+  // 앞서 승인으로 추가된 가게를 고칠 때는 '추가'인 채로 내용만 바꾼다
+  if(v.type==='edit'&&!hide&&PATCH.some(p=>p.id===v.shopId&&p.op==='add')) patch.op='add';
+  if(v.type==='add') Object.assign(patch,{addr:[v.addr&&('세종특별자치시 조치원읍 '+v.addr),v.floor].filter(Boolean).join(' '),lat:v.lat,lon:v.lon,link:v.link||''});
+  send({act:'ok',id:v.id,patch}) });
+function openInbox(){ const src=sugAll(), all=src.map((v,i)=>({...v,i})).reverse();
+  $('ibT').textContent=COUNCIL?'밥집 제안함':'내가 보낸 제안';
+  $('ibL').innerHTML=(COUNCIL?reviewHtml():'')+(all.length?all.map(v=>{ const [t,c]=TLAB[v.type||'edit']||['기타','#868e96'];
     const det=v.type==='add'?[v.cat,v.addr,v.floor,v.hours].filter(Boolean).join(' · '):v.type==='remove'?[v.reason,v.memo].filter(Boolean).join(' · '):[v.hours&&('영업시간 '+v.hours),v.closedDays&&('쉬는 날 '+v.closedDays),v.memo,v.closedShop&&'폐업'].filter(Boolean).join(' · ');
-    return `<li><span class="t" style="background:${c}">${t}</span><b>${esc(v.name||'')}</b><br>${esc(det)}<br><small>${esc((v.at||'').slice(0,16).replace('T',' '))}</small></li>` }).join(''):'<li>아직 보낸 제안이 없어요.</li>';
+    return `<li><span class="t" style="background:${c}">${t}</span><b>${esc(v.name||'')}</b><br>${esc(det)}<br><small>${esc((v.at||'').slice(0,16).replace('T',' '))} · ${v.sent?'보냄':'아직 못 보냄'}</small>${v.sent?'':`<br><button type="button" class="un" data-rs="${v.i}">다시 보내기</button>`}</li>` }).join(''):'<li>아직 보낸 제안이 없어요.</li>');
   const hid=Object.entries(HID);
   if(hid.length) $('ibL').innerHTML+=`<li class="hidh"><b>내 화면에서 숨긴 가게 ${hid.length}곳</b></li>`+hid.map(([id,n])=>`<li class="hidi"><span>${esc(n)}</span><button type="button" data-un="${esc(id)}">다시 보이기</button></li>`).join('');
   $('inbox').classList.add('show') }
 $('ibL').addEventListener('click',e=>{ const b=e.target.closest('button[data-un]'); if(b) unhideShop(b.dataset.un) });
 $('inboxBtn').onclick=openInbox; $('ibNo').onclick=()=>$('inbox').classList.remove('show');
 $('ibClr').onclick=()=>{ localStorage.removeItem('food-suggestions'); updInbox(); openInbox() };
-$('ibExp').onclick=()=>{ const blob=new Blob([JSON.stringify(sugAll(),null,1)],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='밥집_제안_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000) };
 ['addm','delm','inbox'].forEach(id=>$(id).addEventListener('click',e=>{ if(e.target.id===id){ if(id==='addm') closeAdd(); else $(id).classList.remove('show') } }));
 updInbox();
 // 자리 정하기: 건물 윤곽 강조 + 파란 핀

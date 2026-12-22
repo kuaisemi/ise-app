@@ -432,6 +432,27 @@ service cloud.firestore {
       allow update: if isCouncil()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
     }
+    // 밥집 제안: 누구나 자기 칸(uid_0 ~ uid_9)에 새로 넣기만 한다. 칸이 10개뿐이라 한 사람이 끝없이 보낼 수 없다.
+    // 서버(notify/food-inbox.mjs)가 하루 한 번 shared/foodInbox로 옮기면서 비운다. 승인은 학생회만(shared/foodPatch).
+    function optStr(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+    match /foodSuggestions/{id} {
+      allow create: if isMember()
+        && id.matches('.*_[0-9]') && id[0:id.size() - 2] == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'shopId', 'name', 'cat', 'addr', 'floor', 'hours', 'closedDays', 'memo', 'reason', 'closedShop', 'link', 'lat', 'lon', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['add', 'edit', 'remove']
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.createdAt is number
+        && request.resource.data.get('lat', 0) is number && request.resource.data.get('lon', 0) is number
+        && request.resource.data.get('closedShop', false) is bool
+        && optStr(request.resource.data, 'shopId', 60) && optStr(request.resource.data, 'cat', 10)
+        && optStr(request.resource.data, 'addr', 100) && optStr(request.resource.data, 'floor', 60)
+        && optStr(request.resource.data, 'hours', 200) && optStr(request.resource.data, 'closedDays', 100)
+        && optStr(request.resource.data, 'memo', 500) && optStr(request.resource.data, 'reason', 60)
+        && optStr(request.resource.data, 'link', 200);
+    }
+    match /shared/foodInbox { allow read, write: if isCouncil(); }
+    match /shared/foodPatch { allow read: if isSignedIn(); allow write: if isCouncil(); }
     match /shared/bugReports  { allow read, write: if isCouncil(); }
     match /shared/chatReports { allow read, write: if isCouncil(); }
     // 게시글·공지: 글쓰기는 학생회 전용. 학생의 좋아요는 noticeLikes에 따로 저장한다.

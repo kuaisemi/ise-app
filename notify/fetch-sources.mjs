@@ -13,6 +13,7 @@ import { initializeApp, cert, getApps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { JSDOM } from 'jsdom';
 import { isHoliday } from './holidays.mjs';
+import { sweepFoodSuggestions } from './food-inbox.mjs';
 
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
 if (!raw) {
@@ -597,6 +598,16 @@ async function main() {
         console.warn(`학식 갱신 실패 (${pad(hourNow)}시):`, e.message);
       }
       newSlots.push(slot);
+    }
+  }
+
+  // 밥집 제안: 하루에 한 번만 모은다
+  if (st.foodInboxDay !== today) {
+    try {
+      console.log(`밥집 제안 ${await sweepFoodSuggestions(db)}건을 제안함으로 옮김`);
+      next.foodInboxDay = today;
+    } catch (e) {
+      console.warn('밥집 제안 모으기 실패:', e.message);
     }
   }
 

@@ -4106,7 +4106,7 @@ const SHARED_NOVER_TTL = 30 * 60 * 1000;
 // 공지·투표·구인글은 하루(새벽 3시 기준)에 한 번만 서버에서 다시 읽는다. 그 사이에는 내가 올리거나 고칠 때,
 // 새로고침 버튼을 누를 때, 해당 푸시 알림이 올 때만 다시 읽는다(shared/ver 확인 읽기도 하지 않는다).
 // 글을 쓰거나 투표하는 동작은 오래된 사본 위에 덮어쓰지 않도록 fresh=true로 읽는다.
-const DAILY_SHARED = ['notices','polls','recruitments','noticeLikes','pollVotes'];
+const DAILY_SHARED = ['notices','polls','recruitments','noticeLikes','pollVotes','foodPatch'];
 function markSharedDay(name){ if(DAILY_SHARED.includes(name)) localSet('shared_day_'+name, ownSyncDay()); }
 function invalidateDailyShared(){ DAILY_SHARED.forEach(n=>localSet('shared_day_'+n, '')); }
 async function loadShared(name, fallback, fresh){
@@ -4148,7 +4148,7 @@ async function loadShared(name, fallback, fresh){
         return remote;
       }
       // 아직 아무도 누르지 않아 문서가 없는 반응 문서는 "비어 있음"도 오늘 치로 기억해 매번 다시 읽지 않는다
-      if(REACTION_DOCS[name]){ localSet('shared_'+name, {}); localSet('shared_ver_'+name, sawVer === undefined ? null : sawVer); localSet('shared_at_'+name, Date.now()); markSharedDay(name); return {}; }
+      if(REACTION_DOCS[name] || name === 'foodPatch'){ localSet('shared_'+name, {}); localSet('shared_ver_'+name, sawVer === undefined ? null : sawVer); localSet('shared_at_'+name, Date.now()); markSharedDay(name); return {}; }
       break; // 문서가 진짜 없는 것뿐이면(exists()===false) 재시도해도 의미 없다
     }catch(e){
       console.warn('[load]', name, e && e.code, attempt===0?'(재시도)':'(포기)');
@@ -12205,11 +12205,51 @@ function fitFoodFrame(){
   const m = f.closest('main'); const z = (m && parseFloat(getComputedStyle(m).zoom)) || 1;
   f.style.height = Math.max(240, Math.floor((Math.min(navTop, vh) - top) / z)) + 'px';
 }
+// ===== 밥집 제안 =====
+// 학생 제안은 foodSuggestions에 한 건씩 넣고, 서버가 하루 한 번 shared/foodInbox로 모은다(notify/food-inbox.mjs).
+// 학생회가 승인하면 shared/foodPatch에 쌓이고, 지도는 기본 목록(food/shops.csv) 위에 그 내용을 덧입혀 보여 준다.
+const FOOD_KEYS = ['type','shopId','name','cat','addr','floor','hours','closedDays','memo','reason','closedShop','link','lat','lon'];
+async function foodSendData(f, extra){
+  if(!state.user || !f.contentWindow) return;
+  const council = isCouncil();
+  const [patch, inbox] = await Promise.all([ loadShared('foodPatch', {list:[]}), council ? loadShared('foodInbox', {list:[]}) : null ]);
+  if(f.contentWindow) f.contentWindow.postMessage({ type:'food-data', council, patch:(patch && patch.list) || [], inbox:(inbox && inbox.list) || [], ...(extra||{}) }, location.origin);
+}
+async function foodSuggest(v){
+  const me = auth.currentUser;
+  if(!me || !state.user) return { ok:false, err:'login' };
+  const data = { uid:me.uid, createdAt:Date.now() };
+  FOOD_KEYS.forEach(k=>{ if(v && v[k] !== undefined && v[k] !== null && v[k] !== '') data[k] = v[k]; });
+  // 내 칸은 10개. 이미 찬 칸에 쓰면 규칙이 막으므로 다음 칸으로 넘어간다.
+  const start = Number(localGet('food_slot', 0)) || 0;
+  for(let i=0; i<10; i++){
+    const n = (start + i) % 10;
+    try{ await setDoc(doc(db,'foodSuggestions', me.uid+'_'+n), data); localSet('food_slot', (n+1) % 10); return { ok:true }; }
+    catch(e){ if(!e || e.code !== 'permission-denied') return { ok:false, err:'net' }; }
+  }
+  return { ok:false, err:'full' };
+}
+async function foodDecide(m){
+  if(!isCouncil()) return false;
+  if(m.act === 'undo') return !!(await mutateSharedList('foodPatch','list', l=>l.filter(x=>x.id !== m.id)));
+  if(m.act === 'ok'){
+    // 같은 가게를 다시 고치면 앞의 내용에 덮어쓴다
+    const saved = await mutateSharedList('foodPatch','list', l=>{
+      const old = l.find(x=>x.id === m.patch.id) || {};
+      return [...l.filter(x=>x.id !== m.patch.id), { ...old, ...m.patch, at:Date.now() }];
+    });
+    if(!saved) return false;
+  }
+  return !!(await mutateSharedList('foodInbox','list', l=>l.filter(x=>x.id !== m.id)));
+}
+
 if(!window.__foodFitBound){
-  window.addEventListener('message', (e)=>{
+  window.addEventListener('message', async (e)=>{
     const f = document.getElementById('food-frame');
     if(!f || e.source !== f.contentWindow || e.origin !== location.origin || !e.data) return;
-    if(e.data.type === 'food-ready'){ f.classList.add('ready'); return; }
+    if(e.data.type === 'food-ready'){ f.classList.add('ready'); foodSendData(f); return; }
+    if(e.data.type === 'food-suggest'){ const r = await foodSuggest(e.data.v); if(f.contentWindow) f.contentWindow.postMessage({ type:'food-sent', rid:e.data.rid, ...r }, location.origin); return; }
+    if(e.data.type === 'food-decide'){ const ok = await foodDecide(e.data); foodSendData(f, { decided:ok }); return; }
     if(e.data.type !== 'food-open-shuttle') return;
     if(!state.user) return;
     state.view = 'info'; state.infoTab = 'shuttle'; renderShell(); window.scrollTo(0, 0);
