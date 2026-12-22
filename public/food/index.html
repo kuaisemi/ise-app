@@ -127,8 +127,8 @@ body.shown #map{visibility:visible}
 #placebar.show{display:flex}
 #placebar button{border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}
 #placebar #pbOk{background:var(--f-accent);color:#fff}
-.acts{display:flex;gap:6px;margin-top:8px}
-.act{flex:1;max-width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--f-border);background:var(--f-surface2);border-radius:10px;padding:7px 0 5px;font:inherit;font-size:11px;font-weight:600;color:var(--f-dim);cursor:pointer}
+.acts{display:flex;gap:6px;margin-top:6px}
+.act{flex:1;max-width:78px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--f-border);background:var(--f-surface2);border-radius:10px;padding:5px 0 4px;font:inherit;font-size:11px;line-height:14px;font-weight:600;color:var(--f-dim);cursor:pointer}
 .act svg{width:18px;height:18px}
 .act.rvb svg{color:#f59f00}
 .act.on{background:#ebfbee;border-color:#b2f2bb;color:#2b8a3e}
@@ -139,7 +139,7 @@ body.shown #map{visibility:visible}
 #pop .ic{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex:none}
 #pop .warn{color:#c92a2a}
 .dbtn{border:1px solid #f1c0c0;background:var(--f-surface);border-radius:8px;padding:5px 10px;font-size:12px;color:#c92a2a;cursor:pointer;font-family:inherit}
-#shL li.addhere{justify-content:center;border:0;padding-top:12px}
+#shL li.addhere{justify-content:center;border:0;padding:4px 0 0}
 #shL li.addhere button{border:0;background:none;color:var(--f-faint);padding:6px 10px;font:inherit;font-weight:600;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #ibL{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 #ibL li{border:1px solid var(--f-border);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--f-dim)}
@@ -187,7 +187,7 @@ body.sheeton #north,body.placing #north{display:none}
 #attr{position:absolute;left:6px;bottom:4px;font-size:10px;color:var(--f-dim);z-index:3;background:rgba(255,255,255,.7);padding:1px 4px;border-radius:4px}
 html.dark #attr{background:rgba(16,16,20,.72);color:var(--f-faint)}
 html.dark #scale{border-color:var(--f-faint)}
-#sheet{position:absolute;left:0;right:0;bottom:0;max-height:55%;background:var(--f-surface);border-radius:16px 16px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.16);transform:translateY(105%);transition:transform .22s;z-index:6;display:flex;flex-direction:column}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:66%;background:var(--f-surface);border-radius:16px 16px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.16);transform:translateY(105%);transition:transform .22s;z-index:6;display:flex;flex-direction:column}
 #sheet.open{transform:none}
 #sheet{bottom:var(--navh,0px)}   /* 학과 앱에서는 아래 메뉴 높이만큼 위로 */
 @media (min-width:900px) and (orientation:landscape){
@@ -199,20 +199,20 @@ html.dark #scale{border-color:var(--f-faint)}
   #sheet{left:auto;top:0;right:0;bottom:0;width:380px;max-height:none;border-radius:16px 0 0 16px;box-shadow:-4px 0 20px rgba(0,0,0,.14);transform:translateX(105%)}
   #sheet.open{transform:none}
 }
-#sheet .hd{padding:12px 14px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--f-border)}
+#sheet .hd{padding:9px 14px 6px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--f-border)}
 #sheet .hd b{font-size:15px;flex:1}
 #sheet .hd span{color:var(--f-faint);font-size:12.5px}
 #sheet .hd button{border:0;background:var(--f-surface2);border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer}
-#sheet ul{list-style:none;margin:0;padding:4px 14px 14px;overflow:auto}
-#sheet li{padding:13px 0 12px;border-bottom:1px solid var(--f-border);display:flex;gap:9px;align-items:flex-start}
+#sheet ul{list-style:none;margin:0;padding:0 14px 10px;overflow:auto}
+#sheet li{padding:9px 0;border-bottom:1px solid var(--f-border);display:flex;gap:9px;align-items:flex-start}
 #sheet li .bd{flex:1;min-width:0}
 #sheet li .hd2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #sheet li .cat{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px}
 #sheet li .rvs{font-size:12px;font-weight:800;color:#f59f00}
-#sheet li .row2{display:flex;gap:7px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--f-text);margin-top:6px}
-#sheet li .row2 svg{width:14px;height:14px;flex:none;margin-top:2.5px;color:var(--f-faint)}
-#sheet li .row2 em{display:block;font-style:normal;color:var(--f-faint);font-size:12px;margin-top:1px}
-#sheet li .rvt{font-size:12px;color:var(--f-faint);margin-top:6px;padding-left:21px}
+#sheet li .row2{display:flex;gap:7px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--f-text);margin-top:3px}
+#sheet li .row2 svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--f-faint)}
+#sheet li .row2 em{display:block;font-style:normal;color:var(--f-faint);font-size:12px;line-height:16px}
+#sheet li .rvt{font-size:12px;color:var(--f-faint);margin-top:3px;padding-left:21px}
 #sheet li:last-child{border:0}
 #sheet li i{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:var(--c)}
 #sheet li .n{font-size:15.5px;font-weight:800;color:var(--f-text)}
@@ -393,7 +393,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261222a'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261222b'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -440,7 +440,7 @@ async function load(text){
   csvText=text; const rows=parseCSV(text), shops=[];
   for(const r of rows){
     const lat=+r['위도'], lon=+r['경도']; if(!lat||!lon) continue;
-    if(r['영업 상태']==='폐업') continue;
+    if(r['영업 상태']==='폐업'||r['영업 상태']==='숨김') continue;
     const name=r['정식 이름(목록·상세)']||r['이름(핀에 표시)'];
     if(HID[r['OSM 번호']||('no-'+r['번호'])]) continue;
     shops.push({id:r['OSM 번호']||('no-'+r['번호']), name, short:r['이름(핀에 표시)'], cat:normCat(r['종류'],name), hours:(r['영업시간']&&r['영업시간']!=='없음')?r['영업시간']:'', memo:r['영업시간 메모']||'', menu:showMenu(name,normCat(r['종류'],name))?(r['메뉴']||'').split(' / ').map(cleanMenu).filter(x=>x&&x!=='없음').slice(0,3).join(' · '):'', url:r['출처 URL']||'', addr:r['도로명 주소']||'', pinFix:/핀고정/.test(r['비고']||''), own:/독립핀/.test(r['비고']||''),
@@ -496,10 +496,14 @@ function parseSvg(t){
     out.push({poly:m[1]==='polygon',pts,x0,y0,x1,y1,fill:a.fill||'none',stroke:a.stroke||'none',sw:+(a['stroke-width']||0)});
   } return out;
 }
+const EXT_L=['land','fine','mid','main'];
 async function loadMap(){
   if(mapLayers) return mapLayers;
+  const extP=fetch('map/map-light-ext.svg?v='+MAPV).then(r=>r.ok?r.text():'').catch(()=>'');
   const texts=await Promise.all(LAYERS.map(k=>fetch('map/map-light-'+k+'.svg?v='+MAPV).then(r=>r.text())));
-  mapLayers=texts.map(parseSvg); mapVer=mapHash(texts); clearTiles(); startTileStore(); return mapLayers;
+  // 바깥쪽 지도(가게 없음): land·fine·mid·main이 한 줄씩. 못 받아도 안쪽 지도는 그대로 나온다. 안쪽 그림보다 먼저(아래에) 칠한다.
+  const ext=await extP, el=ext.split('\n').map(parseSvg); texts.push(ext); el.forEach(a=>a.forEach(o=>o.ext=1));
+  mapLayers=texts.slice(0,LAYERS.length).map((t,i)=>{ const e=el[EXT_L.indexOf(LAYERS[i])]; return e?e.concat(parseSvg(t)):parseSvg(t) }); mapVer=mapHash(texts); clearTiles(); startTileStore(); return mapLayers;
 }
 function pathOf(o){ if(o.path) return o.path; let d=''; o.pts.forEach(([x,y],i)=>d+=(i?'L':'M')+x+' '+y); return o.path=new Path2D(o.poly?d+'Z':d) }
 // 확대할수록: 골목·작은 건물이 선명해지고, 보행로(학교 안 길 등)는 3배부터 서서히 나타난다
@@ -676,7 +680,7 @@ async function loadPolys(){
   try{
     const ls=await loadMap(), out=[];
     for(let li=0;li<LAYERS.length;li++) if(/^(fine|mid|main)$/.test(LAYERS[li])) for(const o of ls[li]){
-      if(!o.poly||o.fill!==BLD) continue; const pts=o.pts; let a=0;
+      if(o.ext||!o.poly||o.fill!==BLD) continue; const pts=o.pts; let a=0;
       for(let i=0;i<pts.length;i++){const [x,y]=pts[i],[u,v]=pts[(i+1)%pts.length];a+=x*v-u*y}
       out.push({pts,x0:o.x0,y0:o.y0,x1:o.x1,y1:o.y1,area:Math.abs(a/2),cx:(o.x0+o.x1)/2,cy:(o.y0+o.y1)/2});
     }
@@ -713,11 +717,11 @@ function build(total){
 
 function layerW(){return stage.clientWidth}
 function layerH(){return stage.clientWidth*MH/MW}
-function clamp(){
-  const w=stage.clientWidth,h=stage.clientHeight,lh=layerH();
-  view.s=Math.min(MAXZ,Math.max(S0,view.s));
-  const [hw,hh]=halfBox(), lim=(v,hi,lo)=>Math.min(Math.max(hi,lo),Math.max(Math.min(hi,lo),v));   // 돌려서 지도가 화면보다 좁아지면 그 안에서만 움직인다
-  view.tx=lim(view.tx,w/2-hw,w/2+hw-w*view.s); view.ty=lim(view.ty,h/2-hh,h/2+hh-lh*view.s);
+const EDGE=560;   // 가게가 있는 구역 바깥으로 보여 주는 폭(지도 단위, 약 1.2km). map-light-ext.svg가 이만큼을 채운다
+function clamp(){ // 화면 가운데가 갈 수 있는 범위만 막는다. 각도와 상관없는 범위라 돌려도 지도가 밀리지 않는다
+  const w=stage.clientWidth,h=stage.clientHeight; view.s=Math.min(MAXZ,Math.max(S0,view.s));
+  const R=Math.max(w,h)/2, lo=Math.max(0,R-EDGE*layerW()/MW*view.s), lim=(v,c,len)=>{ const a=Math.min(lo,len/2); return Math.max(c-len+a,Math.min(c-a,v)) };
+  view.tx=lim(view.tx,w/2,w*view.s); view.ty=lim(view.ty,h/2,layerH()*view.s);
 }
 const CHIP_IC={ // 칩 옆 아이콘 (stroke 색 = 종류 색)
   '교내':'<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c2.8 2.4 8.2 2.4 11 0v-4.2M21.5 9.5v5"/>',
@@ -931,9 +935,14 @@ function tapAt(cx0,cy0){
   for(const m of marks){ const r=m.dot?8:(m.r||10)+6, inL=m.lbox&&px>=m.lbox[0]&&px<=m.lbox[2]&&py>=m.lbox[1]-3&&py<=m.lbox[3]+3;
     const d=Math.hypot(m.x-px,(m.sel?m.y-26:m.y)-py); if((d<=(m.sel?22:r)||inL)&&d<bd){bd=d;best=m} }
   if(!best){ closeSheet(); return false }
-  select(best.b); return true;
+  select(best.b); seePin(best.b); return true;
 }
 function select(b,shop){ selB=b.id; selShop=shop||null; apply(); openSheet(shop?{list:[shop]}:b) }
+// 팝업 위로 남는 지도 가운데에 핀이 오게 옮긴다. s1을 안 주면(핀을 직접 눌렀을 때) 팝업에 가려질 때만 옮긴다.
+function seePin(b,s1,dur){ const wide=isTabletWide(), top=wide?stage.clientHeight:$('sheet').offsetTop, k=layerW()/MW;
+  if(s1==null){ if(wide||torot(b.x*k*view.s+view.tx,b.y*k*view.s+view.ty)[1]<top-34) return; s1=view.s }
+  const sv=sOf(Math.max(0,Math.min(LMAX,lvlOf(s1)))), ty=wide?top/2:Math.min(top-34,(100+top)/2), [ox,oy]=unrotD(0,stage.clientHeight/2-ty);
+  flyTo(b.x+ox/(k*sv),b.y+oy/(k*sv),sv,dur||260) }
 function openSheet(b){ document.body.classList.add('sheeton'); rstack.classList.remove('open'); sheetB=b; sheetOne=b.list.filter(x=>visible.has(x.cat)).length===1;
   const vl=b.list.filter(x=>visible.has(x.cat));
   document.getElementById('shT').textContent=vl.length>1?`이 건물 ${vl.length}곳`:vl[0].short;
@@ -1161,7 +1170,7 @@ $('pkGo').onclick=async()=>{
     $('pkBox').innerHTML=`<div class="sub">${list.length}곳 중에서 골랐어요${VIS[o.s.id]?' · 가본 곳':''}</div><div class="big">${esc(o.s.name)}</div>${rvLine(o.s.id)}<div class="sub"><b style="color:${COL[o.s.cat]}">${PK_LABEL[o.s.cat]||o.s.cat}</b>${dist} · ${o.s.hours?esc(o.s.hours):'영업시간 정보 없음'}</div>${o.s.menu?`<div class="sub">${esc(o.s.menu)}</div>`:''}`;
     $('pkMap').style.display=''; $('pkVis').style.display=''; $('pkVis').textContent=VIS[o.s.id]?'✓ 가봤어요':'가봤어요' };
   tick() };
-$('pkMap').onclick=()=>{ if(!pkRes) return; $('pick').classList.remove('show'); select(pkRes.b,pkRes.s); flyTo(pkRes.b.x,pkRes.b.y,Math.max(view.s,sOf(5)),500) };
+$('pkMap').onclick=()=>{ if(!pkRes) return; $('pick').classList.remove('show'); select(pkRes.b,pkRes.s); seePin(pkRes.b,Math.max(view.s,sOf(5)),500) };
 $('pkVis').onclick=()=>{ if(!pkRes) return; toggleVisited(pkRes.s.id); $('pkVis').textContent=VIS[pkRes.s.id]?'✓ 가봤어요':'가봤어요'; pkRender() };
 // ===== 리뷰 (별점 + 한 줄) =====
 const RV_KEY='food-reviews'; let RV=JSON.parse(localStorage.getItem(RV_KEY)||'{}'), rvShop=null, rvStar=0;
@@ -1239,7 +1248,7 @@ qEl.addEventListener('input',()=>flipMove(chipRows(),searchNow));
 function searchNow(){ const q=qEl.value.replace(/\s/g,'').toLowerCase(); resEl.innerHTML=''; if(!q) return;
   let n=0; for(const b of buildings) for(const x of b.list){ if(n>=30) break; if(!(x.name+x.cat+x.menu).replace(/\s/g,'').toLowerCase().includes(q)) continue; n++;
     const li=document.createElement('li'); li.innerHTML=esc(x.name)+'<span>'+x.cat+'</span>';
-    li.onclick=()=>{ resEl.innerHTML=''; qEl.blur(); closeSearch(); if(!visible.has(x.cat)){ focusSet=x.cat==='프린터'?new Set(['프린터']):new Set(); recomputeVisible(); renderChips() } select(b,x); flyTo(b.x,b.y,Math.max(view.s,6),500) }; resEl.appendChild(li) }
+    li.onclick=()=>{ resEl.innerHTML=''; qEl.blur(); closeSearch(); if(!visible.has(x.cat)){ focusSet=x.cat==='프린터'?new Set(['프린터']):new Set(); recomputeVisible(); renderChips() } select(b,x); seePin(b,Math.max(view.s,6),500) }; resEl.appendChild(li) }
   if(!n) resEl.innerHTML='<li>검색 결과가 없어요</li>' }
 addEventListener('resize',()=>{updateS0(); sizeMap(); clearTiles(); if(mapLayers) startTileStore();layer.style.width=layerW()+'px';layer.style.height=layerH()+'px';apply()});
 document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{document.getElementById('msg').classList.remove('show');load(t)})};
