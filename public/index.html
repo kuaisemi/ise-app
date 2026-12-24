@@ -1594,7 +1594,6 @@ html.tab-wide .tt-side{display:flex; flex-direction:column; top:calc(var(--tab-p
 html.tab-ui.tab-wide .topbar-row > *, html.tab-ui.tab-wide .navbtn{flex-shrink:0;}
 html.tab-ui.tab-wide .bottomnav{max-height:none !important; overflow:visible;}
 /* 옆 패널(메모 입력 등)이 열려도 학사 달력은 가려지지 않게 본문이 비켜난다 */
-html.tab-wide main{transition:padding-right .28s cubic-bezier(.22,1,.36,1);}
 html.tab-wide:has(#modal-overlay.open) main[data-view="info"]{padding-right:calc(clamp(380px, 38vw, 580px) + 18px);}
 html.tab-wide:has(#modal-overlay.open) main[data-view="info"] .cal-split{grid-template-columns:minmax(0, 1fr) !important;}
 html.tab-wide:has(#modal-overlay.open) main[data-view="info"] .cal-left{max-width:none;}
@@ -2385,6 +2384,83 @@ html:not(.tab-ui) .shuttle-now > div > .card{padding:8px 10px !important;}
 .shuttle-now > div > .card{height:100%; box-sizing:border-box;}
 /* 환경설정 카드도 다른 화면과 같은 흰 카드 */
 #settings-page .card{background:var(--surface);}
+/* ===== 탭마다 달랐던 간격을 하나로(폰·태블릿 공통): 카드 좌우 14 · 위아래 12, 카드 사이 8, 묶음 사이 14, 제목 아래 6, 모서리 18.
+   전부 얇은 쪽 값이다. 버튼은 키우지 않는다. ===== */
+:root{--sec-gap:14px; --sec-in:6px; --card-gap:8px;}
+main .hero-greet{border-radius:var(--radius); padding:12px 14px;}
+main .card:not(.list-card):not(.shop-card):not([style*="padding"]){padding:12px 14px;}
+html:not(.tab-ui) main[data-view="info"] .card:not(.list-card):not(.shop-card):not(.notice-card):not([style*="padding"]), html.tab-ui main .card.shop-tile{padding:12px 14px !important;}
+main .card + .card{margin-top:var(--card-gap);}
+main .section-title, html:not(.tab-ui) main .section-title{margin-top:var(--sec-gap); margin-bottom:var(--sec-in);}
+main .section-title:first-child, html:not(.tab-ui) main .section-title:first-child{margin-top:0;}
+html:not(.tab-ui) main .section-title:first-child:not(.row-between > *){margin-top:2px;}
+main .row-between > .section-title{margin-left:4px !important; margin-right:4px !important;}
+html.tab-ui.tab-wide main[data-view="home"] .section-title, html.tab-ui.tab-wide main[data-view="home"] > .hero-greet + .section-title{margin-top:0; padding-top:var(--sec-gap);}
+main .sec-head{margin:var(--sec-gap) 0 var(--sec-in);}
+main .sec-head > .section-title{margin:0 4px !important;}
+main .subtabs:not(.wide-rail){margin-bottom:10px;}
+main .meal-nav{margin-bottom:8px;}
+html:not(.tab-ui) main[data-view="home"], html:not(.tab-ui) main[data-view="mypage"]{padding-top:10px;}
+/* MY: 한 줄 55px이던 목록을 다른 탭의 목록처럼 얇게 */
+main[data-view="mypage"] .card:has(> .link-row){padding:3px 14px !important;}
+main[data-view="mypage"] .link-row{padding-top:10px; padding-bottom:10px; line-height:20px;}
+/* 태블릿 가로의 왼쪽 탭 목록: 다른 카드와 같은 모서리, 옆 작업 버튼 칸과 같은 여백 */
+html.tab-wide .wide-rail{border-radius:var(--radius); gap:2px !important;}
+html.tab-wide .wide-rail .subtab{padding-top:8px; padding-bottom:8px;}
+html.tab-wide .wide-side > .rail-actions{padding:10px;}
+html.tab-wide .wide-side > .rail-actions .btn{padding-left:8px; padding-right:8px;}
+main .notice-card{margin-bottom:var(--card-gap);}
+html.tab-wide .shuttle-full > :not(.card):not(:last-child){margin-bottom:var(--card-gap) !important;}
+/* 환경설정 간격: 폰·태블릿, 탭 구분 없이 가장 얇은 줄을 기준으로 하나로 맞춘다 — 넓히지 말 것 */
+#settings-page .fp-head{padding:7px 14px;}
+#settings-page #settings-page-body.fp-body{padding-top:2px;}
+#settings-page #settings-page-body .subtabs{margin-bottom:8px;}
+#settings-page #settings-page-body .subtabs .subtab{padding-top:9px; padding-bottom:8px;}
+#settings-page #settings-page-body .st-sec{margin-bottom:8px;}
+#settings-page #settings-page-body .st-sec .st-cap{margin:8px 4px 4px; min-height:20px;}
+#settings-page #settings-page-body .st-sec .st-cap:first-child{margin-top:0;}
+#settings-page #settings-page-body .st-sec .st-cap .btn{padding-top:4px; padding-bottom:4px;}
+#settings-page #settings-page-body #st-sec-display .card{padding:6px 14px !important;}
+#settings-page #settings-page-body #st-sec-notify .card{padding:3px 14px;}
+#settings-page #settings-page-body #st-sec-profile .card{padding:12px 14px !important;}
+#settings-page #settings-page-body #st-sec-widget .card{padding:10px 14px;}
+#settings-page #settings-page-body .st-sec .card:has(> .notify-row:first-child), #settings-page #settings-page-body #st-sec-display .card:has(> .notify-row:first-child){padding-top:3px !important; padding-bottom:3px !important;}
+#settings-page #settings-page-body .card .notify-row{min-height:38px !important; padding:3px 2px !important; box-sizing:border-box;}
+#settings-page #settings-page-body .card .notify-label > svg{padding:6px;}
+#settings-page #settings-page-body .st-sec .seg-group:not(.sm):not(.tt-seg) button{padding-top:8px; padding-bottom:8px;}
+/* 태블릿 가로: 왼쪽 메뉴 자리만큼 body에 여백이 있어도 시작 화면은 처음부터 화면 한가운데에 */
+#app > .boot{position:fixed; inset:0; min-height:0;}
+/* 태블릿 세로 시간표: 왼쪽 끝에 붙는 메뉴 창은 안쪽 모서리를 둥글게 */
+html.tt-split-p:has(main[data-view="timetable"]) .modal-overlay.side-left .modal-sheet{border-radius:0 26px 26px 0;}
+/* 태블릿 가로의 옆 창(환경설정 · 친구 · 글쓰기 · 시간표 메뉴 등 전부): 밀려 나오는 팝업이 아니라 오른쪽에 바로 자리 잡는 칸.
+   본문은 덮이지 않게 남은 폭에 맞춘다. #modal-root와 main에는 zoom이 걸려 있어 --pz로 나눠야 실제 크기가 같아진다 */
+html.tab-wide{--set-w:clamp(380px, 38vw, 580px); --pz:calc(var(--font-scale, 1) * var(--tab-z, 1));}
+html.tab-wide .friends-page{top:calc(10px + var(--tab-top,var(--safe-top))) !important; right:10px; bottom:calc(10px + var(--safe-bottom)); width:var(--set-w); padding-top:0 !important; border:1px solid var(--border); border-radius:22px; box-shadow:none; transform:none; opacity:0; pointer-events:none; transition:opacity .12s ease-out;}
+html.tab-wide .friends-page.open{opacity:1; pointer-events:auto;}
+html.tab-wide .modal-overlay{transition:opacity .12s ease-out;}
+html.tab-wide .modal-overlay .modal-sheet{width:calc(var(--set-w) / var(--pz)); height:auto; margin:calc(10px / var(--pz)) calc(10px / var(--pz)) calc((10px + var(--safe-bottom)) / var(--pz)) 0; padding-bottom:24px; border:1px solid var(--border); border-radius:calc(22px / var(--pz)); box-shadow:none; transform:none; transition:none;}
+html.tab-wide .modal-overlay:not(.open) .modal-sheet{pointer-events:none;}
+html.tab-ui.tab-wide:has(#modal-overlay.open, .friends-page.open) main:not([data-view="mypage"]){padding-right:calc((var(--set-w) + 24px) / var(--pz));}
+html.tab-ui.tab-wide:has(#modal-overlay.open, .friends-page.open) main[data-view="mypage"]{max-width:min(calc((100vw - clamp(92px, 8vw, 130px) - var(--set-w) - 14px) / var(--pz)), clamp(460px, 44vw, 720px)); margin:0;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) main[data-view="timetable"] .tt-split{grid-template-columns:minmax(0, 1fr) !important;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) main[data-view="timetable"] .tt-side{display:none;}
+/* 옆 칸이 열려 글 목록이 왼쪽 탭에 붙으면, 목록 바깥에 떠 있던 검색·필터를 목록 위 한 줄로 옮기고 카드는 남은 폭 안에만 둔다 */
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .wide-body.single{padding-left:0 !important;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .wide-body.single > *{max-width:100%;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .wide-body.single .notice-card:has(.poll-row), html.tab-wide:has(#modal-overlay.open, .friends-page.open) .wide-body.single:has(.poll-row) > .card{margin-right:0; width:100%;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb{height:36px; margin-bottom:8px; transition:none;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb .bb-search{left:0; transition:none;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb .board-filter-wrap, html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb.open .board-filter-wrap{left:42px; top:0; transition:none;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb.open .board-filter-wrap{left:0;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb .bb-search{width:36px; height:36px; border-radius:12px;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb.open .bb-search{left:calc(100% - 36px);}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb .board-filter-wrap{height:36px;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb .board-filter-btn{height:36px; min-width:36px; padding:0 9px; border-radius:12px;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb .bb-field{left:42px; right:42px; height:36px;}
+html.tab-wide:has(#modal-overlay.open, .friends-page.open) .bb .bb-field input{height:36px; border-radius:12px;}
+@media (max-width:1150px){ html.tab-ui.tab-wide:has(#modal-overlay.open, .friends-page.open) main[data-view="home"]{column-count:1;} }
+html.tab-ui .food-wrap{border-radius:22px; margin-top:10px;}
+html.tab-ui.tab-wide .food-wrap{margin-top:calc(10px + var(--tab-top,var(--safe-top)));}
 </style>
 </head>
 <body>
@@ -10242,7 +10318,7 @@ function renderDeptNoticeBox(cfg){
   const items = isWideUI() ? (cfg.items || []).slice(0, 10) : cfg.items;
   const updatedAt = cfg.updatedAt;
   return `
-    <div class="row-between" style="margin:18px 0 10px;">
+    <div class="row-between" style="margin:14px 0 6px;">
       <div class="section-title" style="margin:0;">${cfg.title}</div>
       <a href="${cfg.url}" target="_blank" rel="noopener" style="font-size:11px; color:var(--teal); font-weight:700; text-decoration:none; display:flex; align-items:center; gap:2px;">공식 페이지 ${ICON.chevR}</a>
     </div>
@@ -10491,7 +10567,7 @@ function renderExamCalTab(){
       <button data-action="cal-month-next">${ICON.chevR}</button>
     </div>
 
-    <div class="card" style="padding:10px 8px; margin-bottom:12px;">
+    <div class="card" style="padding:10px 8px; margin-bottom:8px;">
       <div class="cal-grid" style="margin-bottom:0;">
         ${headHtml}
         ${calCells}
@@ -10509,7 +10585,7 @@ function renderExamCalTab(){
     ${(()=>{
       const memoText = (state.memos && state.memos[state.selectedExamDate]) || '';
       return `
-      <div class="card" style="margin-bottom:12px;">
+      <div class="card" style="margin-bottom:8px;">
         <div class="row-between" style="margin-bottom:8px;">
           <div class="section-title" style="margin:0; color:var(--teal);">${ICON.clipboard} 내 메모</div>
           <button type="button" class="btn btn-ghost btn-sm" data-action="edit-memo" data-date="${state.selectedExamDate}" style="width:auto; padding:3px 10px; font-size:10.5px;">${memoText ? `${ICON.pencil} 수정` : `${ICON.plus} 작성`}</button>
@@ -10867,7 +10943,7 @@ function renderMealTab(){
           <b>${DAYS[idx]}</b><span>${fmtDateShort(dStr)}</span>
         </div>`).join('')}
     </div>
-    <div class="card" style="margin-bottom:12px;">
+    <div class="card" style="margin-bottom:8px;">
       <div class="row-between" style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
         <b class="meal-card-title" style="color:var(--teal);">${ICON.capHat}<span>학생 식단표</span></b><span class="tag tag-teal">진리관</span>
       </div>
@@ -11338,7 +11414,7 @@ function shuttleSeasonBanner(){
   const ss = shuttleSeasonFor(fmtDateStr(new Date()));
   if(!ss) return '';
   return `
-    <div class="card" style="margin-bottom:10px; padding:9px 12px; background:rgba(var(--amber-rgb),0.08); border:1px solid rgba(var(--amber-rgb),0.25);">
+    <div class="card" style="margin-bottom:8px; padding:9px 12px; background:rgba(var(--amber-rgb),0.08); border:1px solid rgba(var(--amber-rgb),0.25);">
       <div style="font-size:11.5px; color:var(--text-dim); line-height:1.5;">
         <b style="color:var(--amber);">지금은 ${escapeHtml(ss.label)} 셔틀 기간이에요</b><br>
         ${fmtSeasonDate(ss.from)} ~ ${fmtSeasonDate(ss.to)} 동안 방학 시간표로 운행해요.
@@ -11349,7 +11425,7 @@ function shuttleHolidayBanner(){
   const label = shuttleTodayLabel();
   if(!label) return '';
   return `
-    <div class="card" style="margin-bottom:10px; padding:9px 12px; background:rgba(var(--amber-rgb),0.08); border:1px solid rgba(var(--amber-rgb),0.25);">
+    <div class="card" style="margin-bottom:8px; padding:9px 12px; background:rgba(var(--amber-rgb),0.08); border:1px solid rgba(var(--amber-rgb),0.25);">
       <div style="font-size:11.5px; color:var(--text-dim); line-height:1.5;">
         <b style="color:var(--amber);">오늘은 ${escapeHtml(label)}</b><br>
         공휴일에는 셔틀이 쉬는 구간 단위로 운행해요 — 쉬는 구간 직전 마지막 평일은 금요일 시간표, 쉬는 구간의 마지막 날은 일요일 시간표로 돌아요.
@@ -12250,12 +12326,12 @@ function fitFoodFrame(){
   const vv = window.visualViewport;
   const vh = vv ? vv.height : window.innerHeight;
   const nav = document.querySelector('.bottomnav');
-  const floating = document.documentElement.classList.contains('tab-ui');   // 태블릿: 하단 메뉴가 떠 있는 알약이라 지도는 바닥까지
+  const floating = document.documentElement.classList.contains('tab-ui');   // 태블릿: 하단 메뉴가 떠 있는 알약이라 지도는 바닥 근처까지(둥근 모서리가 보이게 10px 띄운다)
   const navTop = (nav && !floating) ? nav.getBoundingClientRect().top : vh;
   const top = f.getBoundingClientRect().top;
   // 본문(main)에 글자 크기 배율(zoom)이 걸려 있어 화면에서 잰 길이를 배율로 나눠야 실제 높이가 맞는다
   const m = f.closest('main'); const z = (m && parseFloat(getComputedStyle(m).zoom)) || 1;
-  f.style.height = Math.max(240, Math.floor((Math.min(navTop, vh) - top) / z)) + 'px';
+  f.style.height = Math.max(240, Math.floor((Math.min(navTop, vh) - top - (floating ? 10 : 0)) / z)) + 'px';
 }
 // ===== 밥집 제안 =====
 // 학생 제안은 foodSuggestions에 한 건씩 넣고, 서버가 하루 한 번 shared/foodInbox로 모은다(notify/food-inbox.mjs).
@@ -14632,7 +14708,7 @@ async function openFriendsPage(){
   // 친구 추가 같은 팝업(#modal-root)은 .shell 안에 있어서, 이 창을 body에 직접 붙이면 팝업이 창 뒤로 가려진다 — 같은 층(.shell)에 붙여 팝업(z-index 50)이 위에 뜨게 한다
   placeBelowTopbar(wrap);
   (document.querySelector('.shell') || document.body).appendChild(wrap);
-  requestAnimationFrame(()=>wrap.classList.add('open'));
+  requestAnimationFrame(()=>{ wrap.classList.add('open'); refitWideTimetable(); });
   uiLayerOpened();
   setupFriendsModalListeners();
   await refreshFriendsData();
@@ -14644,6 +14720,7 @@ function closeFriendsPage(){
   const wasOpen = w.classList.contains('open');
   w.classList.remove('open');
   if(wasOpen) uiLayerClosed();
+  refitWideTimetable();
   teardownSocialTab();
   setTimeout(()=>{ if(!w.classList.contains('open')) w.remove(); }, 320);
 }
@@ -16064,6 +16141,8 @@ function swapModal(html){
   if(!sheet){ openModal(html); return; }
   sheet.innerHTML = html;
 }
+// 태블릿 가로: 옆 칸이 열리고 닫히면 시간표 자리의 폭이 달라지므로 바로 다시 맞춘다
+function refitWideTimetable(){ if(isWideUI() && state.view === 'timetable') try{ fitTimetableGrid(); }catch(_){} }
 function openModal(html){
   const root=document.getElementById('modal-root');
   if(!root) return;
@@ -16083,7 +16162,7 @@ function openModal(html){
     // 첫 스타일(화면 아래 밖에 있는 상태)을 먼저 확정해 둬야, open을 붙였을 때 아래에서 올라오는 트랜지션이 항상 돈다.
     // 이걸 안 하면 바쁜 순간(꾹 눌러 수정 화면을 열 때 등)에 시트가 애니메이션 없이 바로 나타난다.
     void ov.offsetHeight;
-    requestAnimationFrame(()=>ov.classList.add('open'));
+    requestAnimationFrame(()=>{ ov.classList.add('open'); refitWideTimetable(); });
     setupModalDragToDismiss(ov);
   }
 }
@@ -16140,6 +16219,7 @@ function closeModal(){
   if(!ov) return;
   const wasOpen = ov.classList.contains('open');
   ov.classList.remove('open');
+  refitWideTimetable();
   if(wasOpen) uiLayerClosed();
   if(document.documentElement.classList.contains('tt-split-p')) setTimeout(()=>{ try{ fitTimetableGrid(); }catch(_){} }, 330);
   setTimeout(()=>{ const cur=document.getElementById('modal-overlay'); if(cur && cur.classList.contains('open')) return; const r=document.getElementById('modal-root'); if(r) r.innerHTML=''; },290);
