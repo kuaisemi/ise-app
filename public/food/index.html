@@ -419,7 +419,7 @@ const CLUSTER_PX=7;   // 약 15m 이내면 같은 건물로 본다
 const R_PX=9;         // 화면에서 보이는 원 반지름(px)
 let S0=1, MAXZ=Math.pow(2,4.5); // S0: 지도가 화면 위아래·좌우를 빈틈없이 채우는 최소 배율(화면 비율에 따라 다름) // 배율은 정해진 단계로만 (카카오·네이버처럼): 1, 1.41, 2, 2.83, 4, 5.66, 8, 11.3
 const LMAX=9;
-const MAPV='20261224a'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
+const MAPV='20261224b'; // 지도·가게 파일을 바꾸면 이 값을 바꾼다(안 바꾸면 브라우저에 저장된 파일을 다시 쓴다 — 매번 2MB를 새로 받지 않게)
 const MIXED='#343a40'; // 한 건물에 여러 종류가 섞여 있을 때 원 색
 
 const stage=document.getElementById('stage'), layer=document.getElementById('layer');
@@ -695,8 +695,8 @@ function draw(){
 let shown=false, firstDraw=0;
 function showMap(){ shown=true; document.body.classList.add('shown'); requestAnimationFrame(()=>{ if(window.parent!==window) window.parent.postMessage({type:'food-ready'},location.origin) }) }
 let mapLabels=[];
-const LST_D={station:['800 13px','#7fb0ff'],univ:['800 14.5px','#ff9db8'],school:['700 12.5px','#8fb3ec'],gov:['700 12px','#c9c9c2'],park:['700 12px','#8fd383'],cbld:['700 11.5px','#c4bdb4'],poi:['600 11px','#a9a59d'],road:['700 11px','#8f8c85']};
-const LST={station:['800 13px','#1c5fd4'],univ:['800 14.5px','#9b3b62'],school:['700 12.5px','#355d9c'],gov:['700 12px','#4b4b48'],park:['700 12px','#3c7a35'],cbld:['700 11.5px','#5b5650'],poi:['600 11px','#6b6862'],road:['700 11px','#8a877f']};
+const LST_D={station:['800 13px','#7fb0ff'],univ:['800 14.5px','#ff9db8'],campus:['700 12.5px','#ff9db8'],school:['700 12.5px','#8fb3ec'],gov:['700 12px','#c9c9c2'],park:['700 12px','#8fd383'],cbld:['700 11.5px','#c4bdb4'],poi:['600 11px','#a9a59d'],road:['700 11px','#8f8c85']};
+const LST={station:['800 13px','#1c5fd4'],univ:['800 14.5px','#9b3b62'],campus:['700 12.5px','#9b3b62'],school:['700 12.5px','#355d9c'],gov:['700 12px','#4b4b48'],park:['700 12px','#3c7a35'],cbld:['700 11.5px','#5b5650'],poi:['600 11px','#6b6862'],road:['700 11px','#8a877f']};
 const MINS={1:1.6,2:3.2,3:6}, RMINS={1:2.2,2:4,3:7}, wcache=new Map();
 function drawLabels(c,sc,w,h,pinBoxes){
   if(!mapLabels.length) return;
@@ -704,30 +704,30 @@ function drawLabels(c,sc,w,h,pinBoxes){
   boxes.push(...(pinBoxes||[]));
   c.textAlign='center'; c.textBaseline='middle'; c.lineJoin='round';
   for(const l of mapLabels){
-    const minS=l.rn?RMINS[l.p]:(l.k==='univ'||l.k==='station'?1:MINS[l.p]), noOnly=!!l.no&&view.s<minS; if(view.s<(l.no?1.6:minS)) continue;   // 번호가 있는 학교 건물은 멀리서 번호만, 가까이서 번호+이름
+    const minS=l.rn?RMINS[l.p]:(l.k==='univ'||l.k==='station'?1:MINS[l.p]); if(l.k==='campus'?view.s>=MINS[2]:view.s<minS) continue;   // 건물 이름이 안 보일 만큼 멀어지면 그 자리에 캠퍼스 이름을 쓴다
     const [x,y]=torot(l.x/100*MW*sc+view.tx,l.y/100*MH*sc+view.ty); if(x<-150||x>w+150||y<-40||y>h+40) continue;
     const st=(IS_DARK?LST_D:LST)[l.rn?'road':l.k]||(IS_DARK?LST_D:LST).poi, font=st[0]+' '+PFONT, fh=parseFloat(st[0].split(' ')[1]);
     c.font=font; const key=font+l.n; let tw=wcache.get(key); if(tw===undefined){tw=c.measureText(l.n).width;wcache.set(key,tw)}
-    if(l.no){ drawBldNo(c,l,x,y,tw,fh,st,noOnly,hit,boxes); continue }
-    const oy=l.k==='station'?21:0; let b;
+    if(l.no){ drawBldNo(c,l,x,y,tw,st,hit,boxes); continue }
+    let oy=l.k==='station'?21:0, b;
     let la=0; if(l.rn){ la=l.a*Math.PI/180+rot; if(rot){ la=Math.atan(Math.tan(la)) } const a=la, ca=Math.abs(Math.cos(a)), sa=Math.abs(Math.sin(a)), bw=(tw*ca+fh*sa)/2+3, bh=(tw*sa+fh*ca)/2+2; b=[x-bw,y-bh,x+bw,y+bh] }
     else b=[x-tw/2-4,y+oy-fh/2-3,x+tw/2+4,y+oy+fh/2+3];
+    if(l.k==='campus'){ const o=[0,18,-18,36,-36,54,-54].find(o=>!hit([b[0],b[1]+o,b[2],b[3]+o])); if(o===undefined) continue; oy=o; b[1]+=o; b[3]+=o }   // 가게 표시와 겹치면 위아래로 비킨다
     if(hit(b)) continue; boxes.push(b);
     c.save(); c.translate(x,y+oy); if(l.rn) c.rotate(la);
     c.strokeStyle=HALO; c.lineWidth=3.4; c.strokeText(l.n,0,0); c.fillStyle=st[1]; c.fillText(l.n,0,0); c.restore();
   }
 }
-// 학교 건물 번호: 이름 앞에 작은 번호표를 붙인다. 가게 이름표와 겹치면 아래·위로 비켜서, 그래도 안 되면 번호만 그린다.
-function drawBldNo(c,l,x,y,tw,fh,st,noOnly,hit,boxes){
-  const nf='800 10.5px '+PFONT, bw=l.no>9?19:15, bh=15; let full=!noOnly, w=0, oy=0, b=null;
-  for(const f of full?[true,false]:[false]){ w=f?bw+4+tw:bw;
-    for(const o of [0,18,-18]){ const q=[x-w/2-3,y+o-bh/2-2,x+w/2+3,y+o+bh/2+2]; if(!hit(q)){ b=q; oy=o; full=f; break } }
-    if(b) break }
-  if(!b) return; boxes.push(b);
-  c.save(); c.translate(x-w/2,y+oy);
+// 글자를 실제 모양의 한가운데에 맞추는 기준선 위치(글꼴마다 위아래 여백이 달라 'middle'로는 조금 어긋난다)
+const midOf=(c,px,t)=>{ const k='m'+px+t; let v=wcache.get(k); if(v===undefined){ const f=c.font; c.font='800 '+px*20+'px '+PFONT; const m=c.measureText(t); v=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/40; c.font=f; wcache.set(k,v) } return v };   // 작은 글자는 재면 반올림되므로 20배로 재서 나눈다
+// 학교 건물: 번호표와 이름을 항상 같이 그린다. 가게 이름표와 겹치면 아래·위로 비키고, 그래도 안 되면 둘 다 뺀다.
+function drawBldNo(c,l,x,y,tw,st,hit,boxes){
+  const bw=l.no>9?19:15, bh=15, w=bw+4+tw, no=String(l.no), box=o=>[x-w/2-3,y+o-bh/2-2,x+w/2+3,y+o+bh/2+2];
+  const oy=[0,18,-18].find(o=>!hit(box(o))); if(oy===undefined) return; boxes.push(box(oy));
+  c.save(); const dp=devicePixelRatio||1; c.translate(x-w/2,Math.round((y+oy-bh/2)*dp)/dp+bh/2); c.textBaseline='alphabetic';
   c.beginPath(); c.roundRect(0,-bh/2,bw,bh,4.5); c.lineWidth=2.4; c.strokeStyle=HALO; c.stroke(); c.fillStyle=IS_DARK?'#a83a5b':'#8b1e3f'; c.fill();
-  c.font=nf; c.fillStyle='#fff'; c.fillText(l.no,bw/2,.5);
-  if(full){ c.font=st[0]+' '+PFONT; c.textAlign='left'; c.strokeStyle=HALO; c.lineWidth=3.4; c.strokeText(l.n,bw+4,0); c.fillStyle=st[1]; c.fillText(l.n,bw+4,0) }
+  c.font='800 10.5px '+PFONT; c.fillStyle='#fff'; c.fillText(no,bw/2,midOf(c,10.5,'0'));
+  c.font=st[0]+' '+PFONT; c.textAlign='left'; const ny=midOf(c,11.5,'관'); c.strokeStyle=HALO; c.lineWidth=3.4; c.strokeText(l.n,bw+4,ny); c.fillStyle=st[1]; c.fillText(l.n,bw+4,ny);
   c.restore();
 }
 // 이 가게가 들어 있는 학교 건물(번호가 있는 곳만). 홍익대에도 학생회관·산학협력관이 있어서 이름과 거리를 같이 본다.
